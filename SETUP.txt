@@ -320,3 +320,22 @@ AHEM BAATEIN
   mana kar chuke hain), Custom Comments (comment ka text likhne ki
   jagah panel mein nahi hai), sasti drop wali services (YT subs
   Rs 0.99-3.26, IG followers Rs 98-366, Telegram members Rs 34.60).
+
+--- v10 UPDATE (2026-11-28) — ALAG ADMIN PAGES + BALANCE LIVE SYNC ---
+* Admin ab ALAG PAGE ki tarah khulta hai (Toolkit style): #admin ya
+  #saad kholte hi poori public site chhup jati hai — sirf admin
+  dikhta hai. Upar "← Site" button se wapas public view (logout
+  NAHI hota). "🔒 Lock" se logout + public view.
+* Balance LIVE SYNC: Master jahan se bhi balance add kare, Saad ke
+  admin mein foran (bina reload) dikh jata hai — Firebase listener.
+  Dono admin ek hi node (saadWallet/balance) se parhte hain.
+* Saad Admin se "Tum offline ho to bhi Saad order bhej sakta hai."
+  wali line hata di.
+* Chhoti fix: "12 services" -> "24 services"; hero mein TELEGRAM
+  bhi add.
+* ⚠️ ZARORI — v9 wale Rules ABHI TAK PUBLISH NAHI HUE (check kiya:
+  priceOverrides abhi bhi Permission denied de raha hai). Price
+  Adjustment tabhi save hogi jab ye rules publish karo:
+  https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
+  (v9 wale rules — priceOverrides node ke saath — SETUP ke v9
+  section mein hain, ya Sajeel se dobara le lo.)

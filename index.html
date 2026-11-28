@@ -134,22 +134,22 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#111"/></svg></span>
       <span class="wordmark"><span class="w1">SAAD JUTT</span><span class="w2">SMM PANEL</span></span>
     </a>
-    <nav class="nav">
+    <nav class="nav" id="mainNav">
       <a href="#services">Services</a>
       <a href="#how">Kaise Kaam Karta Hai</a>
       <a href="#track">Track Order</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="head-right">
-      <button class="btn ghost small" onclick="showSaadAdmin()">Saad Admin</button>
+      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
       <span class="badge demo" id="modeBadge">DEMO MODE</span>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <div class="hero">
-    <span class="eyebrow">INSTAGRAM &bull; TIKTOK &bull; YOUTUBE &bull; FACEBOOK &bull; WHATSAPP</span>
+  <div class="hero pub">
+    <span class="eyebrow">INSTAGRAM &bull; TIKTOK &bull; YOUTUBE &bull; FACEBOOK &bull; WHATSAPP &bull; TELEGRAM</span>
     <h1>Followers, Likes &amp; Views.<br><span>Ek jagah, behtareen keemat.</span></h1>
     <p>Saad Jutt SMM Panel — apne social accounts grow karo. Order karo, JazzCash se pay karo, aur live track karo. Seedha provider rates, koi chhupa charge nahi.</p>
     <div class="hero-cta">
@@ -163,10 +163,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </div>
 
-  <section id="services" style="padding-top:10px">
+  <section id="services" class="pub" style="padding-top:10px">
     <div class="sec-head">
       <h2 class="sec-h">Services</h2>
-      <p class="sec-p">12 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
+      <p class="sec-p">24 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
     </div>
   <div class="filters" id="filters">
     <button class="chip on" data-p="all">All Services</button>
@@ -180,7 +180,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <div class="grid" id="svcGrid"></div>
   </section>
 
-  <section id="how">
+  <section id="how" class="pub">
     <div class="sec-head">
       <h2 class="sec-h">Kaise Kaam Karta Hai</h2>
       <p class="sec-p">3 asaan steps — 2 minute mein order complete.</p>
@@ -192,7 +192,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </section>
 
-  <section id="track">
+  <section id="track" class="pub">
     <h2 class="sec-h">Apna Order Track Karein</h2>
     <p class="sec-p">Order karne ke baad mili Order ID yahan likho.</p>
     <div class="track">
@@ -202,7 +202,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div id="trackResult"></div>
   </section>
 
-  <section>
+  <section class="pub">
     <div class="sec-head">
       <h2 class="sec-h">Saad Jutt SMM Panel Kyun?</h2>
       <p class="sec-p">Seedhi baat — jo kehte hain, wahi karte hain.</p>
@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </section>
 
-  <section style="padding-top:0">
+  <section class="pub" style="padding-top:0">
     <div class="paystrip">
       <span style="font-weight:800">Payment Methods:</span>
       <span class="pm jc">JazzCash</span>
@@ -270,7 +270,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
   <section id="saadAdminSec" class="hidden">
     <h2 class="sec-h">Saad Admin — C G Graphic</h2>
-    <p class="sec-p">Apne orders aur balance yahan dekho. Order bhejne ke liye "Provider ko Bhejo" dabao — paise tumhare balance se katenge. Tum offline ho to bhi Saad order bhej sakta hai.</p>
+    <p class="sec-p">Apne orders aur balance yahan dekho. Order bhejne ke liye "Provider ko Bhejo" dabao — paise tumhare balance se katenge.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
       <b id="saadMyEarningBox" style="font-size:15px;color:var(--green)">Meri Kamai: Rs 0</b>
@@ -279,7 +279,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div class="admin-list" id="saadAdminList"></div>
   </section>
 
-  <section id="faq">
+  <section id="faq" class="pub">
     <h2 class="sec-h">Sawaal Jawab</h2>
     <div class="faq">
       <details><summary>Order kab shuru hoga?</summary><p>Payment confirm hote hi order shuru ho jata hai — aam tor par 0–6 ghante mein start, 24–48 ghante mein complete.</p></details>
@@ -291,7 +291,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   </section>
 </div>
 
-<footer>
+<footer class="pub">
   <div class="wrap">
     <div class="foot-in">
       <div class="fcol">
@@ -648,29 +648,47 @@ function submitAdminLogin() {
     setLoginErr(authErrMsg(err.code || ''));
   });
 }
+// ---------- Separate admin pages (v10, Toolkit style) ----------
+// Admin khulte hi poori public site chhup jati hai — sirf admin dikhta hai,
+// jaise Toolkit mein Admin ka alag page khulta hai.
+// "<- Site" se wapas public view (logout NAHI hota). Lock se logout + public view.
+function setView(view) {
+  const isAdmin = view !== 'public';
+  document.getElementById('adminSec').classList.toggle('hidden', view !== 'master');
+  document.getElementById('saadAdminSec').classList.toggle('hidden', view !== 'saad');
+  document.querySelectorAll('.pub').forEach(el => el.classList.toggle('hidden', isAdmin));
+  document.getElementById('mainNav').classList.toggle('hidden', isAdmin);
+  document.getElementById('saadAdminHdrBtn').classList.toggle('hidden', isAdmin);
+  document.getElementById('modeBadge').classList.toggle('hidden', isAdmin);
+  document.getElementById('backToSiteBtn').classList.toggle('hidden', !isAdmin);
+  window.scrollTo(0, 0);
+}
+function goPublic() {
+  setView('public');
+  if (location.hash === '#admin' || location.hash === '#saad') history.replaceState(null, '', location.pathname);
+}
 function openAdminSec() {
   closeAdminLogin();
-  document.getElementById('adminSec').classList.remove('hidden');
-  document.getElementById('adminSec').scrollIntoView({ behavior: 'smooth' });
+  setView('master');
   document.getElementById('saadAdminLinkTxt').textContent = location.origin + '/#saad';
   refreshSaadAdminToggle();
   refreshSaadWalletBox();
   renderPriceEditor();
+  startWalletListener();
   loadAdmin();
   refreshAllStatuses(true);
 }
 function openSaadSec() {
   closeAdminLogin();
-  document.getElementById('saadAdminSec').classList.remove('hidden');
-  document.getElementById('saadAdminSec').scrollIntoView({ behavior: 'smooth' });
+  setView('saad');
   refreshSaadMyBoxes();
+  startWalletListener();
   loadSaadAdmin();
   refreshAllStatuses(true);
 }
 function lockSaadAdmin() {
   if (fbReady && fbAuth) fbAuth.signOut();
-  document.getElementById('saadAdminSec').classList.add('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  goPublic();
 }
 // Saad Admin on/off — Master control karta hai (Firebase node: saadAdmin/enabled).
 // Node na ho to default ON (taake purana panel bina rules ke bhi chale).
@@ -707,8 +725,7 @@ function toggleSaadAdmin() {
 }
 function lockAdmin() {
   if (fbReady && fbAuth) fbAuth.signOut();
-  document.getElementById('adminSec').classList.add('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  goPublic();
 }
 // Master Admin ka koi button nahi — sirf #admin link se khulta hai.
 // Saad Admin header ke "Saad Admin" button ya #saad link se khulta hai.
@@ -742,6 +759,20 @@ function setSaadWallet(val, okCb, errCb) {
     okCb && okCb();
   }
 }
+// Balance live sync (v10): Master jahan se bhi balance add kare, Saad ke
+// admin mein foran dikh jaye — Firebase listener, reload ki zaroorat nahi.
+let walletListenerOn = false;
+function startWalletListener() {
+  if (!fbReady || walletListenerOn) return;
+  walletListenerOn = true;
+  fbDb.ref('saadWallet/balance').on('value', sn => {
+    const v = Number(sn.val() || 0);
+    const b1 = document.getElementById('saadBalanceBox');
+    if (b1) b1.textContent = 'Saad Balance: Rs ' + v.toLocaleString('en-PK');
+    const b2 = document.getElementById('saadMyBalanceBox');
+    if (b2) b2.textContent = 'Mera Balance: Rs ' + v.toLocaleString('en-PK');
+  });
+}
 function refreshSaadWalletBox() {
   const box = document.getElementById('saadBalanceBox');
   if (!box) return;
@@ -760,8 +791,8 @@ function addSaadBalance() {
     const next = cur + amt;
     setSaadWallet(next, () => {
       inp.value = '';
-      refreshSaadWalletBox();
-      alert('Ho gaya! Saad Balance ab Rs ' + next.toLocaleString('en-PK') + ' hai.');
+      refreshAdminLists();
+      alert('Ho gaya! Saad Balance ab Rs ' + next.toLocaleString('en-PK') + ' hai. Saad ke admin mein bhi foran dikh jayega.');
     }, () => alert('Save nahi hua — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'));
   });
 }
