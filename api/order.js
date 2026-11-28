@@ -72,7 +72,10 @@ module.exports = async (req, res) => {
     if (!service || !quantity || quantity < 1 || !link) {
       return res.status(400).json({ error: 'service, quantity aur link zaroori hain' });
     }
-    const out = await callProvider({ key: key, action: 'add', service: service, link: link, quantity: quantity });
+    const comments = String(b.comments || '').trim();
+    const payload = { key: key, action: 'add', service: service, link: link, quantity: quantity };
+    if (comments) payload.comments = comments; // custom comments: har line ek comment
+    const out = await callProvider(payload);
     if (out.order) return res.status(200).json({ ok: true, providerOrderId: out.order });
     return res.status(502).json({ ok: false, error: out.error || 'provider ne order nahi liya', detail: out });
   }

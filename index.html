@@ -181,7 +181,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <section id="services" class="pub" style="padding-top:10px">
     <div class="sec-head">
       <h2 class="sec-h">Services</h2>
-      <p class="sec-p">31 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
+      <p class="sec-p">34 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
     </div>
   <div class="filters" id="filters">
     <button class="chip on" data-p="all">All Services</button>
@@ -339,6 +339,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <input class="fld" type="number" id="mQty" min="100" value="1000" oninput="calcTotal()">
     <label>Link (profile / video / post ka link)</label>
     <input class="fld" id="mLink" placeholder="https://instagram.com/username">
+    <div id="mCommentsWrap" style="display:none">
+      <label>Comments (har comment alag line mein likho)</label>
+      <textarea class="fld" id="mComments" rows="4" placeholder="Nice video!&#10;Bohat aala!&#10;Maza aa gaya!" oninput="calcTotal()"></textarea>
+      <p class="note" id="mCommentsCount"></p>
+    </div>
     <label>Apna Naam</label>
     <input class="fld" id="mName" placeholder="Apna naam">
     <label>Apna WhatsApp Number</label>
@@ -455,7 +460,10 @@ const SERVICES = [
   {id:'fb-cmt', plat:'fb', platName:'Facebook', name:'Facebook Random Comments', price:1100, cost:700.80, fsId:10183, min:10, max:100000, note:'Random • High Quality'},
   {id:'sc-fol', plat:'sc', platName:'Snapchat', name:'Snapchat Followers', price:2600, cost:1734.48, fsId:10186, min:50, max:100000, note:'Turkish • Non Drop'},
   {id:'fb-story', plat:'fb', platName:'Facebook', name:'Facebook Story Views', price:450, cost:293.18, fsId:9895, min:50, max:10000, note:'Ultra Fast • Non Drop'},
-  {id:'tg-prem', plat:'tg', platName:'Telegram', name:'Telegram Premium Members', price:550, cost:367.92, fsId:10298, min:10, max:10000, note:'Premium • Refill 7 Days'}
+  {id:'tg-prem', plat:'tg', platName:'Telegram', name:'Telegram Premium Members', price:550, cost:367.92, fsId:10298, min:10, max:10000, note:'Premium • Refill 7 Days'},
+  {id:'yt-cmt', plat:'yt', platName:'YouTube', name:'YouTube Custom Comments', price:1500, cost:963.60, fsId:10233, min:10, max:300000, custom:true, note:'Apne comments likho • Refill 30 Days'},
+  {id:'ig-cmt2', plat:'ig', platName:'Instagram', name:'Instagram Custom Comments', price:400, cost:224.81, fsId:9665, min:50, max:1000000, custom:true, note:'Apne comments likho'},
+  {id:'fb-cmt2', plat:'fb', platName:'Facebook', name:'Facebook Custom Comments', price:1200, cost:767.38, fsId:10182, min:10, max:100000, custom:true, note:'Apne comments likho • VIP Quality'}
 ];
 
 // Price Adjustment (v9): Master Admin se sell price badli ja sakti hai.
@@ -506,17 +514,28 @@ function openOrder(id) {
   document.getElementById('mLink').placeholder = LINK_PLACEHOLDERS[currentSvc.plat] || 'https://...';
   document.getElementById('mSub').textContent = currentSvc.pack
     ? 'Rs ' + currentSvc.price + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = 12 emoji comments'
+    : currentSvc.custom
+    ? 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Apne comments likho — har line ek comment'
     : 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
   const q = document.getElementById('mQty');
   const qLabel = document.getElementById('mQtyLabel');
-  if (currentSvc.pack) { q.value = currentSvc.pack; qLabel.style.display = 'none'; q.style.display = 'none'; }
-  else { qLabel.style.display = ''; q.style.display = ''; q.min = currentSvc.min; q.max = currentSvc.max; q.value = 1000; }
+  const cWrap = document.getElementById('mCommentsWrap');
+  if (currentSvc.pack) { q.value = currentSvc.pack; qLabel.style.display = 'none'; q.style.display = 'none'; cWrap.style.display = 'none'; }
+  else if (currentSvc.custom) { qLabel.style.display = 'none'; q.style.display = 'none'; cWrap.style.display = ''; document.getElementById('mComments').value = ''; }
+  else { qLabel.style.display = ''; q.style.display = ''; q.min = currentSvc.min; q.max = currentSvc.max; q.value = 1000; cWrap.style.display = 'none'; }
   calcTotal();
   document.getElementById('orderModal').classList.add('open');
 }
 function closeOrder() { document.getElementById('orderModal').classList.remove('open'); }
 function calcTotal() {
   if (!currentSvc) return;
+  if (currentSvc.custom) {
+    const lines = document.getElementById('mComments').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const total = Math.round(lines.length / 1000 * currentSvc.price);
+    document.getElementById('mTotal').textContent = 'Rs ' + total.toLocaleString();
+    document.getElementById('mCommentsCount').textContent = lines.length + ' comments likhe — kam se kam ' + currentSvc.min + ' chahiye.';
+    return { qty: lines.length, total, lines };
+  }
   if (currentSvc.pack) {
     document.getElementById('mTotal').textContent = 'Rs ' + currentSvc.price.toLocaleString();
     return { qty: currentSvc.pack, total: currentSvc.price };
@@ -558,6 +577,13 @@ function getAllOrders(cb) {
 
 function placeOrder() {
   const calc = calcTotal();
+  let commentsText = '';
+  if (currentSvc.custom) {
+    const lines = calc.lines || [];
+    if (lines.length < currentSvc.min) { alert('Kam se kam ' + currentSvc.min + ' comments likho (har line ek comment).'); return; }
+    if (lines.length > currentSvc.max) { alert('Zyada se zyada ' + currentSvc.max + ' comments likh sakte ho.'); return; }
+    commentsText = lines.join('\n');
+  }
   const link = document.getElementById('mLink').value.trim();
   const name = document.getElementById('mName').value.trim();
   const phone = document.getElementById('mPhone').value.trim();
@@ -572,6 +598,7 @@ function placeOrder() {
     total: calc.total,
     unitPrice: currentSvc.price,
     link, name, phone,
+    comments: commentsText,
     status: 'Pending',
     createdAt: new Date().toISOString()
   };
@@ -580,7 +607,7 @@ function placeOrder() {
     document.getElementById('payOid').textContent = order.id;
     document.getElementById('oid2').textContent = order.id;
     document.getElementById('payAmt').textContent = 'Rs ' + order.total.toLocaleString();
-    const qLabel = currentSvc.pack ? '1 Pack' : 'x' + order.qty;
+    const qLabel = currentSvc.custom ? order.qty + ' Comments' : (currentSvc.pack ? '1 Pack' : 'x' + order.qty);
     const msg = 'Assalam-o-Alaikum! SMM Panel order: ' + order.id + ' — ' + order.service + ' ' + qLabel + ' — Total Rs ' + order.total + ' — Link: ' + order.link;
     document.getElementById('waBtn').href = 'https://wa.me/923000851638?text=' + encodeURIComponent(msg);
     document.getElementById('payBox').classList.remove('hidden');
@@ -885,7 +912,7 @@ function loadSaadAdmin() {
     const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o =>
       '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + '</span></div>' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
       '<div>' +
       (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Bhej diya — Order #' + o.providerOrderId + ' • Status: ' + o.status + '</div>'
         : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<div style="margin-top:8px;font-size:13px">Status: ' + o.status + '</div>')) +
@@ -968,7 +995,7 @@ function loadAdmin() {
     const list = q ? allList.filter(o => ((o.id || '') + ' ' + (o.service || '') + ' ' + (o.name || '') + ' ' + (o.phone || '') + ' ' + (o.link || '')).toLowerCase().includes(q)) : allList;
     document.getElementById('adminList').innerHTML = list.length ? list.map(o =>
       '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ')' +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + '</span></div>' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
       '<div><select onchange="setStatus(\'' + o.id + '\', this.value)">' +
       ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'].map(s =>
         '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +
@@ -1066,7 +1093,7 @@ async function sendToProvider(id) {
     if (curBal === null) { alert('Saad Balance nahi mila — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'); refreshAdminLists(); return; }
     if (curBal < charge) { alert('Saad ka balance kam hai (Rs ' + curBal.toLocaleString('en-PK') + ') — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.'); refreshAdminLists(); return; }
     try {
-      const data = await authedApi({ action: 'add', service: o.fsId, link: o.link, quantity: o.qty });
+      const data = await authedApi({ action: 'add', service: o.fsId, link: o.link, quantity: o.qty, comments: o.comments || '' });
       if (data.ok && data.providerOrderId) {
         setSaadWallet(curBal - charge, () => {
           updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: charge, saadProfit: o.total - charge }, () => {
