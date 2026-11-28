@@ -373,3 +373,14 @@ TikTok Emoji Comments ab ASLI pack hai, quantity 1000 nahi:
 - WhatsApp order message mein "1 Pack" likha aata hai (pehle "x1000").
 - Link ka placeholder ab har platform ke hisaab se badalta hai
   (TikTok -> tiktok.com/@username, pehle har service par instagram.com tha).
+
+--- v10.5 UPDATE (2026-11-28) — ORDER FAIL FIX ("Login ki ijazat nahi") ---
+Wajah: Firebase login token 1 ghante mein expire hota hai. Saad ne ~21:07
+login kiya tha, ~22:58 par "Provider ko Bhejo" dabaya to purana token
+server ne reject kar diya (401/403) — order nahi gaya. Order abhi bhi
+Pending hai, paise nahi kate.
+Fix: authedApi ab har baar getIdToken(true) se FRESH token leta hai —
+ye error dobara nahi aayega. Error par button bhi wapas enable ho jata hai.
+Saad ko abhi ye karna hai: Lock dabao (logout) -> dobara login karo ->
+SM-9785 par "Provider ko Bhejo" dabao. Balance Rs 200 hai, is order ka
+charge Rs 80 hai — kaafi hai.

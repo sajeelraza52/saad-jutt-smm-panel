@@ -1033,7 +1033,7 @@ function updateOrder(id, patch, cb) {
 // chalta hai. Bina login ke server 401 deta hai.
 async function authedApi(body) {
   if (!fbReady || !fbAuth || !fbAuth.currentUser) throw new Error('Login zaroori hai — pehle Admin login karo.');
-  const token = await fbAuth.currentUser.getIdToken();
+  const token = await fbAuth.currentUser.getIdToken(true); // force refresh: token 1 ghante mein expire hota hai
   const r = await fetch('/api/order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
@@ -1112,6 +1112,7 @@ async function sendToProvider(id) {
         refreshAdminLists();
       }
     } catch (e) {
+      btn.disabled = false; btn.textContent = 'Provider ko Bhejo →';
       alert((e && e.message && e.message.indexOf('Login') === 0) ? e.message : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
       refreshAdminLists();
     }
