@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saad Jutt SMM Panel</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+:root{--bg:#0d0d10;--card:#17171c;--gold:#d4a017;--gold2:#f5c542;--ink:#f2efe8;--muted:#9a958a;--line:#2a2a30;--green:#22c55e;--red:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+a{color:inherit}
+header{border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;background:rgba(13,13,16,.94);backdrop-filter:blur(8px);z-index:40}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:21px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--gold2)}
+.badge{font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 10px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2)}
+.badge.demo{border-color:#555;color:var(--muted)}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:none;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold)}
+.btn.small{padding:8px 16px;font-size:13px}
+.hero{text-align:center;padding:52px 0 30px}
+.hero h1{font-size:clamp(32px,6vw,54px);font-weight:900;line-height:1.05;letter-spacing:-1px}
+.hero h1 span{color:var(--gold2)}
+.hero p{color:var(--muted);max-width:560px;margin:14px auto 0}
+.hero .pay-line{margin-top:16px;font-size:14px}
+.hero .pay-line b{color:var(--gold2)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 20px}
+.chip{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#111}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card:hover{border-color:var(--gold)}
+.plat{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:12px}
+.plat.ig{background:#833ab4}.plat.tt{background:#111;border:1px solid #555}.plat.yt{background:#c00}.plat.fb{background:#1877f2}.plat.wa{background:#25d366}
+.card h3{font-size:18px}
+.card .price{font-size:26px;font-weight:900;color:var(--gold2);margin:8px 0 2px}
+.card .price small{font-size:13px;font-weight:600;color:var(--muted)}
+.card .range{font-size:12.5px;color:var(--muted)}
+.card .btn{width:100%;margin-top:14px;text-align:center}
+section{padding:34px 0}
+.sec-h{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+.sec-p{color:var(--muted);font-size:14px;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.step b{display:block;font-size:28px;color:var(--gold2)}
+.step h4{margin:6px 0 4px}
+.step p{font-size:13.5px;color:var(--muted)}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px}
+.faq details{padding:14px 0;border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:none}
+.faq summary{cursor:pointer;font-weight:700;font-size:15px}
+.faq p{color:var(--muted);font-size:14px;margin-top:8px}
+.track{display:flex;gap:10px;flex-wrap:wrap}
+.track input,.fld{flex:1;min-width:200px;background:#101014;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit}
+.fld{width:100%;margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+.status-box{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
+.status-box .st{font-weight:800}
+.st.Pending{color:var(--gold2)}.st.InProgress{color:#60a5fa}.st.Completed{color:var(--green)}.st.Cancelled{color:var(--red)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;text-align:center;color:var(--muted);font-size:13px}
+footer a{color:var(--gold2)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.8);display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+.modal.open{display:flex}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:24px}
+.box h3{font-size:21px;margin-bottom:4px}
+.box .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+.total{display:flex;justify-content:space-between;background:#101014;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:800;font-size:18px;margin:4px 0 16px}
+.total span:last-child{color:var(--gold2)}
+.pay{background:#101014;border:1px dashed var(--gold);border-radius:12px;padding:16px;font-size:14px;margin-top:14px}
+.pay b{color:var(--gold2)}
+.pay .num{font-size:20px;font-weight:900;letter-spacing:1px}
+.oid{font-size:13px;color:var(--muted);margin-top:10px}
+.oid b{color:var(--ink)}
+.close-x{float:right;background:none;border:1px solid var(--line);color:var(--ink);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px}
+/* admin */
+.admin-list{display:grid;gap:12px}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
+.ord .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ord select{background:#101014;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.hidden{display:none}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap head-in">
+    <div class="logo">SAAD JUTT <span>SMM PANEL</span></div>
+    <div>
+      <span class="badge demo" id="modeBadge">DEMO MODE</span>
+      <button class="btn ghost small" onclick="showAdmin()">Admin</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Followers, Likes &amp; Views.<br><span>Ek jagah, sasti keemat.</span></h1>
+    <p>Instagram, TikTok, YouTube aur Facebook ke liye SMM services — order karo, JazzCash se pay karo, aur apna order track karo.</p>
+    <p class="pay-line">Payment: <b>JazzCash 0329 1394723</b> (Sajeel Raza)</p>
+  </div>
+
+  <div class="filters" id="filters">
+    <button class="chip on" data-p="all">All Services</button>
+    <button class="chip" data-p="ig">Instagram</button>
+    <button class="chip" data-p="tt">TikTok</button>
+    <button class="chip" data-p="yt">YouTube</button>
+    <button class="chip" data-p="fb">Facebook</button>
+    <button class="chip" data-p="wa">WhatsApp</button>
+  </div>
+  <div class="grid" id="svcGrid"></div>
+
+  <section>
+    <h2 class="sec-h">Order kaise karein?</h2>
+    <p class="sec-p">3 asaan steps — 2 minute mein order complete.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h4>Service chuno</h4><p>Platform aur service select karo, quantity likho — total price khud nikal aayegi.</p></div>
+      <div class="step"><b>2</b><h4>JazzCash pay karo</h4><p>0329 1394723 par payment bhejo aur screenshot WhatsApp par send karo.</p></div>
+      <div class="step"><b>3</b><h4>Track karo</h4><p>Order ID se apne order ka status dekho — Pending → In Progress → Completed.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec-h">Apna Order Track Karein</h2>
+    <p class="sec-p">Order karne ke baad mili Order ID yahan likho.</p>
+    <div class="track">
+      <input id="trackId" placeholder="Order ID likho — jaise SM-4832">
+      <button class="btn" onclick="trackOrder()">Track Order</button>
+    </div>
+    <div id="trackResult"></div>
+  </section>
+
+  <section id="adminSec" class="hidden">
+    <h2 class="sec-h">Admin — Orders</h2>
+    <p class="sec-p">Yahan se order ka status badlo. (Demo admin hai — asal panel mein is par password hona chahiye.)</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn small" onclick="checkBalance()">Balance Check</button>
+      <span id="balanceBox" style="font-size:14px;color:var(--muted)">FastSmmStore balance dekhne ke liye button dabao.</span>
+    </div>
+    <div class="admin-list" id="adminList"></div>
+  </section>
+
+  <section>
+    <h2 class="sec-h">Sawaal Jawab</h2>
+    <div class="faq">
+      <details><summary>Order kab shuru hoga?</summary><p>Payment confirm hote hi order shuru ho jata hai — aam tor par 0–6 ghante mein start, 24–48 ghante mein complete.</p></details>
+      <details><summary>Kya followers gir sakte hain?</summary><p>Haan — sach ye hai ke khareede hue followers/likes mein se kuch gir bhi sakte hain, aur platforms fake engagement hata bhi dete hain. Isi liye bari quantity ek saath lene se behtar hai thoda thoda lena.</p></details>
+      <details><summary>Instagram followers order karne se pehle kya karna hai?</summary><p>Apne Instagram account ki Settings mein jaa kar <b>"Flag for Review"</b> ka option OFF kar do — warna followers drop ho jayenge aur refill bhi nahi milega. Ye FastSmmStore ki taraf se warning hai.</p></details>
+      <details><summary>Payment kaise karni hai?</summary><p>JazzCash 0329 1394723 (Sajeel Raza) par bhejo, phir screenshot WhatsApp 0300 0851638 par send karo — apni Order ID zaroor likhna.</p></details>
+      <details><summary>Refund milega?</summary><p>Agar order shuru nahi hua to full refund. Shuru hone ke baad jo hissa complete ho gaya uska refund nahi — baaki ka mil jayega.</p></details>
+    </div>
+  </section>
+</div>
+
+<footer>
+  © 2026 Saad Jutt SMM Panel • WhatsApp: <a href="https://wa.me/923000851638" target="_blank">0300 0851638</a> • JazzCash: 0329 1394723
+</footer>
+
+<div class="modal" id="orderModal">
+  <div class="box">
+    <button class="close-x" onclick="closeOrder()">✕</button>
+    <h3 id="mTitle">Order</h3>
+    <p class="sub" id="mSub"></p>
+    <label>Quantity (kitne chahiye?)</label>
+    <input class="fld" type="number" id="mQty" min="100" value="1000" oninput="calcTotal()">
+    <label>Link (profile / video / post ka link)</label>
+    <input class="fld" id="mLink" placeholder="https://instagram.com/username">
+    <label>Apna Naam</label>
+    <input class="fld" id="mName" placeholder="Apna naam">
+    <label>Apna WhatsApp Number</label>
+    <input class="fld" id="mPhone" placeholder="03XX XXXXXXX">
+    <div class="total"><span>Total Price</span><span id="mTotal">Rs 0</span></div>
+    <button class="btn" style="width:100%" onclick="placeOrder()">Order Place Karo →</button>
+    <div id="payBox" class="hidden">
+      <div class="pay">
+        <div>Order ID: <b id="payOid"></b></div>
+        <div style="margin-top:10px">JazzCash par bhejo:</div>
+        <div class="num">0329 1394723</div>
+        <div>Sajeel Raza — <b id="payAmt"></b></div>
+        <div style="margin-top:10px">Phir screenshot WhatsApp par bhejo:</div>
+        <a class="btn" style="margin-top:10px" id="waBtn" target="_blank">WhatsApp par Screenshot Bhejo →</a>
+      </div>
+      <p class="oid">Order ID <b id="oid2"></b> sambhaal kar rakho — isi se track karoge.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= FIREBASE CONFIG =================
+// SETUP.txt dekho: apne Firebase project ki config yahan paste karo.
+// Config nahi hogi to panel DEMO MODE mein chalega (orders sirf is
+// phone/browser mein save honge).
+const FIREBASE_CONFIG = {
+  apiKey: "046a94f88e25b8c21f24a45926c7f7edfc933a81",
+  authDomain: "saad-smm-panel.firebaseapp.com",
+  databaseURL: "https://saad-smm-panel-default-rtdb.firebaseio.com",
+  projectId: "saad-smm-panel",
+  storageBucket: "saad-smm-panel.firebasestorage.app",
+  messagingSenderId: "267287498259",
+  appId: "1:267287498259:web:7aca0f389ae2d65235b9e6"
+};
+// ===================================================
+
+let fbReady = false, fbDb = null;
+try {
+  if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE_YOUR') !== 0) {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    fbDb = firebase.database();
+    fbReady = true;
+    document.getElementById('modeBadge').textContent = 'LIVE';
+    document.getElementById('modeBadge').classList.remove('demo');
+  }
+} catch (e) { fbReady = false; }
+
+// ---------- services — PRICES SET FROM REAL Fastsmmstore RATES (2026-11-28) ----------
+// price = tumhari selling price per 1,000 | cost = Fastsmmstore cost per 1,000 | fsId = Fastsmmstore Service ID (API/manual order ke liye)
+const SERVICES = [
+  {id:'ig-fol', plat:'ig', platName:'Instagram', name:'Instagram Followers', price:1400, cost:1051.20, fsId:10458, min:100, max:100000, note:'Refill 30 Days'},
+  {id:'ig-like', plat:'ig', platName:'Instagram', name:'Instagram Likes', price:250, cost:155.34, fsId:9015, min:100, max:1000000, note:'Refill Lifetime'},
+  {id:'ig-view', plat:'ig', platName:'Instagram', name:'Instagram Reel Views', price:20, cost:0.34, fsId:9588, min:100, max:1000000, note:'Non Drop'},
+  {id:'tt-fol', plat:'tt', platName:'TikTok', name:'TikTok Followers', price:650, cost:450.78, fsId:10029, min:100, max:5000, note:'Less Drop 10-20%'},
+  {id:'tt-like', plat:'tt', platName:'TikTok', name:'TikTok Likes', price:250, cost:161.18, fsId:9679, min:100, max:10000000, note:'Power + Active'},
+  {id:'tt-view', plat:'tt', platName:'TikTok', name:'TikTok Video Views', price:25, cost:6.83, fsId:9754, min:5000, max:1000000, note:'Non Drop, Slow'},
+  {id:'yt-sub', plat:'yt', platName:'YouTube', name:'YouTube Subscribers', price:8500, cost:7169.18, fsId:10193, min:100, max:1000, note:'Non Drop, Refill Lifetime'},
+  {id:'yt-view', plat:'yt', platName:'YouTube', name:'YouTube Views', price:350, cost:234.17, fsId:10201, min:100, max:500000, note:'Non Drop, Refill Lifetime'},
+  {id:'yt-like', plat:'yt', platName:'YouTube', name:'YouTube Likes', price:450, cost:328.50, fsId:10002, min:100, max:500000, note:'Refill Lifetime'},
+  {id:'fb-like', plat:'fb', platName:'Facebook', name:'Facebook Page Likes', price:250, cost:163.11, fsId:10344, min:100, max:1000000, note:'Refill 30 Days'},
+  {id:'fb-fol', plat:'fb', platName:'Facebook', name:'Facebook Followers', price:100, cost:43.80, fsId:10407, min:100, max:15000, note:'0% Drop 6 Months'},
+  {id:'wa-fol', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Followers', price:150, cost:68.68, fsId:10313, min:100, max:40000, note:'Refill 30 Days'}
+];
+
+const grid = document.getElementById('svcGrid');
+function renderServices(filter) {
+  grid.innerHTML = SERVICES.filter(s => filter === 'all' || s.plat === filter).map(s =>
+    '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
+    '<h3>' + s.name + '</h3>' +
+    '<div class="price">Rs ' + s.price + ' <small>/ 1,000</small></div>' +
+    '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString() + '</div>' +
+    '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('');
+}
+renderServices('all');
+
+document.querySelectorAll('#filters .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('#filters .chip').forEach(c => c.classList.remove('on'));
+    chip.classList.add('on');
+    renderServices(chip.dataset.p);
+  });
+});
+
+// ---------- order flow ----------
+let currentSvc = null;
+function openOrder(id) {
+  currentSvc = SERVICES.find(s => s.id === id);
+  document.getElementById('payBox').classList.add('hidden');
+  document.getElementById('mTitle').textContent = currentSvc.name;
+  document.getElementById('mSub').textContent = 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
+  const q = document.getElementById('mQty');
+  q.min = currentSvc.min; q.max = currentSvc.max; q.value = 1000;
+  calcTotal();
+  document.getElementById('orderModal').classList.add('open');
+}
+function closeOrder() { document.getElementById('orderModal').classList.remove('open'); }
+function calcTotal() {
+  if (!currentSvc) return;
+  let qty = parseInt(document.getElementById('mQty').value) || 0;
+  if (qty < currentSvc.min) qty = currentSvc.min;
+  if (qty > currentSvc.max) qty = currentSvc.max;
+  const total = Math.round(qty / 1000 * currentSvc.price);
+  document.getElementById('mTotal').textContent = 'Rs ' + total.toLocaleString();
+  return { qty, total };
+}
+function makeOrderId() { return 'SM-' + Math.floor(1000 + Math.random() * 9000); }
+
+function saveOrder(order, cb) {
+  if (fbReady) {
+    fbDb.ref('smmOrders/' + order.id).set(order).then(() => cb(true)).catch(() => cb(false));
+  } else {
+    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
+    all[order.id] = order;
+    localStorage.setItem('smmOrders', JSON.stringify(all));
+    cb(true);
+  }
+}
+function getOrder(id, cb) {
+  if (fbReady) {
+    fbDb.ref('smmOrders/' + id).once('value').then(snap => cb(snap.val()));
+  } else {
+    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
+    cb(all[id] || null);
+  }
+}
+function getAllOrders(cb) {
+  if (fbReady) {
+    fbDb.ref('smmOrders').once('value').then(snap => cb(snap.val() || {}));
+  } else {
+    cb(JSON.parse(localStorage.getItem('smmOrders') || '{}'));
+  }
+}
+
+function placeOrder() {
+  const calc = calcTotal();
+  const link = document.getElementById('mLink').value.trim();
+  const name = document.getElementById('mName').value.trim();
+  const phone = document.getElementById('mPhone').value.trim();
+  if (!link) { alert('Link likhna zaroori hai — kis profile/video par chahiye?'); return; }
+  if (!name || !phone) { alert('Apna naam aur WhatsApp number likho.'); return; }
+  const order = {
+    id: makeOrderId(),
+    service: currentSvc.name,
+    serviceId: currentSvc.id,
+    fsId: currentSvc.fsId,
+    qty: calc.qty,
+    total: calc.total,
+    link, name, phone,
+    status: 'Pending',
+    createdAt: new Date().toISOString()
+  };
+  saveOrder(order, ok => {
+    if (!ok) { alert('Order save nahi hua — dobara try karo.'); return; }
+    document.getElementById('payOid').textContent = order.id;
+    document.getElementById('oid2').textContent = order.id;
+    document.getElementById('payAmt').textContent = 'Rs ' + order.total.toLocaleString();
+    const msg = 'Assalam-o-Alaikum! SMM Panel order: ' + order.id + ' — ' + order.service + ' x' + order.qty + ' — Total Rs ' + order.total + ' — Link: ' + order.link;
+    document.getElementById('waBtn').href = 'https://wa.me/923000851638?text=' + encodeURIComponent(msg);
+    document.getElementById('payBox').classList.remove('hidden');
+  });
+}
+
+// ---------- track ----------
+function trackOrder() {
+  const id = document.getElementById('trackId').value.trim().toUpperCase();
+  const box = document.getElementById('trackResult');
+  if (!id) { box.innerHTML = '<p class="note">Pehle Order ID likho.</p>'; return; }
+  getOrder(id, o => {
+    if (!o) { box.innerHTML = '<div class="status-box">Order <b>' + id + '</b> nahi mila. ID dobara check karo.</div>'; return; }
+    box.innerHTML = '<div class="status-box"><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
+      '<br>Status: <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span> • Total: Rs ' + o.total.toLocaleString() +
+      '<br><span style="color:var(--muted)">Link: ' + o.link + '</span>' +
+      (o.providerOrderId ? '<br>Provider Order: #' + o.providerOrderId : '') + '</div>';
+  });
+}
+
+// ---------- admin ----------
+function showAdmin() {
+  document.getElementById('adminSec').classList.remove('hidden');
+  document.getElementById('adminSec').scrollIntoView({ behavior: 'smooth' });
+  loadAdmin();
+}
+function loadAdmin() {
+  getAllOrders(all => {
+    const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    document.getElementById('adminList').innerHTML = list.length ? list.map(o =>
+      '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ')' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + '</span></div>' +
+      '<div><select onchange="setStatus(\'' + o.id + '\', this.value)">' +
+      ['Pending', 'In Progress', 'Completed', 'Cancelled'].map(s =>
+        '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +
+      '</select>' +
+      (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Provider ko bhej diya — Order #' + o.providerOrderId + '</div>'
+        : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '')) +
+      '</div></div></div>').join('') :
+      '<p class="note">Abhi koi order nahi hai.</p>';
+  });
+}
+function setStatus(id, status) {
+  if (fbReady) {
+    fbDb.ref('smmOrders/' + id + '/status').set(status).then(loadAdmin);
+  } else {
+    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
+    if (all[id]) { all[id].status = status; localStorage.setItem('smmOrders', JSON.stringify(all)); }
+    loadAdmin();
+  }
+}
+
+// ---------- provider auto-order (Vercel function /api/order) ----------
+// Order tab bhejta hai jab tum Admin mein "Provider ko Bhejo" dabate ho —
+// customer ke order karte hi NAHI, taake bina payment ke tumhara balance na kate.
+function updateOrder(id, patch, cb) {
+  if (fbReady) {
+    fbDb.ref('smmOrders/' + id).update(patch).then(() => cb && cb());
+  } else {
+    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
+    if (all[id]) { Object.assign(all[id], patch); localStorage.setItem('smmOrders', JSON.stringify(all)); }
+    cb && cb();
+  }
+}
+async function sendToProvider(id) {
+  if (!confirm('Payment confirm ho gayi? Customer ne pay kar diya hai? (Bina payment ke mat bhejo — tumhara balance kat jayega.)')) return;
+  const btn = event.target;
+  btn.disabled = true; btn.textContent = 'Bhej rahe hain...';
+  getOrder(id, async (o) => {
+    if (!o) { alert('Order nahi mila.'); loadAdmin(); return; }
+    if (!o.fsId) { alert('Is order mein Service ID nahi hai.'); loadAdmin(); return; }
+    try {
+      const r = await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add', service: o.fsId, link: o.link, quantity: o.qty })
+      });
+      const data = await r.json();
+      if (data.ok && data.providerOrderId) {
+        updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress' }, () => {
+          alert('Ho gaya! Provider Order #' + data.providerOrderId);
+          loadAdmin();
+        });
+      } else {
+        alert('Provider ne order nahi liya: ' + (data.error || JSON.stringify(data)));
+        loadAdmin();
+      }
+    } catch (e) {
+      alert('Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
+      loadAdmin();
+    }
+  });
+}
+async function checkBalance() {
+  const box = document.getElementById('balanceBox');
+  box.textContent = 'Check kar rahe hain...';
+  try {
+    const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'balance' }) });
+    const data = await r.json();
+    box.textContent = (data.balance !== undefined)
+      ? ('FastSmmStore Balance: Rs ' + data.balance + (data.currency ? ' (' + data.currency + ')' : ''))
+      : ('Balance nahi mila: ' + (data.error || JSON.stringify(data)));
+  } catch (e) { box.textContent = 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
+}
+</script>
+</body>
+</html>

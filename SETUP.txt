@@ -1,0 +1,116 @@
+SAAD JUTT SMM PANEL v3.2 (AUTO-ORDER + ALAG FIREBASE)
+=================================
+Panel ka naam: Saad Jutt SMM Panel (Saad Jutt — C G Graphic).
+Services list, order form + total calculator, JazzCash payment,
+order tracking, admin orders list + AUTO-ORDER (FastSmmStore API).
+Prices Fastsmmstore.com/services ke asal rates + margin par set
+hain (checked 2026-11-28).
+
+YE KAISE KAAM KARTA HAI
+-----------------------
+1. Customer service chunta hai → quantity likhta hai → total
+   price khud nikal aati hai → link + naam + WhatsApp number
+   likhta hai → Order Place karta hai.
+2. Order ID milti hai (jaise SM-4832) aur JazzCash payment
+   box khulta hai + WhatsApp button (screenshot Saad ko bhejne
+   ke liye, order text pehle se likha) — WhatsApp: 0300 0851638.
+3. Tum payment WhatsApp par confirm karte ho.
+4. Admin mein order ke saath **"Provider ko Bhejo →"** button
+   dabate ho (pehle confirm poochta hai: payment confirm hui?) —
+   order seedha FastSmmStore ko chala jata hai, Provider Order ID
+   save ho jati hai, status "In Progress" ho jata hai.
+5. Customer "Track Order" mein Order ID likh kar status dekhta hai.
+6. Admin mein **"Balance Check"** button se FastSmmStore ka
+   balance bhi dekh sakte ho.
+
+AHEM: Order customer ke order karte hi NAHI bheja jata — sirf
+tumhare "Provider ko Bhejo" dabane par. Warna bina payment ke
+tumhara balance kat jata.
+
+
+JAZZCASH — ABHI SAJEEL KA HAI (BADALNA HAI)
+--------------------------------------------
+Payment box mein abhi JazzCash 0329 1394723 (Sajeel Raza) likha
+hai. Saad ka JazzCash number milte hi badal dunga — bata do:
+Saad ka JazzCash number kya hai? (Payment Saad ko jayegi.)
+
+RATE TABLE — COST vs TUMHARI PRICE (per 1,000)
+----------------------------------------------
+Service                    | FS ID | Cost    | Tumhari Price | Faida
+Instagram Followers        | 10458 | 1051.20 | 1400          | ~349
+Instagram Likes            |  9015 |  155.34 |  250          | ~95
+Instagram Reel Views       |  9588 |    0.34 |   20          | ~20
+TikTok Followers           | 10029 |  450.78 |  650          | ~199
+TikTok Likes               |  9679 |  161.18 |  250          | ~89
+TikTok Video Views         |  9754 |    6.83 |   25          | ~18
+YouTube Subscribers        | 10193 | 7169.18 | 8500          | ~1331
+YouTube Views              | 10201 |  234.17 |  350          | ~116
+YouTube Likes              | 10002 |  328.50 |  450          | ~122
+Facebook Page Likes        | 10344 |  163.11 |  250          | ~87
+Facebook Followers         | 10407 |   43.80 |  100          | ~56
+WhatsApp Channel Followers | 10313 |   68.68 |  150          | ~81
+
+Rates waqt ke saath badal sakte hain — kabhi kabhi
+fastsmmstore.com/services par dobara check kar lena.
+
+API — VERIFIED
+--------------
+Asal API endpoint hai: https://fastsmmstore.com/api/v2
+Format: key + action (+ service/link/quantity).
+Dummy key par test kar ke verify kiya: provider ne jawab diya
+"incorrect API key or user disabled" — matlab format, endpoint
+aur param naam sab theek hain; sirf asal key chahiye.
+/api (bina v2) galat endpoint hai — wahan har request par
+"action is not specfied" aata hai.
+
+API KEY KAHAN DAALNI HAI (CHAT MEIN MAT BHEJNA)
+-----------------------------------------------
+1. GitHub par naya repo banao: sajeel-smm-panel
+2. Is zip ki files upload karo: index.html, api/order.js,
+   package.json (SETUP.txt upload karne ki zaroorat nahi)
+3. Vercel → Add New Project → repo import karo → Deploy
+4. Vercel Dashboard → Project → Settings → Environment Variables:
+   Name: FASTSMM_API_KEY
+   Value: (tumhari FastSmmStore API key — FastSmmStore account
+   mein API page se milti hai)
+   → Save → Redeploy karo
+5. Deploy ke baad test karo: panel kholo → Admin → Balance Check
+   dabao — balance dikhna chahiye. Phir ek CHHOTA order test karo
+   (jaise 100 IG Views) aur "Provider ko Bhejo" dabao.
+
+NOTE: Ye deploy hosting tool se NAHI hoga — api/order.js ek
+server function hai, iske liye GitHub + Vercel project chahiye
+(jaise Play Store Search API wala tha).
+
+FIREBASE SETUP (LIVE ORDERS KE LIYE)
+-------------------------------------
+FIREBASE CONFIG AB PEHLE SE BHARI HUI HAI (v3.2) — index.html mein
+ALAG project "saad-smm-panel" ki asal config daal di gayi hai
+(toolkit wala project nahi). Orders seedha is project ke RTDB
+"smmOrders" node mein save honge (Demo Mode nahi).
+Sirf ye ek step baqi hai — is project ke rules mein smmOrders
+node add karke Publish karo:
+  https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
+  Rules:
+  {
+    "rules": {
+      "smmOrders": { ".read": true, ".write": true }
+    }
+  }
+
+IG FOLLOWERS WARNING (FastSmmStore ki taraf se)
+-----------------------------------------------
+Customer ko order se pehle apne Instagram ki Settings mein
+"Flag for Review" OFF karna hota hai — warna followers drop ho
+jayenge aur refill bhi nahi milega. Ye baat panel ke FAQ mein
+bhi likh di hai.
+
+AHEM BAATEIN
+------------
+- ADMIN: Abhi admin par koi password nahi hai (demo). Live karne
+  se pehle admin ko Firebase Auth se band karna hoga.
+- SACH: Khareede hue followers/likes mein se kuch gir sakte hain
+  aur platforms fake engagement hata dete hain — ye baat panel
+  ke FAQ mein likhi hai, customers ko pehle se pata hona chahiye.
+- Pehle FastSmmStore mein balance dalo — balance khatam ho to
+  order ruk jayega.
