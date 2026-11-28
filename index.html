@@ -87,7 +87,7 @@ section{padding:40px 0}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .status-box{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
 .status-box .st{font-weight:800}
-.st.Pending{color:var(--gold2)}.st.InProgress{color:#60a5fa}.st.Completed{color:var(--green)}.st.Cancelled{color:var(--red)}
+.st.Pending{color:var(--gold2)}.st.InProgress{color:#60a5fa}.st.Completed{color:var(--green)}.st.Cancelled{color:var(--red)}.st.Partial{color:#f59e0b}
 footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:13px}
 .foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .foot-in h4{color:var(--ink);font-size:15px;margin-bottom:8px}
@@ -209,7 +209,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div class="why">
       <div class="w">
         <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <h4>Real Provider Rates</h4><p>Prices FastSmmStore ke asal rates se set hain — na zyada, na chhupa charge.</p>
+        <h4>Real Provider Rates</h4><p>Prices asal provider rates se set hain — na zyada, na chhupa charge.</p>
       </div>
       <div class="w">
         <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
@@ -237,11 +237,11 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
   <section id="adminSec" class="hidden">
     <h2 class="sec-h">Admin — Orders</h2>
-    <p class="sec-p">Sirf admin ke liye — password se khulta hai (link ke end mein #admin lagao).</p>
+    <p class="sec-p">Sirf Master ke liye — Firebase login se khulta hai (link ke end mein #admin lagao).</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <button class="btn small" onclick="checkBalance()">Balance Check</button>
       <button class="btn ghost small" onclick="lockAdmin()">🔒 Lock</button>
-      <span id="balanceBox" style="font-size:14px;color:var(--muted)">FastSmmStore balance dekhne ke liye button dabao.</span>
+      <span id="balanceBox" style="font-size:14px;color:var(--muted)">Provider balance dekhne ke liye button dabao.</span>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadBalanceBox" style="font-size:15px">Saad Balance: Rs 0</b>
@@ -253,6 +253,17 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <span style="font-size:14px;color:var(--muted)">Link: <span id="saadAdminLinkTxt"></span> • Login: <b>sjut9753@gmail.com</b></span>
       <button class="btn ghost small" id="saadAdminToggleBtn" onclick="toggleSaadAdmin()">Band Karo</button>
     </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Prices — Sell Price (Rs / 1,000)</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Sirf Master badal sakta hai. Price cost se upar honi chahiye — warna faida nahi hoga. Save karte hi site par nayi price lag jayegi.</p>
+      <div id="priceEditor"></div>
+      <button class="btn small" style="margin-top:10px" onclick="savePrices()">Save Prices</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <b id="adminStats" style="font-size:14px">—</b>
+      <button class="btn ghost small" id="statusCheckBtn" onclick="refreshAllStatuses(false)">↻ Status Check</button>
+    </div>
+    <input id="adminSearch" placeholder="Search — Order ID, service, naam, number, link..." oninput="loadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
     <div class="admin-list" id="adminList"></div>
   </section>
 
@@ -272,7 +283,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div class="faq">
       <details><summary>Order kab shuru hoga?</summary><p>Payment confirm hote hi order shuru ho jata hai — aam tor par 0–6 ghante mein start, 24–48 ghante mein complete.</p></details>
       <details><summary>Kya followers gir sakte hain?</summary><p>Haan — sach ye hai ke khareede hue followers/likes mein se kuch gir bhi sakte hain, aur platforms fake engagement hata bhi dete hain. Isi liye bari quantity ek saath lene se behtar hai thoda thoda lena.</p></details>
-      <details><summary>Instagram followers order karne se pehle kya karna hai?</summary><p>Apne Instagram account ki Settings mein jaa kar <b>"Flag for Review"</b> ka option OFF kar do — warna followers drop ho jayenge aur refill bhi nahi milega. Ye FastSmmStore ki taraf se warning hai.</p></details>
+      <details><summary>Instagram followers order karne se pehle kya karna hai?</summary><p>Apne Instagram account ki Settings mein jaa kar <b>"Flag for Review"</b> ka option OFF kar do — warna followers drop ho jayenge aur refill bhi nahi milega. Ye provider ki taraf se warning hai.</p></details>
       <details><summary>Payment kaise karni hai?</summary><p>JazzCash 0300 0851638 (Muneer Ahmad) par bhejo, phir screenshot WhatsApp 0300 0851638 par send karo — apni Order ID zaroor likhna.</p></details>
       <details><summary>Refund milega?</summary><p>Agar order shuru nahi hua to full refund. Shuru hone ke baad jo hissa complete ho gaya uska refund nahi — baaki ka mil jayega.</p></details>
     </div>
@@ -341,6 +352,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <input class="fld" type="password" id="adminPassInput" placeholder="Password" onkeydown="if(event.key==='Enter')submitAdminLogin()">
     <p id="adminPassErr" style="color:var(--red);font-size:13px;min-height:18px;margin:0 0 8px"></p>
     <button class="btn" style="width:100%" id="adminLoginBtn" onclick="submitAdminLogin()">Admin Kholo →</button>
+    <button class="btn ghost small" style="width:100%;margin-top:10px" onclick="forgotPassword()">Password bhool gaye?</button>
   </div>
 </div>
 
@@ -365,7 +377,7 @@ const FIREBASE_CONFIG = {
 // Master: razasajeel52@gmail.com | Saad: sjut9753@gmail.com
 // (dono Firebase Auth users hain — password Firebase mein hai, is file mein
 //  KUCH nahi hai, is liye GitHub par parhne se koi login nahi kar sakta.)
-// Balance FastSmmStore se USD mein aata hai — Rs mein dikhane ke liye rate:
+// Balance provider se USD mein aata hai — Rs mein dikhane ke liye rate:
 const MASTER_EMAIL = 'razasajeel52@gmail.com';
 const SAAD_EMAIL = 'sjut9753@gmail.com';
 const USD_TO_PKR = 280;
@@ -392,8 +404,8 @@ if (fbReady && fbAuth) {
   });
 }
 
-// ---------- services — PRICES SET FROM REAL Fastsmmstore RATES (2026-11-28) ----------
-// price = tumhari selling price per 1,000 | cost = Fastsmmstore cost per 1,000 | fsId = Fastsmmstore Service ID (API/manual order ke liye)
+// ---------- services — PRICES SET FROM REAL PROVIDER RATES (2026-11-28) ----------
+// price = tumhari selling price per 1,000 | cost = provider cost per 1,000 | fsId = provider Service ID (API/manual order ke liye)
 const SERVICES = [
   {id:'ig-fol', plat:'ig', platName:'Instagram', name:'Instagram Followers', price:1400, cost:1051.20, fsId:10458, min:100, max:100000, note:'Refill 30 Days'},
   {id:'ig-like', plat:'ig', platName:'Instagram', name:'Instagram Likes', price:250, cost:155.34, fsId:9015, min:100, max:1000000, note:'Refill Lifetime'},
@@ -409,6 +421,25 @@ const SERVICES = [
   {id:'wa-fol', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Followers', price:150, cost:68.68, fsId:10313, min:100, max:40000, note:'Refill 30 Days'}
 ];
 
+// Price Adjustment (v9): Master Admin se sell price badli ja sakti hai.
+// Overrides Firebase node priceOverrides/{serviceId} mein hain (Rs per 1,000).
+// Pehle defaults restore, phir overrides lagao (taake Reset kaam kare).
+const DEFAULT_PRICES = {};
+SERVICES.forEach(s => DEFAULT_PRICES[s.id] = s.price);
+function loadPrices(cb) {
+  const apply = (ov) => {
+    ov = ov || {};
+    SERVICES.forEach(s => { s.price = (typeof ov[s.id] === 'number' && ov[s.id] > 0) ? ov[s.id] : DEFAULT_PRICES[s.id]; });
+    cb && cb();
+  };
+  if (fbReady) {
+    fbDb.ref('priceOverrides').once('value').then(sn => apply(sn.val() || {})).catch(() => apply({}));
+  } else {
+    try { apply(JSON.parse(localStorage.getItem('priceOverrides') || '{}')); }
+    catch (e) { apply({}); }
+  }
+}
+
 const grid = document.getElementById('svcGrid');
 function renderServices(filter) {
   grid.innerHTML = SERVICES.filter(s => filter === 'all' || s.plat === filter).map(s =>
@@ -418,7 +449,7 @@ function renderServices(filter) {
     '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString() + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('');
 }
-renderServices('all');
+loadPrices(() => renderServices('all'));
 
 document.querySelectorAll('#filters .chip').forEach(chip => {
   chip.addEventListener('click', () => {
@@ -492,6 +523,7 @@ function placeOrder() {
     fsId: currentSvc.fsId,
     qty: calc.qty,
     total: calc.total,
+    unitPrice: currentSvc.price,
     link, name, phone,
     status: 'Pending',
     createdAt: new Date().toISOString()
@@ -559,6 +591,17 @@ function showSaadAdmin() {
   });
 }
 function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('open'); }
+function forgotPassword() {
+  const email = document.getElementById('adminEmailInput').value.trim();
+  if (!email) { setLoginErr('Pehle email likho — usi par reset link jayega.'); return; }
+  if (!fbReady || !fbAuth) { setLoginErr('Firebase connect nahi hai — page reload karo.'); return; }
+  fbAuth.sendPasswordResetEmail(email).then(() => {
+    setLoginErr('');
+    alert('Reset link ' + email + ' par bhej diya — inbox (aur spam folder bhi) check karo.');
+  }).catch(err => {
+    setLoginErr(err.code === 'auth/user-not-found' ? 'Ye email register nahi hai.' : 'Reset link nahi bheja ja saka: ' + (err.code || ''));
+  });
+}
 function setLoginErr(t) { document.getElementById('adminPassErr').textContent = t; }
 function authErrMsg(code) {
   if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Ghalat email ya password — dobara try karo.';
@@ -599,7 +642,9 @@ function openAdminSec() {
   document.getElementById('saadAdminLinkTxt').textContent = location.origin + '/#saad';
   refreshSaadAdminToggle();
   refreshSaadWalletBox();
+  renderPriceEditor();
   loadAdmin();
+  refreshAllStatuses(true);
 }
 function openSaadSec() {
   closeAdminLogin();
@@ -607,6 +652,7 @@ function openSaadSec() {
   document.getElementById('saadAdminSec').scrollIntoView({ behavior: 'smooth' });
   refreshSaadMyBoxes();
   loadSaadAdmin();
+  refreshAllStatuses(true);
 }
 function lockSaadAdmin() {
   if (fbReady && fbAuth) fbAuth.signOut();
@@ -711,8 +757,14 @@ function addSaadBalance() {
 function saadChargeFor(o) {
   const svc = SERVICES.find(x => x.id === o.serviceId) || SERVICES.find(x => x.fsId === o.fsId);
   if (!svc) return null;
-  const per1000 = Math.round(svc.cost + (svc.price - svc.cost) / 2);
+  const price = (typeof o.unitPrice === 'number' && o.unitPrice > 0) ? o.unitPrice : svc.price;
+  const per1000 = Math.round(svc.cost + (price - svc.cost) / 2);
   return Math.round(per1000 * o.qty / 1000);
+}
+function providerCostFor(o) {
+  const svc = SERVICES.find(x => x.id === o.serviceId) || SERVICES.find(x => x.fsId === o.fsId);
+  if (!svc) return 0;
+  return Math.round(svc.cost * o.qty / 1000);
 }
 // Saad ki kamai per order = customer price - Saad rate. Naye orders par save hota
 // hai; purane orders (v7 se pehle ke) ke liye rate se hisaab lagata hai.
@@ -755,20 +807,85 @@ function refreshAdminLists() {
   if (document.getElementById('saadAdminList')) loadSaadAdmin();
   if (document.getElementById('saadMyBalanceBox')) refreshSaadMyBoxes();
 }
+// ---------- Price Adjustment (Master only) ----------
+function renderPriceEditor() {
+  const box = document.getElementById('priceEditor');
+  if (!box) return;
+  box.innerHTML = SERVICES.map(s =>
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)">' +
+    '<span style="flex:1;min-width:160px;font-size:14px">' + s.name + ' <span style="color:var(--muted)">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span></span>' +
+    '<input id="priceInput_' + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">' +
+    '<button class="btn ghost small" onclick="resetPrice(\'' + s.id + '\')">Reset</button></div>').join('');
+}
+function savePrices() {
+  const ov = {};
+  for (const s of SERVICES) {
+    const el = document.getElementById('priceInput_' + s.id);
+    const v = Math.round(parseFloat(el.value) || 0);
+    if (v <= 0) { alert(s.name + ': sahi price likho.'); return; }
+    if (v <= s.cost) { alert(s.name + ': price Rs ' + v + ' cost (Rs ' + Math.round(s.cost) + ') se kam/brabar hai — faida nahi hoga. Price upar rakho.'); return; }
+    if (v !== DEFAULT_PRICES[s.id]) ov[s.id] = v;
+  }
+  const done = () => { loadPrices(() => { renderServices('all'); renderPriceEditor(); alert('Prices save ho gayin.'); }); };
+  if (fbReady) {
+    fbDb.ref('priceOverrides').set(ov).then(done).catch(() => alert('Save nahi hua — Firebase Rules mein priceOverrides node add karo (SETUP.txt dekho).'));
+  } else {
+    localStorage.setItem('priceOverrides', JSON.stringify(ov));
+    done();
+  }
+}
+function resetPrice(id) {
+  const done = () => loadPrices(() => { renderServices('all'); renderPriceEditor(); });
+  if (fbReady) {
+    fbDb.ref('priceOverrides/' + id).remove().then(done).catch(() => alert('Reset nahi hua — Rules check karo.'));
+  } else {
+    const ov = JSON.parse(localStorage.getItem('priceOverrides') || '{}');
+    delete ov[id];
+    localStorage.setItem('priceOverrides', JSON.stringify(ov));
+    done();
+  }
+}
+// ---------- Admin stats + delete ----------
+function renderAdminStats(list) {
+  const box = document.getElementById('adminStats');
+  if (!box) return;
+  const today = new Date().toDateString();
+  const todayCount = list.filter(o => o.createdAt && new Date(o.createdAt).toDateString() === today).length;
+  const sent = list.filter(o => o.providerOrderId);
+  const revenue = list.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + (o.total || 0), 0);
+  const saadProfit = sent.reduce((s, o) => s + saadProfitFor(o), 0);
+  const myProfit = sent.reduce((s, o) => s + ((typeof o.saadCharge === 'number' ? o.saadCharge : (saadChargeFor(o) || 0)) - providerCostFor(o)), 0);
+  box.textContent = 'Orders: ' + list.length + ' • Aaj: ' + todayCount + ' • Total Sale: Rs ' + revenue.toLocaleString('en-PK') + ' • Tumhara Faida: Rs ' + myProfit.toLocaleString('en-PK') + ' • Saad ka Faida: Rs ' + saadProfit.toLocaleString('en-PK');
+}
+function deleteOrder(id) {
+  if (!confirm('Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Agar order bhej diya tha to paise wapas nahi honge.)')) return;
+  if (fbReady) {
+    fbDb.ref('smmOrders/' + id).remove().then(() => refreshAdminLists());
+  } else {
+    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
+    delete all[id];
+    localStorage.setItem('smmOrders', JSON.stringify(all));
+    refreshAdminLists();
+  }
+}
 function loadAdmin() {
+  const q = (document.getElementById('adminSearch') ? document.getElementById('adminSearch').value : '').trim().toLowerCase();
   getAllOrders(all => {
-    const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const allList = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    renderAdminStats(allList);
+    const list = q ? allList.filter(o => ((o.id || '') + ' ' + (o.service || '') + ' ' + (o.name || '') + ' ' + (o.phone || '') + ' ' + (o.link || '')).toLowerCase().includes(q)) : allList;
     document.getElementById('adminList').innerHTML = list.length ? list.map(o =>
       '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ')' +
       '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + '</span></div>' +
       '<div><select onchange="setStatus(\'' + o.id + '\', this.value)">' +
-      ['Pending', 'In Progress', 'Completed', 'Cancelled'].map(s =>
+      ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'].map(s =>
         '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +
       '</select>' +
       (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Provider ko bhej diya — Order #' + o.providerOrderId + '</div>'
         : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '')) +
+      '<br><button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\')">🗑 Delete</button>' +
       '</div></div></div>').join('') :
-      '<p class="note">Abhi koi order nahi hai.</p>';
+      (allList.length ? '<p class="note">Search se kuch nahi mila.</p>' : '<p class="note">Abhi koi order nahi hai.</p>');
   });
 }
 function setStatus(id, status) {
@@ -793,6 +910,57 @@ function updateOrder(id, patch, cb) {
     cb && cb();
   }
 }
+// /api/order ab login token mangta hai (v9) — sirf Master + Saad ke login se
+// chalta hai. Bina login ke server 401 deta hai.
+async function authedApi(body) {
+  if (!fbReady || !fbAuth || !fbAuth.currentUser) throw new Error('Login zaroori hai — pehle Admin login karo.');
+  const token = await fbAuth.currentUser.getIdToken();
+  const r = await fetch('/api/order', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify(body)
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) throw new Error('Login ki ijazat nahi — dobara login karo.');
+  return data;
+}
+// Order status auto-update (v9): provider se asal status le kar panel update.
+// Mapping: Completed -> Completed, Canceled -> Cancelled, Partial -> Partial,
+// In progress/Processing/Pending -> In Progress. Sirf admin kholne par chalta
+// hai (login token chahiye) — customer Track mein nahi, wo public hai.
+function mapProviderStatus(s) {
+  s = String(s || '').toLowerCase();
+  if (s === 'completed') return 'Completed';
+  if (s === 'canceled' || s === 'cancelled') return 'Cancelled';
+  if (s === 'partial') return 'Partial';
+  if (s === 'in progress' || s === 'processing' || s === 'pending') return 'In Progress';
+  return null;
+}
+async function refreshOrderStatus(o) {
+  if (!o || !o.providerOrderId) return false;
+  if (o.status === 'Completed' || o.status === 'Cancelled' || o.status === 'Partial') return false;
+  try {
+    const data = await authedApi({ action: 'status', order: o.providerOrderId });
+    const mapped = data && data.provider ? mapProviderStatus(data.provider.status) : null;
+    if (mapped && mapped !== o.status) {
+      await new Promise(res => updateOrder(o.id, { status: mapped }, res));
+      return true;
+    }
+  } catch (e) { /* provider/token masla — status waisa hi rehta hai */ }
+  return false;
+}
+let statusAutoChecked = false;
+async function refreshAllStatuses(auto) {
+  if (auto && statusAutoChecked) return;
+  statusAutoChecked = true;
+  const btn = document.getElementById('statusCheckBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Check ho raha hai...'; }
+  const all = await new Promise(res => getAllOrders(res));
+  const list = Object.values(all).filter(o => o.providerOrderId && o.status === 'In Progress');
+  for (const o of list) { await refreshOrderStatus(o); }
+  refreshAdminLists();
+  if (btn) { btn.disabled = false; btn.textContent = '↻ Status Check'; }
+}
 async function sendToProvider(id) {
   if (!confirm('Payment confirm ho gayi? Customer ne pay kar diya hai? (Bina payment ke mat bhejo — Saad ke balance se paise kat jayenge.)')) return;
   const btn = event.target;
@@ -806,12 +974,7 @@ async function sendToProvider(id) {
     if (curBal === null) { alert('Saad Balance nahi mila — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'); refreshAdminLists(); return; }
     if (curBal < charge) { alert('Saad ka balance kam hai (Rs ' + curBal.toLocaleString('en-PK') + ') — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.'); refreshAdminLists(); return; }
     try {
-      const r = await fetch('/api/order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'add', service: o.fsId, link: o.link, quantity: o.qty })
-      });
-      const data = await r.json();
+      const data = await authedApi({ action: 'add', service: o.fsId, link: o.link, quantity: o.qty });
       if (data.ok && data.providerOrderId) {
         setSaadWallet(curBal - charge, () => {
           updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: charge, saadProfit: o.total - charge }, () => {
@@ -830,7 +993,7 @@ async function sendToProvider(id) {
         refreshAdminLists();
       }
     } catch (e) {
-      alert('Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
+      alert((e && e.message && e.message.indexOf('Login') === 0) ? e.message : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
       refreshAdminLists();
     }
   });
@@ -839,12 +1002,11 @@ async function checkBalance() {
   const box = document.getElementById('balanceBox');
   box.textContent = 'Check kar rahe hain...';
   try {
-    const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'balance' }) });
-    const data = await r.json();
+    const data = await authedApi({ action: 'balance' });
     box.textContent = (data.balance !== undefined)
-      ? ('FastSmmStore Balance: Rs ' + Math.round(parseFloat(data.balance) * USD_TO_PKR).toLocaleString('en-PK') + '  (1 USD = Rs ' + USD_TO_PKR + ')')
+      ? ('Provider Balance: Rs ' + Math.round(parseFloat(data.balance) * USD_TO_PKR).toLocaleString('en-PK') + '  (1 USD = Rs ' + USD_TO_PKR + ')')
       : ('Balance nahi mila: ' + (data.error || JSON.stringify(data)));
-  } catch (e) { box.textContent = 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
+  } catch (e) { box.textContent = (e && e.message && e.message.indexOf('Login') === 0) ? e.message : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
 }
 </script>
 </body>

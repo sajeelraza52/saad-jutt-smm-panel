@@ -249,3 +249,56 @@ AHEM BAATEIN
   Ahmad hai (Saad Jutt nahi) — customer ko payment karte waqt yehi
   naam nazar aayega.
 * WhatsApp screenshot button pehle se Saad ka tha (0300 0851638) — wohi raha.
+
+--- v9 UPDATE (2026-11-28) — NEXT LEVEL ---
+* Provider ka naam (FastSmmStore) site se hata diya — Why-Us, FAQ,
+  Balance Check, comments, package.json — kahin nahi hai. NOTE:
+  api/order.js mein provider ka address (fastsmmstore.com/api/v2) aur
+  env var ka naam FASTSMM_API_KEY wahi hai — wo hataya to order hi
+  nahi jayega; ye file server par chalti hai, site par nazar nahi aati.
+* Price Adjustment (Master Admin): "Prices" box mein har service ki
+  sell price badlo -> Save Prices. Price cost se upar honi chahiye.
+  Reset se wapas default. Nayi price save karte hi site par lag jati
+  hai. Har order par us waqt ki price save hoti hai (unitPrice), to
+  purane orders ka hisaab nahi badalta.
+* Order Status Auto-Update: Admin kholte hi "In Progress" orders ka
+  asal status provider se le kar update ho jata hai (Completed /
+  Cancelled / Partial). "↻ Status Check" button se haath se bhi.
+  (SM-5177 asal mein Completed hai — v9 ke baad khud theek ho jayega.)
+* Forgot Password: login modal mein "Password bhool gaye?" — email
+  likho, reset link inbox mein aayega.
+* /api/order AB BAND (login token): har request ke saath Firebase
+  login token jata hai; server Google se verify karta hai — sirf
+  Master + Saad ke login se chalta hai. Bina login ke 401 aata hai.
+  (Test: Balance Check dabao — chalna chahiye; bina login ke API
+  seedha kholo to 401 aana chahiye.)
+* Master Admin: orders Delete button (🗑), Search box, aur Stats row
+  (Orders • Aaj • Total Sale • Tumhara Faida • Saad ka Faida).
+  Cancelled orders sale mein nahi gine jate.
+* ZARORI — Firebase Rules dobara update karo (priceOverrides node):
+  https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
+  Ye paste karo -> Publish:
+  {
+    "rules": {
+      "smmOrders": {
+        ".read": "auth != null",
+        "$oid": {
+          ".read": true,
+          ".write": "auth != null || !data.exists()"
+        }
+      },
+      "saadWallet": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email === 'razasajeel52@gmail.com'"
+      },
+      "saadAdmin": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'razasajeel52@gmail.com'"
+      },
+      "priceOverrides": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'razasajeel52@gmail.com'"
+      }
+    }
+  }
+* JazzCash: Saad ka — 0300 0851638 (Muneer Ahmad). (v8.1 mein badla.)
