@@ -150,3 +150,38 @@ AHEM BAATEIN
   }
 * JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
   milte hi badal dena hai.
+
+--- v7 UPDATE (2026-11-28) — DO ADMIN PANEL ---
+* Master Admin (Sajeel): wahi #admin link, password wahi: saad123.
+  Sab kuch + Saad Admin ka control (neeche dekho).
+  https://saad-jutt-smm-panel.vercel.app/#admin
+* Saad Admin (naya): alag link, alag password: saad786
+  https://saad-jutt-smm-panel.vercel.app/#saad
+  Saad ko dikhta hai: apna Balance, apni Kamai (bheje hue orders ka
+  faida — customer price minus Saad rate), orders list + status.
+  Saad ko NAHI dikhta: provider balance, cost, Service ID,
+  FastSmmStore ka naam, Add Balance, Balance Check.
+* Saad "Provider ko Bhejo" khud daba sakta hai — Sajeel offline ho
+  to bhi orders chalte rahenge. Wallet check abhi bhi hai: balance
+  kam ho to order nahi bhejta. Saad sirf apna float kharch kar sakta
+  hai — Sajeel ka paisa safe hai jab tak FastSmmStore sirf Saad ke
+  float se top-up karo.
+* Master Admin mein "Saad Admin" box: Saad ka link + password dikhta
+  hai, aur Band Karo / Kholo button se Saad ka admin on/off hota hai.
+* Har bheje hue order par saadCharge + saadProfit save hota hai
+  (Saad ki kamai ka hisaab). Purana order SM-4219 ka faida bhi
+  dikhega (Rs 4).
+* ZARORI — Firebase Rules dobara update karo (saadAdmin node):
+  https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
+  Ye paste karo -> Publish:
+  {
+    "rules": {
+      "smmOrders": { ".read": true, ".write": true },
+      "saadWallet": { ".read": true, ".write": true },
+      "saadAdmin": { ".read": true, ".write": true }
+    }
+  }
+  (Node na bhi ho to Saad Admin default ON rehta hai — toggle ke
+  liye rules chahiye.)
+* JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
+  milte hi badal dena hai.

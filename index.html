@@ -246,7 +246,23 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <input id="saadAddAmt" type="number" min="1" placeholder="Amount (Rs)" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
       <button class="btn small" onclick="addSaadBalance()">+ Add Balance</button>
     </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Saad Admin:</b>
+      <span style="font-size:14px;color:var(--muted)">Link: <span id="saadAdminLinkTxt"></span> • Password: <b>saad786</b></span>
+      <button class="btn ghost small" id="saadAdminToggleBtn" onclick="toggleSaadAdmin()">Band Karo</button>
+    </div>
     <div class="admin-list" id="adminList"></div>
+  </section>
+
+  <section id="saadAdminSec" class="hidden">
+    <h2 class="sec-h">Saad Admin — C G Graphic</h2>
+    <p class="sec-p">Apne orders aur balance yahan dekho. Order bhejne ke liye "Provider ko Bhejo" dabao — paise tumhare balance se katenge. Tum offline ho to bhi Saad order bhej sakta hai.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+      <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
+      <b id="saadMyEarningBox" style="font-size:15px;color:var(--green)">Meri Kamai: Rs 0</b>
+      <button class="btn ghost small" onclick="lockSaadAdmin()">🔒 Lock</button>
+    </div>
+    <div class="admin-list" id="saadAdminList"></div>
   </section>
 
   <section id="faq">
@@ -315,12 +331,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 <div class="modal" id="adminLoginModal">
   <div class="box">
     <button class="close-x" onclick="closeAdminLogin()">✕</button>
-    <h3>Admin Login</h3>
-    <p class="sub">Admin panel sirf owner ke liye hai — password likho.</p>
+    <h3 id="adminLoginTitle">Admin Login</h3>
+    <p class="sub" id="adminLoginSub">Admin panel sirf owner ke liye hai — password likho.</p>
     <label>Admin Password</label>
     <input class="fld" type="password" id="adminPassInput" placeholder="Password" onkeydown="if(event.key==='Enter')submitAdminLogin()">
     <p id="adminPassErr" style="color:var(--red);font-size:13px;min-height:18px;margin:0 0 8px"></p>
-    <button class="btn" style="width:100%" onclick="submitAdminLogin()">Admin Kholo →</button>
+    <button class="btn" style="width:100%" id="adminLoginBtn" onclick="submitAdminLogin()">Admin Kholo →</button>
   </div>
 </div>
 
@@ -346,6 +362,10 @@ const FIREBASE_CONFIG = {
 // Ye aam users ko Admin se rokta hai; puri security ke liye Firebase login chahiye.
 // Balance FastSmmStore se USD mein aata hai — Rs mein dikhane ke liye rate:
 const ADMIN_PASSWORD = 'saad123';
+// Saad ka apna admin password (alag link #saad se khulta hai).
+// NOTE: ye bhi file mein likha hai aur repo public hai — aam users se bachata
+// hai, puri security nahi. Badalna ho to Jnii ko bolo.
+const SAAD_PASSWORD = 'saad786';
 const USD_TO_PKR = 280;
 
 let fbReady = false, fbDb = null;
@@ -488,17 +508,47 @@ function trackOrder() {
   });
 }
 
-// ---------- admin (password lock) ----------
-function showAdmin() {
-  if (sessionStorage.getItem('smmAdminAuth') === '1') { openAdminSec(); return; }
+// ---------- admin (password lock) — 2 admins: Master (Sajeel) + Saad ----------
+// Master: #admin + ADMIN_PASSWORD. Saad: #saad + SAAD_PASSWORD (order bhej sakta
+// hai taake Sajeel offline ho to bhi orders chalte rahen; provider cost/balance
+// Saad ko kabhi nahi dikhta — wallet check overspend rokta hai).
+let pendingAdmin = 'master';
+function openAdminLogin(title, sub, btnText) {
+  document.getElementById('adminLoginTitle').textContent = title;
+  document.getElementById('adminLoginSub').textContent = sub;
+  document.getElementById('adminLoginBtn').textContent = btnText;
   document.getElementById('adminPassInput').value = '';
   document.getElementById('adminPassErr').textContent = '';
   document.getElementById('adminLoginModal').classList.add('open');
   setTimeout(() => document.getElementById('adminPassInput').focus(), 60);
 }
+function showAdmin() {
+  pendingAdmin = 'master';
+  if (sessionStorage.getItem('smmAdminAuth') === '1') { openAdminSec(); return; }
+  openAdminLogin('Admin Login', 'Admin panel sirf owner ke liye hai — password likho.', 'Admin Kholo →');
+}
+function showSaadAdmin() {
+  pendingAdmin = 'saad';
+  if (sessionStorage.getItem('smmSaadAuth') === '1') { openSaadSec(); return; }
+  getSaadAdminEnabled(en => {
+    if (!en) { alert('Saad Admin band hai — Sajeel se rabta karo.'); return; }
+    openAdminLogin('Saad Admin Login', 'Saad ka admin panel — apna password likho.', 'Saad Admin Kholo →');
+  });
+}
 function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('open'); }
 function submitAdminLogin() {
-  if (document.getElementById('adminPassInput').value === ADMIN_PASSWORD) {
+  const pw = document.getElementById('adminPassInput').value;
+  if (pendingAdmin === 'saad') {
+    if (pw === SAAD_PASSWORD) {
+      sessionStorage.setItem('smmSaadAuth', '1');
+      closeAdminLogin();
+      openSaadSec();
+    } else {
+      document.getElementById('adminPassErr').textContent = 'Ghalat password — dobara try karo.';
+    }
+    return;
+  }
+  if (pw === ADMIN_PASSWORD) {
     sessionStorage.setItem('smmAdminAuth', '1');
     closeAdminLogin();
     openAdminSec();
@@ -509,17 +559,67 @@ function submitAdminLogin() {
 function openAdminSec() {
   document.getElementById('adminSec').classList.remove('hidden');
   document.getElementById('adminSec').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('saadAdminLinkTxt').textContent = location.origin + '/#saad';
+  refreshSaadAdminToggle();
   refreshSaadWalletBox();
   loadAdmin();
+}
+function openSaadSec() {
+  document.getElementById('saadAdminSec').classList.remove('hidden');
+  document.getElementById('saadAdminSec').scrollIntoView({ behavior: 'smooth' });
+  refreshSaadMyBoxes();
+  loadSaadAdmin();
+}
+function lockSaadAdmin() {
+  sessionStorage.removeItem('smmSaadAuth');
+  document.getElementById('saadAdminSec').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// Saad Admin on/off — Master control karta hai (Firebase node: saadAdmin/enabled).
+// Node na ho to default ON (taake purana panel bina rules ke bhi chale).
+function getSaadAdminEnabled(cb) {
+  if (fbReady) {
+    fbDb.ref('saadAdmin/enabled').once('value')
+      .then(sn => cb(sn.val() === null ? true : !!sn.val()))
+      .catch(() => cb(true));
+  } else {
+    cb(localStorage.getItem('saadAdminEnabled') !== '0');
+  }
+}
+function setSaadAdminEnabled(v, okCb, errCb) {
+  if (fbReady) {
+    fbDb.ref('saadAdmin/enabled').set(v).then(() => okCb && okCb()).catch(() => errCb && errCb());
+  } else {
+    localStorage.setItem('saadAdminEnabled', v ? '1' : '0');
+    okCb && okCb();
+  }
+}
+function refreshSaadAdminToggle() {
+  getSaadAdminEnabled(en => {
+    const b = document.getElementById('saadAdminToggleBtn');
+    if (b) b.textContent = en ? 'Band Karo' : 'Kholo';
+  });
+}
+function toggleSaadAdmin() {
+  getSaadAdminEnabled(en => {
+    setSaadAdminEnabled(!en, () => {
+      alert(!en ? 'Saad Admin khol diya.' : 'Saad Admin band kar diya — Saad ab login nahi kar sakega.');
+      refreshSaadAdminToggle();
+    }, () => alert('Save nahi hua — Firebase Rules mein saadAdmin node add karo (SETUP.txt dekho).'));
+  });
 }
 function lockAdmin() {
   sessionStorage.removeItem('smmAdminAuth');
   document.getElementById('adminSec').classList.add('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// Admin ka koi button nahi hai — sirf #admin link se khulta hai.
-// Example: https://saad-jutt-smm-panel.vercel.app/#admin
-function checkAdminHash() { if (location.hash === '#admin') showAdmin(); }
+// Admin ka koi button nahi hai — sirf link se khulta hai.
+// Master: https://saad-jutt-smm-panel.vercel.app/#admin
+// Saad:   https://saad-jutt-smm-panel.vercel.app/#saad
+function checkAdminHash() {
+  if (location.hash === '#admin') showAdmin();
+  else if (location.hash === '#saad') showSaadAdmin();
+}
 window.addEventListener('hashchange', checkAdminHash);
 checkAdminHash();
 // ---------- Saad wallet (Firebase node: saadWallet/balance, Rs mein) ----------
@@ -575,6 +675,47 @@ function saadChargeFor(o) {
   const per1000 = Math.round(svc.cost + (svc.price - svc.cost) / 2);
   return Math.round(per1000 * o.qty / 1000);
 }
+// Saad ki kamai per order = customer price - Saad rate. Naye orders par save hota
+// hai; purane orders (v7 se pehle ke) ke liye rate se hisaab lagata hai.
+function saadProfitFor(o) {
+  if (typeof o.saadProfit === 'number') return o.saadProfit;
+  const c = saadChargeFor(o);
+  return (c === null) ? 0 : (o.total - c);
+}
+function refreshSaadMyBoxes() {
+  getSaadWallet(v => {
+    const b = document.getElementById('saadMyBalanceBox');
+    if (b) b.textContent = (v === null) ? 'Mera Balance: nahi mila' : ('Mera Balance: Rs ' + v.toLocaleString('en-PK'));
+  });
+  getAllOrders(all => {
+    const earn = Object.values(all)
+      .filter(o => o.providerOrderId)
+      .reduce((s, o) => s + saadProfitFor(o), 0);
+    const b = document.getElementById('saadMyEarningBox');
+    if (b) b.textContent = 'Meri Kamai: Rs ' + earn.toLocaleString('en-PK');
+  });
+}
+// Saad ki list: NO Service ID, NO cost, NO provider balance — sirf order + status
+// + "Provider ko Bhejo" button (taake Sajeel offline ho to bhi order chale).
+function loadSaadAdmin() {
+  getAllOrders(all => {
+    const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o =>
+      '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + '</span></div>' +
+      '<div>' +
+      (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Bhej diya — Order #' + o.providerOrderId + ' • Status: ' + o.status + '</div>'
+        : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<div style="margin-top:8px;font-size:13px">Status: ' + o.status + '</div>')) +
+      '</div></div></div>').join('') :
+      '<p class="note">Abhi koi order nahi hai.</p>';
+  });
+}
+// Dono admin lists ek saath refresh (order bhejne ke baad Master + Saad dono update).
+function refreshAdminLists() {
+  loadAdmin();
+  if (document.getElementById('saadAdminList')) loadSaadAdmin();
+  if (document.getElementById('saadMyBalanceBox')) refreshSaadMyBoxes();
+}
 function loadAdmin() {
   getAllOrders(all => {
     const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -618,13 +759,13 @@ async function sendToProvider(id) {
   const btn = event.target;
   btn.disabled = true; btn.textContent = 'Bhej rahe hain...';
   getOrder(id, async (o) => {
-    if (!o) { alert('Order nahi mila.'); loadAdmin(); return; }
-    if (!o.fsId) { alert('Is order mein Service ID nahi hai.'); loadAdmin(); return; }
+    if (!o) { alert('Order nahi mila.'); refreshAdminLists(); return; }
+    if (!o.fsId) { alert('Is order mein Service ID nahi hai.'); refreshAdminLists(); return; }
     const charge = saadChargeFor(o);
-    if (charge === null) { alert('Is order ka Saad rate nahi mila.'); loadAdmin(); return; }
+    if (charge === null) { alert('Is order ka Saad rate nahi mila.'); refreshAdminLists(); return; }
     const curBal = await new Promise(res => getSaadWallet(res));
-    if (curBal === null) { alert('Saad Balance nahi mila — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'); loadAdmin(); return; }
-    if (curBal < charge) { alert('Saad ka balance kam hai (Rs ' + curBal.toLocaleString('en-PK') + ') — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.'); loadAdmin(); return; }
+    if (curBal === null) { alert('Saad Balance nahi mila — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'); refreshAdminLists(); return; }
+    if (curBal < charge) { alert('Saad ka balance kam hai (Rs ' + curBal.toLocaleString('en-PK') + ') — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.'); refreshAdminLists(); return; }
     try {
       const r = await fetch('/api/order', {
         method: 'POST',
@@ -634,24 +775,24 @@ async function sendToProvider(id) {
       const data = await r.json();
       if (data.ok && data.providerOrderId) {
         setSaadWallet(curBal - charge, () => {
-          updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress' }, () => {
+          updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: charge, saadProfit: o.total - charge }, () => {
             alert('Ho gaya! Provider Order #' + data.providerOrderId + '\nSaad Balance se Rs ' + charge + ' cut — baki Rs ' + (curBal - charge).toLocaleString('en-PK') + '.');
             refreshSaadWalletBox();
-            loadAdmin();
+            refreshAdminLists();
           });
         }, () => {
-          updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress' }, () => {
+          updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: charge, saadProfit: o.total - charge }, () => {
             alert('Order bhej diya (Provider Order #' + data.providerOrderId + ') lekin Saad Balance update nahi hua — Rules check karo.');
-            loadAdmin();
+            refreshAdminLists();
           });
         });
       } else {
         alert('Provider ne order nahi liya: ' + (data.error || JSON.stringify(data)));
-        loadAdmin();
+        refreshAdminLists();
       }
     } catch (e) {
       alert('Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
-      loadAdmin();
+      refreshAdminLists();
     }
   });
 }
