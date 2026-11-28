@@ -129,3 +129,24 @@ AHEM BAATEIN
 * KUCH BHI FEATURE NAHI BADLA: 12 services + prices + fsIds same hain,
   order flow, Track Order, Admin password (saad123), PKR Balance — sab v4 jaisa.
 * Koi external font/image nahi — system fonts + inline SVG only.
+
+--- v6 UPDATE (2026-11-28) ---
+* Admin button hata diya — Admin sirf #admin link se khulta hai:
+  https://saad-jutt-smm-panel.vercel.app/#admin
+  (password wahi: saad123)
+* Saad Wallet: Admin mein "Saad Balance" + Add Balance button.
+  Saad ne jo float diya wo yahan add karo. Order bhejte waqt Saad ke
+  rate (cost + aadha faida) ke hisaab se kat-ta hai — panel price nahi.
+  Example: TikTok Likes x100 → Rs 21 cut (cost Rs 16 + Rs 5).
+  Balance kam ho to order nahi bhejta, pehle Add Balance karna hoga.
+* ZARORI — Firebase Rules update karo (warna wallet save nahi hoga):
+  https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
+  Ye paste karo -> Publish:
+  {
+    "rules": {
+      "smmOrders": { ".read": true, ".write": true },
+      "saadWallet": { ".read": true, ".write": true }
+    }
+  }
+* JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
+  milte hi badal dena hai.
