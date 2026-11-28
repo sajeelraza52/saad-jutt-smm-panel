@@ -114,3 +114,9 @@ AHEM BAATEIN
   ke FAQ mein likhi hai, customers ko pehle se pata hona chahiye.
 - Pehle FastSmmStore mein balance dalo — balance khatam ho to
   order ruk jayega.
+
+--- v4 UPDATE (2026-11-28) ---
+* Admin panel par PASSWORD LOCK lag gaya hai. Default password: saad123
+  (file mein ADMIN_PASSWORD wali line se badal sakte ho.)
+* Balance ab PAKISTANI RUPEES mein dikhta hai (USD x 280 rate se).
+  Rate badalna ho to file mein USD_TO_PKR wali line badlo.

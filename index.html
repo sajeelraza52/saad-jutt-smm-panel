@@ -138,9 +138,10 @@ footer a{color:var(--gold2)}
 
   <section id="adminSec" class="hidden">
     <h2 class="sec-h">Admin — Orders</h2>
-    <p class="sec-p">Yahan se order ka status badlo. (Demo admin hai — asal panel mein is par password hona chahiye.)</p>
+    <p class="sec-p">Sirf admin ke liye — password se khulta hai.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <button class="btn small" onclick="checkBalance()">Balance Check</button>
+      <button class="btn ghost small" onclick="lockAdmin()">🔒 Lock</button>
       <span id="balanceBox" style="font-size:14px;color:var(--muted)">FastSmmStore balance dekhne ke liye button dabao.</span>
     </div>
     <div class="admin-list" id="adminList"></div>
@@ -191,6 +192,18 @@ footer a{color:var(--gold2)}
   </div>
 </div>
 
+<div class="modal" id="adminLoginModal">
+  <div class="box">
+    <button class="close-x" onclick="closeAdminLogin()">✕</button>
+    <h3>Admin Login</h3>
+    <p class="sub">Admin panel sirf owner ke liye hai — password likho.</p>
+    <label>Admin Password</label>
+    <input class="fld" type="password" id="adminPassInput" placeholder="Password" onkeydown="if(event.key==='Enter')submitAdminLogin()">
+    <p id="adminPassErr" style="color:var(--red);font-size:13px;min-height:18px;margin:0 0 8px"></p>
+    <button class="btn" style="width:100%" onclick="submitAdminLogin()">Admin Kholo →</button>
+  </div>
+</div>
+
 <script>
 // ================= FIREBASE CONFIG =================
 // SETUP.txt dekho: apne Firebase project ki config yahan paste karo.
@@ -206,6 +219,14 @@ const FIREBASE_CONFIG = {
   appId: "1:267287498259:web:7aca0f389ae2d65235b9e6"
 };
 // ===================================================
+
+// ================= ADMIN PASSWORD + BALANCE RATE =================
+// Admin ka password — apna password yahan likho (default: saad123).
+// NOTE: ye file GitHub par public hai, is liye password code mein dikhta hai.
+// Ye aam users ko Admin se rokta hai; puri security ke liye Firebase login chahiye.
+// Balance FastSmmStore se USD mein aata hai — Rs mein dikhane ke liye rate:
+const ADMIN_PASSWORD = 'saad123';
+const USD_TO_PKR = 280;
 
 let fbReady = false, fbDb = null;
 try {
@@ -347,11 +368,33 @@ function trackOrder() {
   });
 }
 
-// ---------- admin ----------
+// ---------- admin (password lock) ----------
 function showAdmin() {
+  if (sessionStorage.getItem('smmAdminAuth') === '1') { openAdminSec(); return; }
+  document.getElementById('adminPassInput').value = '';
+  document.getElementById('adminPassErr').textContent = '';
+  document.getElementById('adminLoginModal').classList.add('open');
+  setTimeout(() => document.getElementById('adminPassInput').focus(), 60);
+}
+function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('open'); }
+function submitAdminLogin() {
+  if (document.getElementById('adminPassInput').value === ADMIN_PASSWORD) {
+    sessionStorage.setItem('smmAdminAuth', '1');
+    closeAdminLogin();
+    openAdminSec();
+  } else {
+    document.getElementById('adminPassErr').textContent = 'Ghalat password — dobara try karo.';
+  }
+}
+function openAdminSec() {
   document.getElementById('adminSec').classList.remove('hidden');
   document.getElementById('adminSec').scrollIntoView({ behavior: 'smooth' });
   loadAdmin();
+}
+function lockAdmin() {
+  sessionStorage.removeItem('smmAdminAuth');
+  document.getElementById('adminSec').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function loadAdmin() {
   getAllOrders(all => {
@@ -427,7 +470,7 @@ async function checkBalance() {
     const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'balance' }) });
     const data = await r.json();
     box.textContent = (data.balance !== undefined)
-      ? ('FastSmmStore Balance: Rs ' + data.balance + (data.currency ? ' (' + data.currency + ')' : ''))
+      ? ('FastSmmStore Balance: Rs ' + Math.round(parseFloat(data.balance) * USD_TO_PKR).toLocaleString('en-PK') + '  (1 USD = Rs ' + USD_TO_PKR + ')')
       : ('Balance nahi mila: ' + (data.error || JSON.stringify(data)));
   } catch (e) { box.textContent = 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
 }
