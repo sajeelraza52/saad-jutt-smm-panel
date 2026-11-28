@@ -185,3 +185,17 @@ AHEM BAATEIN
   liye rules chahiye.)
 * JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
   milte hi badal dena hai.
+
+--- v7.1 UPDATE (2026-11-28) ---
+* Header mein chhota "Saad Admin" button add — Saad seedha wahan se
+  apna admin khol sakta hai (password: saad786).
+* SECURITY — abhi ye 3 kamzoriyan hain (v8 mein Firebase Login se
+  fix hongi):
+  1. Dono passwords (saad123 / saad786) is file mein likhe hain aur
+     repo public hai — jo GitHub khole wo parh sakta hai.
+  2. Firebase Rules khule hain (.read/.write true) — koi bhi orders,
+     wallet ya admin toggle parh/badalsakta hai.
+  3. /api/order khula hai — koi bhi seedha POST kar ke tumhare
+     FastSmmStore balance se order laga sakta hai.
+  v8 (Firebase Auth login) in teeno ko band karega. Uske liye
+  Firebase Console mein 2 steps chahiye — Jnii se poochho.
