@@ -1254,15 +1254,27 @@ async function authedApi(body) {
   if (!fbReady || !fbAuth || !fbAuth.currentUser) throw new Error('AUTH|Login zaroori hai — pehle Admin login karo.');
   let token;
   try { token = await fbAuth.currentUser.getIdToken(true); } // force refresh: token 1 ghante mein expire hota hai
-  catch (e) { throw new Error('AUTH|Login session khatam — Lock dabao aur dobara login karo.'); }
+  catch (e) {
+    // Internet ka masla ho to session theek hai — logout mat karo.
+    if (e && e.code === 'auth/network-request-failed') throw new Error('BUSY|Internet ka masla — dobara try karo.');
+    // Session marr chuka hai — khud logout karo taake dobara login ho sake.
+    if (fbReady && fbAuth) fbAuth.signOut();
+    throw new Error('AUTH|Login session khatam — dobara login karo.');
+  }
   const r = await fetch('/api/order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
     body: JSON.stringify(body)
   });
   const data = await r.json().catch(() => ({}));
-  // Server ka asal message dikhao (token expire vs galat project vs galat email) — andaza nahi, asal wajah.
-  if (r.status === 401 || r.status === 403) throw new Error('AUTH|' + ((data && data.error) || 'Login ki ijazat nahi — dobara login karo.'));
+  // 503 = server busy (Google limit / network) — token theek hai, logout NAHI.
+  if (r.status === 503) throw new Error('BUSY|' + ((data && data.error) || 'Server busy hai — thodi der baad dobara try karo.'));
+  // 401/403 = token/session kharab — khud logout karo (dead session dobara atakegi nahi);
+  // login form khul jayega, dobara login karte hi sab theek.
+  if (r.status === 401 || r.status === 403) {
+    if (fbReady && fbAuth) fbAuth.signOut();
+    throw new Error('AUTH|' + ((data && data.error) || 'Login ki ijazat nahi — dobara login karo.'));
+  }
   return data;
 }
 // Order status auto-update (v9): provider se asal status le kar panel update.
@@ -1335,7 +1347,7 @@ async function sendToProvider(id) {
       }
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Provider ko Bhejo →';
-      alert((e && e.message && e.message.indexOf('AUTH|') === 0) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
+      alert((e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
       refreshAdminLists();
     }
   });
@@ -1348,7 +1360,7 @@ async function checkBalance() {
     box.textContent = (data.balance !== undefined)
       ? ('Provider Balance: Rs ' + Math.round(parseFloat(data.balance) * USD_TO_PKR).toLocaleString('en-PK') + '  (1 USD = Rs ' + USD_TO_PKR + ')')
       : ('Balance nahi mila: ' + (data.error || JSON.stringify(data)));
-  } catch (e) { box.textContent = (e && e.message && e.message.indexOf('AUTH|') === 0) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
+  } catch (e) { box.textContent = (e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
 }
 </script>
 </body>

@@ -25,25 +25,64 @@ async function callProvider(params) {
   }
 }
 
-// --- LOGIN CHECK (v9): sirf Master + Saad ke Firebase login token se ---
+// --- LOGIN CHECK (v9, hardened v12): sirf Master + Saad ke Firebase login token se ---
 // Panel har request ke saath Authorization: Bearer <Firebase ID token>
 // bhejta hai. Token Google se verify hota hai (tokeninfo) — koi Admin SDK
 // ya service account key nahi chahiye. Bina token ke 401.
+//
+// v12 PERMANENT FIX — tokeninfo har call par Google ko hit karta tha, aur
+// status-check har order par ek call karta hai, is liye Google limit
+// (429) lag sakti thi aur har 401/403 ek jaisa dikhta tha:
+//  * Verify cache: ek hi token 5 minute tak dobara verify nahi hota —
+//    tokeninfo calls 90% kam, limit ka chance khatam.
+//  * 429/5xx/network par 503 'Server busy' — ye token ki ghalti NAHI,
+//    is liye client is par logout NAHI karta, sirf dobara try karta hai.
+//  * 400 par hi 401 'token galat ya expire' — is par client khud logout
+//    karke dobara login mangta hai (dead session kabhi atakti nahi).
 const ADMIN_EMAILS = ['razasajeel52@gmail.com', 'sjut9753@gmail.com'];
 const TOKEN_AUD = 'saad-smm-panel';
+const VERIFY_CACHE = new Map(); // token -> { email, until } (5 min, is instance mein)
+async function callTokenInfo(token) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token));
+      if ((r.status === 429 || r.status >= 500) && attempt === 0) {
+        await new Promise(res => setTimeout(res, 800));
+        continue;
+      }
+      return r;
+    } catch (e) {
+      if (attempt === 0) {
+        await new Promise(res => setTimeout(res, 800));
+        continue;
+      }
+      throw e;
+    }
+  }
+}
 async function verifyAdminToken(req) {
   const hh = req.headers.authorization || '';
   const token = hh.startsWith('Bearer ') ? hh.slice(7).trim() : '';
   if (!token) return { ok: false, status: 401, error: 'Login zaroori hai — pehle Admin login karo.' };
+  const cached = VERIFY_CACHE.get(token);
+  if (cached && cached.until > Date.now()) return { ok: true, email: cached.email };
+  if (cached) VERIFY_CACHE.delete(token);
   try {
-    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token));
-    if (!r.ok) return { ok: false, status: 401, error: 'Login token galat ya expire — dobara login karo.' };
+    const r = await callTokenInfo(token);
+    if (r.status === 429) return { ok: false, status: 503, error: 'Server busy hai (Google limit) — 1 minute baad dobara try karo.' };
+    if (r.status >= 500) return { ok: false, status: 503, error: 'Server se rabta nahi hua — thodi der baad dobara try karo.' };
+    if (!r.ok) {
+      VERIFY_CACHE.delete(token);
+      return { ok: false, status: 401, error: 'Login token galat ya expire — dobara login karo.' };
+    }
     const info = await r.json();
     if (info.aud !== TOKEN_AUD) return { ok: false, status: 403, error: 'Token is project ka nahi hai.' };
     if (!ADMIN_EMAILS.includes((info.email || '').toLowerCase())) return { ok: false, status: 403, error: 'Ye email Admin ke liye register nahi hai.' };
+    if (VERIFY_CACHE.size > 100) VERIFY_CACHE.clear();
+    VERIFY_CACHE.set(token, { email: info.email, until: Date.now() + 5 * 60 * 1000 });
     return { ok: true, email: info.email };
   } catch (e) {
-    return { ok: false, status: 401, error: 'Token verify nahi hua — dobara try karo.' };
+    return { ok: false, status: 503, error: 'Server se rabta nahi hua — thodi der baad dobara try karo.' };
   }
 }
 

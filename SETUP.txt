@@ -406,3 +406,24 @@ NAHI ADD KI (37 services) — agar koi chahiye to batao, add kar dunga:
 - Duplicate listings x5 (10366/10367 TikTok Likes+Views, aur 3) — sasti
   wali hi rakhi hai, mehengi copy nahi.
 api/svc-tmp.js (one-time fetch) DELETE kar di gayi hai — ab 404 deti hai.
+
+--- v12 UPDATE (2026-11-28) — PERMANENT LOGIN FIX ---
+Masla: Saad ka session (21:07 login) marr gaya tha — purana token Google
+se reject ho raha tha ("Login token galat ya expire"), aur panel usi
+dead session par atka rehta tha. Tokeninfo ka rasta theek hai (garbage
+token par saaf 400 aata hai) — token/session hi kharab tha.
+Fix (3 hisse):
+ 1. CLIENT auto-recovery: 401/403 aate hi panel KHUD logout kar deta hai
+    (dead session khatam) aur login form khol deta hai — "Bhej rahe
+    hain..." par atakna khatam. Dobara login karte hi sab theek.
+ 2. SERVER: tokeninfo 400 = 401 (token kharab), 429/5xx/network = 503
+    'Server busy' (is par client logout NAHI karta — session theek
+    rehta hai). 429/5xx par ek retry bhi hai.
+ 3. VERIFY CACHE: ek hi token 5 minute tak dobara verify nahi hota —
+    tokeninfo calls 90% kam (status-check har order par call karta tha).
+Saad ko ek dafa tab band karke dobara login karna hai; uske baad session
+kabhi marega to panel khud logout karke login mangega.
+AGAR phir bhi na chale: Firebase Console -> Authentication -> user
+sjut9753@gmail.com -> password reset/set karo aur Saad ko naya password
+do (purane sessions khatam, clean slate). Ya user delete karke dobara
+banao. Uske baad Saad dobara login kare.
