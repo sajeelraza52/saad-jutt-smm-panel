@@ -51,7 +51,7 @@ header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
 .card:hover{border-color:var(--gold);transform:translateY(-2px);transition:transform .15s,border-color .15s}
 .plat{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:12px}
-.plat.ig{background:#833ab4}.plat.tt{background:#111;border:1px solid #555}.plat.yt{background:#c00}.plat.fb{background:#1877f2}.plat.wa{background:#25d366}
+.plat.ig{background:#833ab4}.plat.tt{background:#111;border:1px solid #555}.plat.yt{background:#c00}.plat.fb{background:#1877f2}.plat.wa{background:#25d366}.plat.tg{background:#229ed9}
 .card h3{font-size:18px;line-height:1.3}
 .card .price{font-size:28px;font-weight:900;color:var(--gold2);margin:10px 0 2px}
 .card .price small{font-size:13px;font-weight:600;color:var(--muted)}
@@ -175,6 +175,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="chip" data-p="yt">YouTube</button>
     <button class="chip" data-p="fb">Facebook</button>
     <button class="chip" data-p="wa">WhatsApp</button>
+    <button class="chip" data-p="tg">Telegram</button>
   </div>
   <div class="grid" id="svcGrid"></div>
   </section>
@@ -418,7 +419,19 @@ const SERVICES = [
   {id:'yt-like', plat:'yt', platName:'YouTube', name:'YouTube Likes', price:450, cost:328.50, fsId:10002, min:100, max:500000, note:'Refill Lifetime'},
   {id:'fb-like', plat:'fb', platName:'Facebook', name:'Facebook Page Likes', price:250, cost:163.11, fsId:10344, min:100, max:1000000, note:'Refill 30 Days'},
   {id:'fb-fol', plat:'fb', platName:'Facebook', name:'Facebook Followers', price:100, cost:43.80, fsId:10407, min:100, max:15000, note:'0% Drop 6 Months'},
-  {id:'wa-fol', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Followers', price:150, cost:68.68, fsId:10313, min:100, max:40000, note:'Refill 30 Days'}
+  {id:'wa-fol', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Followers', price:150, cost:68.68, fsId:10313, min:100, max:40000, note:'Refill 30 Days'},
+  {id:'tt-share', plat:'tt', platName:'TikTok', name:'TikTok Shares', price:70, cost:32.46, fsId:10377, min:100, max:1000000, note:'Non Drop, Fast Speed'},
+  {id:'tt-save', plat:'tt', platName:'TikTok', name:'TikTok Saves', price:25, cost:2.10, fsId:10362, min:100, max:1000000, note:'Non Drop, Refill 365 Days'},
+  {id:'ig-share', plat:'ig', platName:'Instagram', name:'Instagram Shares', price:25, cost:4.17, fsId:8854, min:10, max:1000000, note:'Zero% Drop, Refill Lifetime'},
+  {id:'ig-story', plat:'ig', platName:'Instagram', name:'Instagram Story Views', price:40, cost:14.16, fsId:9664, min:50, max:100000, note:'Fast Speed'},
+  {id:'ig-save', plat:'ig', platName:'Instagram', name:'Instagram Post Saves', price:40, cost:13.51, fsId:7587, min:50, max:1000000, note:'Zero% Drop, Refill 30 Days'},
+  {id:'fb-postlike', plat:'fb', platName:'Facebook', name:'Facebook Post Likes', price:80, cost:32.46, fsId:10179, min:100, max:500000, note:'High Quality, Fast Speed'},
+  {id:'fb-reel', plat:'fb', platName:'Facebook', name:'Facebook Reel Views', price:40, cost:14.60, fsId:10424, min:100, max:1000000, note:'Non Drop, Fast Speed'},
+  {id:'fb-share', plat:'fb', platName:'Facebook', name:'Facebook Post Shares', price:80, cost:37.00, fsId:10246, min:100, max:1000000, note:'Non Drop, Refill 30 Days'},
+  {id:'yt-share', plat:'yt', platName:'YouTube', name:'YouTube Shares', price:110, cost:52.56, fsId:9675, min:50, max:1000000, note:'Refill Lifetime, Fast Speed'},
+  {id:'tg-member', plat:'tg', platName:'Telegram', name:'Telegram Members', price:220, cost:126.48, fsId:9063, min:100, max:300000, note:'Non Drop, Refill 30 Days'},
+  {id:'tg-view', plat:'tg', platName:'Telegram', name:'Telegram Post Views', price:20, cost:2.70, fsId:10093, min:10, max:1000000, note:'Ultra Fast Speed'},
+  {id:'wa-react', plat:'wa', platName:'WhatsApp', name:'WhatsApp Post Reactions', price:25, cost:5.72, fsId:10314, min:10, max:40000, note:'Random Positive, Ultra Fast'}
 ];
 
 // Price Adjustment (v9): Master Admin se sell price badli ja sakti hai.
