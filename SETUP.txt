@@ -30,9 +30,7 @@ tumhara balance kat jata.
 
 JAZZCASH — ABHI SAJEEL KA HAI (BADALNA HAI)
 --------------------------------------------
-Payment box mein abhi JazzCash 0329 1394723 (Sajeel Raza) likha
-hai. Saad ka JazzCash number milte hi badal dunga — bata do:
-Saad ka JazzCash number kya hai? (Payment Saad ko jayegi.)
+Payment Saad ko jati hai — JazzCash 0300 0851638 (Muneer Ahmad).
 
 RATE TABLE — COST vs TUMHARI PRICE (per 1,000)
 ----------------------------------------------
@@ -148,8 +146,7 @@ AHEM BAATEIN
       "saadWallet": { ".read": true, ".write": true }
     }
   }
-* JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
-  milte hi badal dena hai.
+* JazzCash: Saad ka — 0300 0851638 (Muneer Ahmad). (v8.1 mein badla.)
 
 --- v7 UPDATE (2026-11-28) — DO ADMIN PANEL ---
 * Master Admin (Sajeel): wahi #admin link, password wahi: saad123.
@@ -183,8 +180,7 @@ AHEM BAATEIN
   }
   (Node na bhi ho to Saad Admin default ON rehta hai — toggle ke
   liye rules chahiye.)
-* JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
-  milte hi badal dena hai.
+* JazzCash: Saad ka — 0300 0851638 (Muneer Ahmad). (v8.1 mein badla.)
 
 --- v7.1 UPDATE (2026-11-28) ---
 * Header mein chhota "Saad Admin" button add — Saad seedha wahan se
@@ -244,5 +240,12 @@ AHEM BAATEIN
 * BAQI: /api/order abhi bhi khula hai (koi bhi seedha POST kar sakta
   hai) — uska fix phase 2 hai (login token check, Vercel env var
   chahiye). Balance chhota hai to abhi nuqsan chhota hai.
-* JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
-  milte hi badal dena hai.
+* JazzCash: Saad ka — 0300 0851638 (Muneer Ahmad). (v8.1 mein badla.)
+
+--- v8.1 UPDATE (2026-11-28) — SAAD KA JAZZCASH ---
+* Payment box, How-it-works, payment strip, FAQ aur footer — har jagah
+  JazzCash ab Saad ka hai: 0300 0851638 (Muneer Ahmad).
+  NOTE: number Saad ka WhatsApp number hi hai; account ka naam Muneer
+  Ahmad hai (Saad Jutt nahi) — customer ko payment karte waqt yehi
+  naam nazar aayega.
+* WhatsApp screenshot button pehle se Saad ka tha (0300 0851638) — wohi raha.
