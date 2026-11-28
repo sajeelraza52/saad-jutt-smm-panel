@@ -364,3 +364,12 @@ Total: 31 services.
 NOTE: YouTube Watch Time provider ke paas hai hi nahi (poori list check ki) —
 is liye add nahi ho sakta. YouTube Comments sirf "Custom" hain (text chahiye)
 — agar chahiye to comments box wala feature v10.3 mein banega.
+
+--- v10.3 UPDATE (2026-11-28) — PACK FIX (screenshot wali confusion) ---
+TikTok Emoji Comments ab ASLI pack hai, quantity 1000 nahi:
+- Service card: "Rs 180 / pack" (pehle "/ 1,000" likha tha)
+- Order modal: Quantity box hi gayab — sirf "1 pack = 12 emoji comments"
+  aur Total Rs 180. Andar se provider ko qty 1000 jati hai (uski shart).
+- WhatsApp order message mein "1 Pack" likha aata hai (pehle "x1000").
+- Link ka placeholder ab har platform ke hisaab se badalta hai
+  (TikTok -> tiktok.com/@username, pehle har service par instagram.com tha).

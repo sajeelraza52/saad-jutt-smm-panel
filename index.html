@@ -335,7 +335,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="close-x" onclick="closeOrder()">✕</button>
     <h3 id="mTitle">Order</h3>
     <p class="sub" id="mSub"></p>
-    <label>Quantity (kitne chahiye?)</label>
+    <label id="mQtyLabel">Quantity (kitne chahiye?)</label>
     <input class="fld" type="number" id="mQty" min="100" value="1000" oninput="calcTotal()">
     <label>Link (profile / video / post ka link)</label>
     <input class="fld" id="mLink" placeholder="https://instagram.com/username">
@@ -450,7 +450,7 @@ const SERVICES = [
   {id:'tg-view', plat:'tg', platName:'Telegram', name:'Telegram Post Views', price:20, cost:2.70, fsId:10093, min:10, max:1000000, note:'Ultra Fast Speed'},
   {id:'wa-react', plat:'wa', platName:'WhatsApp', name:'WhatsApp Post Reactions', price:25, cost:5.72, fsId:10314, min:10, max:40000, note:'Random Positive, Ultra Fast'},
   {id:'tt-cmt-pk', plat:'tt', platName:'TikTok', name:'TikTok Comments — Pakistani', price:6000, cost:3740.87, fsId:10048, min:50, max:200, note:'Pakistani accounts • 50-200'},
-  {id:'tt-cmt-emoji', plat:'tt', platName:'TikTok', name:'TikTok Comments — Emoji (12 Pack)', price:180, cost:100.67, fsId:9929, min:1000, max:1000, note:'Qty 1000 = 1 pack (12 emoji comments)'},
+  {id:'tt-cmt-emoji', plat:'tt', platName:'TikTok', name:'TikTok Comments — Emoji (12 Pack)', price:180, cost:100.67, fsId:9929, min:1000, max:1000, pack:1000, note:'1 pack = 12 emoji comments'},
   {id:'ig-cmt', plat:'ig', platName:'Instagram', name:'Instagram Random Comments', price:300, cost:156.04, fsId:9053, min:50, max:3000000, note:'Random • High Quality'},
   {id:'fb-cmt', plat:'fb', platName:'Facebook', name:'Facebook Random Comments', price:1100, cost:700.80, fsId:10183, min:10, max:100000, note:'Random • High Quality'},
   {id:'sc-fol', plat:'sc', platName:'Snapchat', name:'Snapchat Followers', price:2600, cost:1734.48, fsId:10186, min:50, max:100000, note:'Turkish • Non Drop'},
@@ -482,8 +482,8 @@ function renderServices(filter) {
   grid.innerHTML = SERVICES.filter(s => filter === 'all' || s.plat === filter).map(s =>
     '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
     '<h3>' + s.name + '</h3>' +
-    '<div class="price">Rs ' + s.price + ' <small>/ 1,000</small></div>' +
-    '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString() + '</div>' +
+    '<div class="price">Rs ' + s.price + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
+    '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('');
 }
 loadPrices(() => renderServices('all'));
@@ -502,15 +502,25 @@ function openOrder(id) {
   currentSvc = SERVICES.find(s => s.id === id);
   document.getElementById('payBox').classList.add('hidden');
   document.getElementById('mTitle').textContent = currentSvc.name;
-  document.getElementById('mSub').textContent = 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
+  const LINK_PLACEHOLDERS = { tt: 'https://tiktok.com/@username', ig: 'https://instagram.com/username', yt: 'https://youtube.com/watch?v=...', fb: 'https://facebook.com/username', wa: 'https://whatsapp.com/channel/...', tg: 'https://t.me/username', sc: 'https://snapchat.com/add/username' };
+  document.getElementById('mLink').placeholder = LINK_PLACEHOLDERS[currentSvc.plat] || 'https://...';
+  document.getElementById('mSub').textContent = currentSvc.pack
+    ? 'Rs ' + currentSvc.price + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = 12 emoji comments'
+    : 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
   const q = document.getElementById('mQty');
-  q.min = currentSvc.min; q.max = currentSvc.max; q.value = 1000;
+  const qLabel = document.getElementById('mQtyLabel');
+  if (currentSvc.pack) { q.value = currentSvc.pack; qLabel.style.display = 'none'; q.style.display = 'none'; }
+  else { qLabel.style.display = ''; q.style.display = ''; q.min = currentSvc.min; q.max = currentSvc.max; q.value = 1000; }
   calcTotal();
   document.getElementById('orderModal').classList.add('open');
 }
 function closeOrder() { document.getElementById('orderModal').classList.remove('open'); }
 function calcTotal() {
   if (!currentSvc) return;
+  if (currentSvc.pack) {
+    document.getElementById('mTotal').textContent = 'Rs ' + currentSvc.price.toLocaleString();
+    return { qty: currentSvc.pack, total: currentSvc.price };
+  }
   let qty = parseInt(document.getElementById('mQty').value) || 0;
   if (qty < currentSvc.min) qty = currentSvc.min;
   if (qty > currentSvc.max) qty = currentSvc.max;
@@ -570,7 +580,8 @@ function placeOrder() {
     document.getElementById('payOid').textContent = order.id;
     document.getElementById('oid2').textContent = order.id;
     document.getElementById('payAmt').textContent = 'Rs ' + order.total.toLocaleString();
-    const msg = 'Assalam-o-Alaikum! SMM Panel order: ' + order.id + ' — ' + order.service + ' x' + order.qty + ' — Total Rs ' + order.total + ' — Link: ' + order.link;
+    const qLabel = currentSvc.pack ? '1 Pack' : 'x' + order.qty;
+    const msg = 'Assalam-o-Alaikum! SMM Panel order: ' + order.id + ' — ' + order.service + ' ' + qLabel + ' — Total Rs ' + order.total + ' — Link: ' + order.link;
     document.getElementById('waBtn').href = 'https://wa.me/923000851638?text=' + encodeURIComponent(msg);
     document.getElementById('payBox').classList.remove('hidden');
   });
