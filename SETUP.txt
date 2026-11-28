@@ -339,3 +339,14 @@ AHEM BAATEIN
   https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
   (v9 wale rules — priceOverrides node ke saath — SETUP ke v9
   section mein hain, ya Sajeel se dobara le lo.)
+
+--- v10.1 UPDATE (2026-11-28) — CLEAN BALANCE + SPLASH ---
+* Set Balance button (Master Admin, Add ke saath): balance ko EXACT
+  value par set karta hai. Balance abhi Rs 111 hai (test wala) —
+  Set se 0 kar do to bilkul clean; phir 1 add karo to sirf 1 dikhega.
+  (Add button pehle jaisa hi hai — purane mein jodta hai.)
+* EasyPaisa badge hata diya (payment strip + Secure Payment card) —
+  Saad ka EasyPaisa nahi hai, sirf JazzCash dikhta hai.
+* Cinematic splash: site khulte hi "SAAD JUTT TEAM / SMM PANEL"
+  full-screen aata hai, ~2.4 second mein khud fade ho jata hai.
+  Tap karo to foran hat jata hai. (CSS-only — kabhi block nahi karta.)

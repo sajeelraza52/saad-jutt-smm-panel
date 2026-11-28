@@ -124,9 +124,24 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   .btn{padding:12px 20px}
   .foot-in{flex-direction:column}
 }
+.splash{position:fixed;inset:0;z-index:200;background:#0b0b0e;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:splashOut .6s ease 2.4s forwards}
+.splash-in{text-align:center;animation:splashIn .9s ease both}
+.splash-team{font-size:clamp(30px,7vw,54px);font-weight:900;letter-spacing:7px;color:var(--gold2);line-height:1.1}
+.splash-rule{width:70px;height:2px;background:var(--gold);margin:16px auto 14px}
+.splash-sub{font-size:13px;letter-spacing:7px;color:var(--muted)}
+@keyframes splashIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion: reduce){.splash{display:none}}
 </style>
 </head>
 <body>
+<div class="splash" id="splash" onclick="this.style.display='none'">
+  <div class="splash-in">
+    <div class="splash-team">SAAD JUTT<br>TEAM</div>
+    <div class="splash-rule"></div>
+    <div class="splash-sub">SMM PANEL</div>
+  </div>
+</div>
 
 <header>
   <div class="wrap head-in">
@@ -222,7 +237,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       </div>
       <div class="w">
         <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-        <h4>Secure Payment</h4><p>JazzCash aur EasyPaisa se safe payment. Paise pehle, order baad mein — poora record Order ID se milta hai.</p>
+        <h4>Secure Payment</h4><p>JazzCash se safe payment. Paise pehle, order baad mein — poora record Order ID se milta hai.</p>
       </div>
     </div>
   </section>
@@ -231,7 +246,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div class="paystrip">
       <span style="font-weight:800">Payment Methods:</span>
       <span class="pm jc">JazzCash</span>
-      <span class="pm ep">EasyPaisa</span>
+      
       <span style="color:var(--muted);font-size:13.5px">JazzCash: 0300 0851638 (Muneer Ahmad)</span>
     </div>
   </section>
@@ -248,6 +263,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b id="saadBalanceBox" style="font-size:15px">Saad Balance: Rs 0</b>
       <input id="saadAddAmt" type="number" min="1" placeholder="Amount (Rs)" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
       <button class="btn small" onclick="addSaadBalance()">+ Add Balance</button>
+      <button class="btn ghost small" onclick="setSaadBalance()">Set</button>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Saad Admin:</b>
@@ -781,6 +797,19 @@ function refreshSaadWalletBox() {
       ? 'Saad Balance: nahi mila — Rules mein saadWallet add karo (SETUP.txt dekho).'
       : ('Saad Balance: Rs ' + v.toLocaleString('en-PK'));
   });
+}
+// Set Balance (v10.1): balance ko EXACT value par set karo — Add nahi.
+// 0 set karo to bilkul clean, phir 1 add karo to sirf 1 dikhega.
+function setSaadBalance() {
+  const inp = document.getElementById('saadAddAmt');
+  const val = Math.round(parseFloat(inp.value) || 0);
+  if (val < 0) { alert('Sahi amount likho (Rs mein).'); return; }
+  if (!confirm('Saad Balance Rs ' + val.toLocaleString('en-PK') + ' set karna hai? Purana balance badal jayega.')) return;
+  setSaadWallet(val, () => {
+    inp.value = '';
+    refreshAdminLists();
+    alert('Ho gaya! Saad Balance ab Rs ' + val.toLocaleString('en-PK') + ' hai.');
+  }, () => alert('Save nahi hua — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'));
 }
 function addSaadBalance() {
   const inp = document.getElementById('saadAddAmt');
