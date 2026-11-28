@@ -384,3 +384,25 @@ ye error dobara nahi aayega. Error par button bhi wapas enable ho jata hai.
 Saad ko abhi ye karna hai: Lock dabao (logout) -> dobara login karo ->
 SM-9785 par "Provider ko Bhejo" dabao. Balance Rs 200 hai, is order ka
 charge Rs 80 hai — kaafi hai.
+
+--- v11 UPDATE (2026-11-28) — FULL CATALOG: 34 -> 250 services ---
+Provider ki poori list (287 services, API se li gayi) mein se 216 nayi
+add ki hain. Naye platforms: Kick, Twitter/X, LinkedIn (filter chips +
+badges + link placeholders add hue). Prices: cost x 1.6, floor Rs 20
+(pehle wali 34 ki prices bilkul nahi badli). Custom Comments ab 8 hain
+(YT 10232, IG 9050, FB 10181 + 2 FB Page Reviews 9230/10185 — review
+text bhi Comments box mein likha jata hai). Emoji Packs ab 3 hain
+(3/6/12 comments — Rs 55/95/180).
+NAHI ADD KI (37 services) — agar koi chahiye to batao, add kar dunga:
+- WhatsApp Poll Votes x10 (9808-9812, 9836-9839, 10295) — fake votes,
+  pehle se mana hai (Poll Maker legal alternative hai).
+- Drop 80-100% x4 (10222/10226/10227/10267 YT Subs) + Drop 50-100% x4
+  (10243/10303/10305 IG Followers, 9266 Telegram) — customer ko dhoka,
+  followers gir jate hain, refund complaints aati hain.
+- High Drop x7 (10051/10223/10224 YT Shorts Likes, 9369/9517 Twitter
+  Followers, 8870/9371 Twitter Likes) + Drop 10-100% Retweet (9188).
+- Order Stuck Possible (10264), Negative/abusive comments (9233),
+  garbage entries (9666/9667 — rate kharab hai), disabled (9502/9630).
+- Duplicate listings x5 (10366/10367 TikTok Likes+Views, aur 3) — sasti
+  wali hi rakhi hai, mehengi copy nahi.
+api/svc-tmp.js (one-time fetch) DELETE kar di gayi hai — ab 404 deti hai.

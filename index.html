@@ -51,7 +51,7 @@ header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
 .card:hover{border-color:var(--gold);transform:translateY(-2px);transition:transform .15s,border-color .15s}
 .plat{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:12px}
-.plat.ig{background:#833ab4}.plat.tt{background:#111;border:1px solid #555}.plat.yt{background:#c00}.plat.fb{background:#1877f2}.plat.wa{background:#25d366}.plat.tg{background:#229ed9}.plat.sc{background:#fffc00;color:#111}
+.plat.ig{background:#833ab4}.plat.tt{background:#111;border:1px solid #555}.plat.yt{background:#c00}.plat.fb{background:#1877f2}.plat.wa{background:#25d366}.plat.tg{background:#229ed9}.plat.sc{background:#fffc00;color:#111}.plat.tw{background:#000;color:#fff;border:1px solid #555}.plat.ki{background:#53fc18;color:#111}.plat.li{background:#0a66c2;color:#fff}
 .card h3{font-size:18px;line-height:1.3}
 .card .price{font-size:28px;font-weight:900;color:var(--gold2);margin:10px 0 2px}
 .card .price small{font-size:13px;font-weight:600;color:var(--muted)}
@@ -164,7 +164,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
 <div class="wrap">
   <div class="hero pub">
-    <span class="eyebrow">INSTAGRAM &bull; TIKTOK &bull; YOUTUBE &bull; FACEBOOK &bull; WHATSAPP &bull; TELEGRAM &bull; SNAPCHAT</span>
+    <span class="eyebrow">INSTAGRAM &bull; TIKTOK &bull; YOUTUBE &bull; FACEBOOK &bull; WHATSAPP &bull; TELEGRAM &bull; SNAPCHAT &bull; KICK &bull; X &bull; LINKEDIN</span>
     <h1>Followers, Likes &amp; Views.<br><span>Ek jagah, behtareen keemat.</span></h1>
     <p>Saad Jutt SMM Panel — apne social accounts grow karo. Order karo, JazzCash se pay karo, aur live track karo. Seedha provider rates, koi chhupa charge nahi.</p>
     <div class="hero-cta">
@@ -181,7 +181,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <section id="services" class="pub" style="padding-top:10px">
     <div class="sec-head">
       <h2 class="sec-h">Services</h2>
-      <p class="sec-p">34 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
+      <p class="sec-p">250 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
     </div>
   <div class="filters" id="filters">
     <button class="chip on" data-p="all">All Services</button>
@@ -192,6 +192,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="chip" data-p="wa">WhatsApp</button>
     <button class="chip" data-p="tg">Telegram</button>
     <button class="chip" data-p="sc">Snapchat</button>
+    <button class="chip" data-p="ki">Kick</button>
+    <button class="chip" data-p="tw">Twitter / X</button>
+    <button class="chip" data-p="li">LinkedIn</button>
   </div>
   <div class="grid" id="svcGrid"></div>
   </section>
@@ -313,7 +316,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div class="foot-in">
       <div class="fcol">
         <h4>SAAD JUTT <span style="color:var(--gold2)">SMM PANEL</span></h4>
-        <p>Instagram, TikTok, YouTube, Facebook aur WhatsApp ke liye SMM services — ek jagah, behtareen keemat.</p>
+        <p>Instagram, TikTok, YouTube, Facebook, WhatsApp, Telegram, Snapchat, Kick, X aur LinkedIn ke liye SMM services — ek jagah, behtareen keemat.</p>
       </div>
       <div class="fcol">
         <h4>Contact</h4>
@@ -427,7 +430,7 @@ if (fbReady && fbAuth) {
   });
 }
 
-// ---------- services — PRICES SET FROM REAL PROVIDER RATES (2026-11-28) ----------
+// ---------- services — v11: FULL provider catalog (2026-11-28), prices = cost x 1.6, floor Rs 20 ----------
 // price = tumhari selling price per 1,000 | cost = provider cost per 1,000 | fsId = provider Service ID (API/manual order ke liye)
 const SERVICES = [
   {id:'ig-fol', plat:'ig', platName:'Instagram', name:'Instagram Followers', price:1400, cost:1051.20, fsId:10458, min:100, max:100000, note:'Refill 30 Days'},
@@ -455,7 +458,7 @@ const SERVICES = [
   {id:'tg-view', plat:'tg', platName:'Telegram', name:'Telegram Post Views', price:20, cost:2.70, fsId:10093, min:10, max:1000000, note:'Ultra Fast Speed'},
   {id:'wa-react', plat:'wa', platName:'WhatsApp', name:'WhatsApp Post Reactions', price:25, cost:5.72, fsId:10314, min:10, max:40000, note:'Random Positive, Ultra Fast'},
   {id:'tt-cmt-pk', plat:'tt', platName:'TikTok', name:'TikTok Comments — Pakistani', price:6000, cost:3740.87, fsId:10048, min:50, max:200, note:'Pakistani accounts • 50-200'},
-  {id:'tt-cmt-emoji', plat:'tt', platName:'TikTok', name:'TikTok Comments — Emoji (12 Pack)', price:180, cost:100.67, fsId:9929, min:1000, max:1000, pack:1000, note:'1 pack = 12 emoji comments'},
+  {id:'tt-cmt-emoji', plat:'tt', platName:'TikTok', name:'TikTok Comments — Emoji (12 Pack)', price:180, cost:100.67, fsId:9929, min:1000, max:1000, pack:1000, packN:12, note:'1 pack = 12 emoji comments'},
   {id:'ig-cmt', plat:'ig', platName:'Instagram', name:'Instagram Random Comments', price:300, cost:156.04, fsId:9053, min:50, max:3000000, note:'Random • High Quality'},
   {id:'fb-cmt', plat:'fb', platName:'Facebook', name:'Facebook Random Comments', price:1100, cost:700.80, fsId:10183, min:10, max:100000, note:'Random • High Quality'},
   {id:'sc-fol', plat:'sc', platName:'Snapchat', name:'Snapchat Followers', price:2600, cost:1734.48, fsId:10186, min:50, max:100000, note:'Turkish • Non Drop'},
@@ -463,7 +466,223 @@ const SERVICES = [
   {id:'tg-prem', plat:'tg', platName:'Telegram', name:'Telegram Premium Members', price:550, cost:367.92, fsId:10298, min:10, max:10000, note:'Premium • Refill 7 Days'},
   {id:'yt-cmt', plat:'yt', platName:'YouTube', name:'YouTube Custom Comments', price:1500, cost:963.60, fsId:10233, min:10, max:300000, custom:true, note:'Apne comments likho • Refill 30 Days'},
   {id:'ig-cmt2', plat:'ig', platName:'Instagram', name:'Instagram Custom Comments', price:400, cost:224.81, fsId:9665, min:50, max:1000000, custom:true, note:'Apne comments likho'},
-  {id:'fb-cmt2', plat:'fb', platName:'Facebook', name:'Facebook Custom Comments', price:1200, cost:767.38, fsId:10182, min:10, max:100000, custom:true, note:'Apne comments likho • VIP Quality'}
+  {id:'fb-cmt2', plat:'fb', platName:'Facebook', name:'Facebook Custom Comments', price:1200, cost:767.38, fsId:10182, min:10, max:100000, custom:true, note:'Apne comments likho • VIP Quality'},
+  {id:'tt-7807', plat:'tt', platName:'TikTok', name:'TikTok Story Likes + Views — No Refill, 20K/Day', price:260, cost:157.68, fsId:7807, min:10, max:10000000, note:'20K/Day • No Refill'},
+  {id:'tt-8700', plat:'tt', platName:'TikTok', name:'TikTok Pakistani Mixed Video Saves — Pakistani, Non Drop, 1M/Day', price:40, cost:23.36, fsId:8700, min:10, max:10000, note:'1M/Day • Non Drop'},
+  {id:'tt-8844', plat:'tt', platName:'TikTok', name:'TikTok Real Sponsor Ad — Pakistani, VIP, Sponsor Ad, Refill Lifetime', price:140, cost:84.27, fsId:8844, min:10000, max:1000000, note:'Refill Lifetime'},
+  {id:'tt-9061', plat:'tt', platName:'TikTok', name:'TikTok Story Likes + Views — No Refill, 50K/Day', price:280, cost:170.82, fsId:9061, min:10, max:10000000, note:'50K/Day • No Refill'},
+  {id:'tt-9258', plat:'tt', platName:'TikTok', name:'TikTok Pakistani Mixed Video Saves — Pakistani, Refill 30D, Non Drop, 200K/Day', price:30, cost:17.52, fsId:9258, min:10, max:10000, note:'200K/Day • Refill 30D • Non Drop'},
+  {id:'tt-9418', plat:'tt', platName:'TikTok', name:'TikTok Real Likes — Real, No Refill, 100K/Day', price:330, cost:201.11, fsId:9418, min:10, max:100000, note:'100K/Day • No Refill'},
+  {id:'tt-9446', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill 30D, Non Drop, 50M/Day', price:35, cost:19.06, fsId:9446, min:100, max:1000000, note:'50M/Day • Refill 30D • Non Drop'},
+  {id:'tt-9523', plat:'tt', platName:'TikTok', name:'TikTok Likes — No Refill, 20K/Day', price:360, cost:221.92, fsId:9523, min:50, max:100000, note:'20K/Day • No Refill'},
+  {id:'tt-9578', plat:'tt', platName:'TikTok', name:'TikTok USA Likes — USA, No Refill, 50K/Day', price:360, cost:221.92, fsId:9578, min:50, max:200000, note:'50K/Day • No Refill'},
+  {id:'tt-9580', plat:'tt', platName:'TikTok', name:'TikTok Likes — English, No Refill, 100K/Day', price:380, cost:235.79, fsId:9580, min:10, max:500000, note:'100K/Day • No Refill'},
+  {id:'tt-9585', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill, Drop Possible, 5M/Day', price:20, cost:1.73, fsId:9585, min:100, max:1000000, note:'5M/Day • No Refill'},
+  {id:'tt-9633', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Non Drop, 20M/Day', price:25, cost:13.77, fsId:9633, min:100, max:100000000, note:'20M/Day • Non Drop'},
+  {id:'tt-9687', plat:'tt', platName:'TikTok', name:'TikTok Real Likes — Premium, No Refill, 50K/Day', price:290, cost:180.31, fsId:9687, min:50, max:100000, note:'50K/Day • No Refill'},
+  {id:'tt-9732', plat:'tt', platName:'TikTok', name:'TikTok Likes — No Refill, 200K/Day', price:400, cost:249.66, fsId:9732, min:10, max:1000000, note:'200K/Day • No Refill'},
+  {id:'tt-9748', plat:'tt', platName:'TikTok', name:'TikTok Sponsor Ad Video Views — Mixed, Sponsor Ad, Refill Lifetime, Non Drop', price:100, cost:59.74, fsId:9748, min:10000, max:10000000, note:'10M/Day • Refill Lifetime • Non Drop'},
+  {id:'tt-9755', plat:'tt', platName:'TikTok', name:'TikTok Real Sponsor Ad — Pakistani, Sponsor Ad, Refill Lifetime', price:110, cost:65.99, fsId:9755, min:10000, max:1000000, note:'Refill Lifetime'},
+  {id:'tt-9827', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill Lifetime, Non Drop, 200M/Day', price:30, cost:18.13, fsId:9827, min:100, max:50000, note:'200M/Day • Refill Lifetime • Non Drop'},
+  {id:'tt-9873', plat:'tt', platName:'TikTok', name:'TikTok Likes — High Quality, No Refill, 30K/Day', price:400, cost:249.66, fsId:9873, min:10, max:100000, note:'30K/Day • No Refill'},
+  {id:'tt-9874', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill, Drop Possible, 100M/Day', price:20, cost:2.32, fsId:9874, min:100, max:100000000, note:'100M/Day • No Refill'},
+  {id:'tt-9915', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill, Non Drop, 50M/Day', price:25, cost:14.37, fsId:9915, min:100, max:100000000, note:'50M/Day • No Refill • Non Drop'},
+  {id:'tt-9916', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill 30D, Non Drop, 20M/Day', price:30, cost:18.02, fsId:9916, min:100, max:100000000, note:'20M/Day • Refill 30D • Non Drop'},
+  {id:'tt-9919', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill Lifetime, Non Drop, 10M/Day', price:30, cost:18.02, fsId:9919, min:100, max:50000, note:'10M/Day • Refill Lifetime • Non Drop'},
+  {id:'tt-9927', plat:'tt', platName:'TikTok', name:'TikTok Comments — Emoji (3 Pack)', price:55, cost:31.78, fsId:9927, min:1000, max:1000, pack:1000, packN:3, note:'1 pack = 3 emoji comments'},
+  {id:'tt-9928', plat:'tt', platName:'TikTok', name:'TikTok Comments — Emoji (6 Pack)', price:95, cost:58.27, fsId:9928, min:1000, max:1000, pack:1000, packN:6, note:'1 pack = 6 emoji comments'},
+  {id:'tt-10064', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill, Drop Possible, 50M/Day', price:20, cost:2.01, fsId:10064, min:100, max:1000000000, note:'50M/Day • No Refill'},
+  {id:'tt-10070', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill 30D, Non Drop, 5M/Day', price:30, cost:15.98, fsId:10070, min:100, max:50000, note:'5M/Day • Refill 30D • Non Drop'},
+  {id:'tt-10071', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill 90D, Non Drop, 50M/Day', price:35, cost:19.66, fsId:10071, min:100, max:50000, note:'50M/Day • Refill 90D • Non Drop'},
+  {id:'tt-10072', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Refill Lifetime, Non Drop, 50M/Day', price:35, cost:20.85, fsId:10072, min:100, max:50000, note:'50M/Day • Refill Lifetime • Non Drop'},
+  {id:'tt-10106', plat:'tt', platName:'TikTok', name:'TikTok Followers — USA, No Refill, Drop Possible, 20K/Day', price:600, cost:372.3, fsId:10106, min:10, max:1000000000, note:'20K/Day • No Refill'},
+  {id:'tt-10142', plat:'tt', platName:'TikTok', name:'TikTok Followers — USA, No Refill, Drop Possible, 10K/Day', price:500, cost:310.25, fsId:10142, min:10, max:100000, note:'10K/Day • No Refill'},
+  {id:'tt-10164', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill', price:20, cost:3.39, fsId:10164, min:100, max:30000000, note:'No Refill'},
+  {id:'tt-10167', plat:'tt', platName:'TikTok', name:'TikTok Likes — USA, No Refill, 1000-10000/Day', price:260, cost:159.5, fsId:10167, min:100, max:200000, note:'1000-10000/Day • No Refill'},
+  {id:'tt-10203', plat:'tt', platName:'TikTok', name:'TikTok Likes — Pakistani, No Refill, Drop Possible, 50K/Day', price:290, cost:180.31, fsId:10203, min:100, max:10000000, note:'50K/Day • No Refill'},
+  {id:'tt-10204', plat:'tt', platName:'TikTok', name:'TikTok Likes — No Refill, 1000-2000/Day', price:170, cost:100.7, fsId:10204, min:10, max:10000, note:'1000-2000/Day • No Refill'},
+  {id:'tt-10212', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill, Non Drop, 5M/Day', price:25, cost:14.01, fsId:10212, min:100, max:100000000, note:'5M/Day • No Refill • Non Drop'},
+  {id:'tt-10215', plat:'tt', platName:'TikTok', name:'TikTok Video Saves — USA, No Refill, Non Drop, 50K/Day', price:20, cost:1.38, fsId:10215, min:100, max:10000000, note:'50K/Day • No Refill • Non Drop'},
+  {id:'tt-10225', plat:'tt', platName:'TikTok', name:'TikTok Video Views — No Refill, Drop Possible, 20M/Day', price:20, cost:1.97, fsId:10225, min:100, max:200000000, note:'20M/Day • No Refill'},
+  {id:'tt-10231', plat:'tt', platName:'TikTok', name:'TikTok Video Views — Non Drop, 50M/Day', price:30, cost:15.92, fsId:10231, min:100, max:100000000, note:'50M/Day • Non Drop'},
+  {id:'tt-10261', plat:'tt', platName:'TikTok', name:'TikTok 100 Real Organic Pakistani Followers Via Sponsor Ad — ⚠️, Pakistani, Sponsor Ad • Min 1000', price:3400, cost:2119.22, fsId:10261, min:1000, max:10000, note:'No Refill'},
+  {id:'tt-10265', plat:'tt', platName:'TikTok', name:'TikTok 100 Real Organic Pakistani Followers Via Sponsor Ad — Pakistani, Sponsor Ad', price:7700, cost:4778.43, fsId:10265, min:1000, max:1000000, note:'No Refill'},
+  {id:'tt-10351', plat:'tt', platName:'TikTok', name:'TikTok Followers — Mixed, With Post, No Refill, Non Drop', price:2500, cost:1547.89, fsId:10351, min:5, max:300000, note:'1000-3000/Day • No Refill • Non Drop'},
+  {id:'tt-10354', plat:'tt', platName:'TikTok', name:'TikTok Followers — Mixed, With Post, Refill 30D, Non Drop', price:3100, cost:1875.22, fsId:10354, min:5, max:300000, note:'1000-3000/Day • Refill 30D • Non Drop'},
+  {id:'tt-10355', plat:'tt', platName:'TikTok', name:'TikTok Followers — Mixed, With Post, Refill 365D, Non Drop', price:3300, cost:2019.47, fsId:10355, min:5, max:300000, note:'1000-3000/Day • Refill 365D • Non Drop'},
+  {id:'tt-10361', plat:'tt', platName:'TikTok', name:'TikTok Video Saves — USA, Refill 365D, Non Drop, 50K/Day', price:20, cost:1.54, fsId:10361, min:100, max:10000000, note:'50K/Day • Refill 365D • Non Drop'},
+  {id:'tt-10364', plat:'tt', platName:'TikTok', name:'TikTok Likes + Views — Sponsor Ad, Refill Lifetime, Non Drop', price:460, cost:284.58, fsId:10364, min:1000, max:1000000, note:'Refill Lifetime • Non Drop'},
+  {id:'tt-10370', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, No Refill, Drop 1-5%, 1000-5000/Day', price:2000, cost:1235.82, fsId:10370, min:10, max:1000000, note:'1000-5000/Day • No Refill'},
+  {id:'tt-10371', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, Refill 30D, Drop 1-5%, 1000-5000/Day', price:2600, cost:1572.86, fsId:10371, min:10, max:1000000, note:'1000-5000/Day • Refill 30D'},
+  {id:'tt-10376', plat:'tt', platName:'TikTok', name:'TikTok Video Shares — Hidden, No Refill, 50K/Day', price:50, cost:28.21, fsId:10376, min:100, max:1000000, note:'50K/Day • No Refill'},
+  {id:'tt-10381', plat:'tt', platName:'TikTok', name:'TikTok Live stream Viewers — 15 Min', price:600, cost:357.15, fsId:10381, min:50, max:10000, note:'No Refill'},
+  {id:'tt-10382', plat:'tt', platName:'TikTok', name:'TikTok Live stream Viewers — 30 Min', price:1150, cost:714.31, fsId:10382, min:50, max:100000, note:'No Refill'},
+  {id:'tt-10383', plat:'tt', platName:'TikTok', name:'TikTok Live stream Viewers — 45 Min', price:1750, cost:1071.46, fsId:10383, min:50, max:100000, note:'No Refill'},
+  {id:'tt-10384', plat:'tt', platName:'TikTok', name:'TikTok Live stream Viewers — 60 Min', price:2300, cost:1428.61, fsId:10384, min:50, max:100000, note:'No Refill'},
+  {id:'tt-10385', plat:'tt', platName:'TikTok', name:'TikTok Live stream Viewers — 120 Min', price:4600, cost:2857.22, fsId:10385, min:50, max:100000, note:'No Refill'},
+  {id:'tt-10405', plat:'tt', platName:'TikTok', name:'TikTok 100 Real Organic Pakistani Followers Via Sponsor Ad — ⚠️, Pakistani, Sponsor Ad • Min 5000', price:2700, cost:1686.6, fsId:10405, min:5000, max:1000000, note:'No Refill'},
+  {id:'tt-10413', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, Refill 365D, Drop 1-5%, 1000-5000/Day', price:2700, cost:1631.11, fsId:10413, min:10, max:1000000, note:'1000-5000/Day • Refill 365D'},
+  {id:'tt-10415', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, No Refill, Drop 5-10%, 1000-3000/Day', price:1650, cost:1016.16, fsId:10415, min:10, max:1000000, note:'1000-3000/Day • No Refill'},
+  {id:'tt-10416', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, Refill 15D, Drop 5-10%, 1000-3000/Day', price:1950, cost:1212.24, fsId:10416, min:10, max:1000000, note:'1000-3000/Day • Refill 15D'},
+  {id:'tt-10417', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, Refill 30D, Drop 5-10%, 1000-3000/Day', price:2200, cost:1338.82, fsId:10417, min:10, max:1000000, note:'1000-3000/Day • Refill 30D'},
+  {id:'tt-10418', plat:'tt', platName:'TikTok', name:'TikTok Followers — High Quality, Refill 365D, Drop 5-10%, 1000-3000/Day', price:2500, cost:1514.6, fsId:10418, min:10, max:1000000, note:'1000-3000/Day • Refill 365D'},
+  {id:'tt-10442', plat:'tt', platName:'TikTok', name:'TikTok Likes — English, No Refill, Non Drop, 500-1000/Day', price:750, cost:449.8, fsId:10442, min:10, max:20000, note:'500-1000/Day • No Refill • Non Drop'},
+  {id:'tt-10443', plat:'tt', platName:'TikTok', name:'TikTok Likes — English, Refill 30D, Non Drop, 500-1000/Day', price:950, cost:574.22, fsId:10443, min:10, max:20000, note:'500-1000/Day • Refill 30D • Non Drop'},
+  {id:'tt-10444', plat:'tt', platName:'TikTok', name:'TikTok Likes — English, Refill 365D, Non Drop, 500-1000/Day', price:1000, cost:624.15, fsId:10444, min:10, max:20000, note:'500-1000/Day • Refill 365D • Non Drop'},
+  {id:'ig-8454', plat:'ig', platName:'Instagram', name:'Instagram Emoji Positive Comments — 😘💞💐, No Refill, 1K/Day', price:1350, cost:842.01, fsId:8454, min:10, max:200000, note:'1K/Day • No Refill'},
+  {id:'ig-8717', plat:'ig', platName:'Instagram', name:'Instagram Likes — Refill Lifetime, Drop Possible, 100K/Day', price:220, cost:133.15, fsId:8717, min:100, max:1000000, note:'100K/Day • Refill Lifetime'},
+  {id:'ig-8853', plat:'ig', platName:'Instagram', name:'Instagram Shares — Refill 30D, Non Drop, 5M/Day', price:20, cost:3.18, fsId:8853, min:10, max:217545811, note:'5M/Day • Refill 30D • Non Drop'},
+  {id:'ig-9023', plat:'ig', platName:'Instagram', name:'Instagram Post Saves — No Refill, 1M/Day', price:50, cost:29.2, fsId:9023, min:10, max:1000000, note:'1M/Day • No Refill'},
+  {id:'ig-9032', plat:'ig', platName:'Instagram', name:'Instagram Story Views — No Refill, 500K/Day', price:35, cost:20.79, fsId:9032, min:50, max:500000, note:'500K/Day • No Refill'},
+  {id:'ig-9050', plat:'ig', platName:'Instagram', name:'Instagram Custom Comments — No Refill, 100K/Day', price:600, cost:368.8, fsId:9050, min:50, max:50000, custom:true, note:'100K/Day • No Refill'},
+  {id:'ig-9231', plat:'ig', platName:'Instagram', name:'Instagram Random Comments — High Quality, No Refill, 50K/Day', price:600, cost:354.63, fsId:9231, min:20, max:1000000, note:'50K/Day • No Refill'},
+  {id:'ig-9232', plat:'ig', platName:'Instagram', name:'Instagram Random Emoji Comments — No Refill', price:2300, cost:1401.6, fsId:9232, min:1, max:20000, note:'No Refill'},
+  {id:'ig-9305', plat:'ig', platName:'Instagram', name:'Instagram Post Saves — No Refill, 5M/Day', price:55, cost:31.54, fsId:9305, min:10, max:1000000, note:'5M/Day • No Refill'},
+  {id:'ig-9496', plat:'ig', platName:'Instagram', name:'Instagram Video/Reels/Post Views — No Refill, Non Drop', price:20, cost:0.47, fsId:9496, min:100, max:2147483647, note:'No Refill • Non Drop'},
+  {id:'ig-9503', plat:'ig', platName:'Instagram', name:'Instagram Shares — Refill Lifetime, Non Drop, 5M/Day', price:20, cost:5.86, fsId:9503, min:10, max:2147483647, note:'5M/Day • Refill Lifetime • Non Drop'},
+  {id:'ig-9504', plat:'ig', platName:'Instagram', name:'Instagram Shares — Refill Lifetime, Non Drop, 10M/Day', price:20, cost:10.42, fsId:9504, min:10, max:2147483647, note:'10M/Day • Refill Lifetime • Non Drop'},
+  {id:'ig-9611', plat:'ig', platName:'Instagram', name:'Instagram Likes — No Refill, 100K/Day', price:170, cost:105.12, fsId:9611, min:100, max:1000000, note:'100K/Day • No Refill'},
+  {id:'ig-9774', plat:'ig', platName:'Instagram', name:'Instagram Likes High Quality — High Quality, No Refill, 30K/Day', price:60, cost:35.73, fsId:9774, min:10, max:1000000, note:'30K/Day • No Refill'},
+  {id:'ig-9777', plat:'ig', platName:'Instagram', name:'Instagram Shares — Refill 30D, Non Drop, 1M/Day', price:20, cost:2.79, fsId:9777, min:10, max:217545811, note:'1M/Day • Refill 30D • Non Drop'},
+  {id:'ig-9778', plat:'ig', platName:'Instagram', name:'Instagram Post Saves — No Refill, 5K/Day', price:20, cost:10.91, fsId:9778, min:10, max:10000, note:'5K/Day • No Refill'},
+  {id:'ig-9983', plat:'ig', platName:'Instagram', name:'Instagram Likes — Mixed, No Refill, 10K/Day', price:50, cost:29.35, fsId:9983, min:10, max:100000, note:'10K/Day • No Refill'},
+  {id:'ig-9984', plat:'ig', platName:'Instagram', name:'Instagram Views All Links — No Refill, 1M/Day', price:20, cost:0.23, fsId:9984, min:100, max:217545811, note:'1M/Day • No Refill'},
+  {id:'ig-10386', plat:'ig', platName:'Instagram', name:'Instagram Repost — No Refill, 50K/Day', price:160, cost:97.01, fsId:10386, min:10, max:100000000, note:'50K/Day • No Refill'},
+  {id:'ig-10387', plat:'ig', platName:'Instagram', name:'Instagram Repost — No Refill, Non Drop', price:190, cost:116.8, fsId:10387, min:10, max:100000000, note:'No Refill • Non Drop'},
+  {id:'ig-10404', plat:'ig', platName:'Instagram', name:'Instagram Channel Members — No Refill, 1000-10000/Day', price:650, cost:385.44, fsId:10404, min:10, max:100000, note:'1000-10000/Day • No Refill'},
+  {id:'ig-10428', plat:'ig', platName:'Instagram', name:'Instagram Likes — English, Refill Lifetime, Non Drop', price:360, cost:221.92, fsId:10428, min:100, max:1000000, note:'Refill Lifetime • Non Drop'},
+  {id:'ig-10429', plat:'ig', platName:'Instagram', name:'Instagram Likes — Refill Lifetime, Non Drop', price:320, cost:199.73, fsId:10429, min:100, max:1000000, note:'Refill Lifetime • Non Drop'},
+  {id:'ig-10459', plat:'ig', platName:'Instagram', name:'Instagram Followers — High Quality, Refill 45D, Drop 20-40%, 20K/Day', price:1800, cost:1121.28, fsId:10459, min:5, max:100000, note:'20K/Day • Refill 45D'},
+  {id:'ig-10460', plat:'ig', platName:'Instagram', name:'Instagram Followers — High Quality, Refill 60D, Drop 20-40%, 20K/Day', price:2300, cost:1401.6, fsId:10460, min:5, max:100000, note:'20K/Day • Refill 60D'},
+  {id:'yt-9749', plat:'yt', platName:'YouTube', name:'YouTube Live Stream Views + Likes — 15 Min, 20K/Day', price:20, cost:12.48, fsId:9749, min:50, max:5000000, note:'20K/Day'},
+  {id:'yt-9750', plat:'yt', platName:'YouTube', name:'YouTube Live Stream Views + Likes — 30 Min, 20K/Day', price:40, cost:24.97, fsId:9750, min:50, max:5000000, note:'20K/Day'},
+  {id:'yt-9751', plat:'yt', platName:'YouTube', name:'YouTube Live Stream Views + Likes — 60 Min, 20K/Day', price:80, cost:49.86, fsId:9751, min:50, max:5000000, note:'20K/Day'},
+  {id:'yt-9752', plat:'yt', platName:'YouTube', name:'YouTube Live Stream Views + Likes — 90 Min, 20K/Day', price:120, cost:74.82, fsId:9752, min:50, max:5000000, note:'20K/Day'},
+  {id:'yt-9753', plat:'yt', platName:'YouTube', name:'YouTube Live Stream Views + Likes — 120 Min, 20K/Day', price:160, cost:99.72, fsId:9753, min:50, max:5000000, note:'20K/Day'},
+  {id:'yt-9765', plat:'yt', platName:'YouTube', name:'YouTube Video Dislikes — No Refill, 1000-2000/Day', price:70, cost:42.05, fsId:9765, min:10, max:1000000, note:'1000-2000/Day • No Refill'},
+  {id:'yt-10117', plat:'yt', platName:'YouTube', name:'YouTube Video Views — Refill Lifetime, Non Drop, 1000-5000/Day', price:490, cost:303.68, fsId:10117, min:100, max:500000, note:'1000-5000/Day • Refill Lifetime • Non Drop'},
+  {id:'yt-10119', plat:'yt', platName:'YouTube', name:'YouTube Likes — Refill Lifetime, Non Drop, 300K/Day', price:2600, cost:1609.27, fsId:10119, min:10, max:100000, note:'300K/Day • Refill Lifetime • Non Drop'},
+  {id:'yt-10232', plat:'yt', platName:'YouTube', name:'YouTube Custom Comments — High Quality, No Refill, Non Drop, 100K/Day', price:1450, cost:876, fsId:10232, min:10, max:300000, custom:true, note:'100K/Day • No Refill • Non Drop'},
+  {id:'yt-10287', plat:'yt', platName:'YouTube', name:'YouTube Views — Source Native, Refill Lifetime, Non Drop', price:1050, cost:625.81, fsId:10287, min:10000, max:50000000, note:'Refill Lifetime • Non Drop'},
+  {id:'yt-10341', plat:'yt', platName:'YouTube', name:'YouTube Views — Source Native, Refill Lifetime, Non Drop, 50-100K/Day', price:290, cost:176.43, fsId:10341, min:10000, max:1000000, note:'50-100K/Day • Refill Lifetime • Non Drop'},
+  {id:'yt-10380', plat:'yt', platName:'YouTube', name:'YouTube Subscribers — Refill Lifetime, Non Drop, 500-1000/Day', price:16000, cost:9738.2, fsId:10380, min:100, max:100000, note:'500-1000/Day • Refill Lifetime • Non Drop'},
+  {id:'fb-9214', plat:'fb', platName:'Facebook', name:'Facebook Post — 👍, Like 👍, High Quality, No Refill', price:50, cost:28.46, fsId:9214, min:10, max:10000000, note:'100K/Day • No Refill'},
+  {id:'fb-9215', plat:'fb', platName:'Facebook', name:'Facebook Reaction — ❤️, Love ❤️, High Quality, No Refill', price:50, cost:28.46, fsId:9215, min:10, max:10000000, note:'100K/Day • No Refill'},
+  {id:'fb-9216', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 🤗, Care 🤗, High Quality, No Refill', price:50, cost:28.46, fsId:9216, min:10, max:1000000, note:'100K/Day • No Refill'},
+  {id:'fb-9217', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😮, Wow 😮, High Quality, No Refill', price:50, cost:28.46, fsId:9217, min:10, max:1000000, note:'100K/Day • No Refill'},
+  {id:'fb-9218', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😄, Haha 😄, High Quality, No Refill', price:50, cost:28.46, fsId:9218, min:10, max:1000000, note:'100K/Day • No Refill'},
+  {id:'fb-9219', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😢, Sad 😢, High Quality, No Refill', price:50, cost:28.46, fsId:9219, min:10, max:1000000, note:'100K/Day • No Refill'},
+  {id:'fb-9220', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😡, Angry 😡, High Quality, No Refill', price:50, cost:28.46, fsId:9220, min:10, max:1000000, note:'100K/Day • No Refill'},
+  {id:'fb-9230', plat:'fb', platName:'Facebook', name:'Facebook Page Review — Refill 30D, 100-200/Day', price:7600, cost:4697.81, fsId:9230, min:10, max:1000000, custom:true, note:'Review text likho (har line ek review)'},
+  {id:'fb-9290', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction High Quality — 💖, Love 💖, High Quality, 100K/H', price:95, cost:57.89, fsId:9290, min:10, max:200000, note:'100K/H'},
+  {id:'fb-9291', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction — 🤗, Care 🤗, High Quality, 100K/H', price:95, cost:57.89, fsId:9291, min:10, max:200000, note:'100K/H'},
+  {id:'fb-9292', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction — 😯, WoW 😯, High Quality, 100K/H', price:95, cost:57.89, fsId:9292, min:10, max:200000, note:'100K/H'},
+  {id:'fb-9293', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction — 😀, HaHa 😀, High Quality, 100K/H', price:95, cost:57.89, fsId:9293, min:10, max:200000, note:'100K/H'},
+  {id:'fb-9294', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction — 😥, Sad 😥, High Quality, 100K/H', price:95, cost:57.89, fsId:9294, min:10, max:200000, note:'100K/H'},
+  {id:'fb-9295', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction — 😡, Angry 😡, High Quality, 100K/H', price:95, cost:57.89, fsId:9295, min:10, max:200000, note:'100K/H'},
+  {id:'fb-9431', plat:'fb', platName:'Facebook', name:'Facebook Page Like + Followers — No Refill, 100K/Day', price:210, cost:126.49, fsId:9431, min:50, max:1000000, note:'100K/Day • No Refill'},
+  {id:'fb-9497', plat:'fb', platName:'Facebook', name:'Facebook Story Views — Non Drop, 100K/Day', price:490, cost:305.4, fsId:9497, min:100, max:10000, note:'100K/Day • Non Drop'},
+  {id:'fb-9571', plat:'fb', platName:'Facebook', name:'Facebook Live Stream Viewers — 30 Min', price:450, cost:279.41, fsId:9571, min:20, max:20000, note:'No Refill'},
+  {id:'fb-9572', plat:'fb', platName:'Facebook', name:'Facebook Live Stream Views — 15 Min', price:230, cost:139.74, fsId:9572, min:20, max:20000, note:'No Refill'},
+  {id:'fb-9574', plat:'fb', platName:'Facebook', name:'Facebook Live Stream Views — 60 Min', price:900, cost:558.78, fsId:9574, min:20, max:20000, note:'No Refill'},
+  {id:'fb-9747', plat:'fb', platName:'Facebook', name:'Facebook Random Comments + Emoji — High Quality, No Refill, 100K/Day', price:2500, cost:1543.3, fsId:9747, min:10, max:5000000, note:'100K/Day • No Refill'},
+  {id:'fb-9883', plat:'fb', platName:'Facebook', name:'Facebook Post Shares — All Links, No Refill, Non Drop', price:500, cost:310.1, fsId:9883, min:200, max:5000000, note:'No Refill • Non Drop'},
+  {id:'fb-9888', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — 👍, Likes 👍, High Quality, Non Drop', price:120, cost:73.58, fsId:9888, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9889', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — ❤️, Love ❤️, High Quality, Non Drop', price:120, cost:73.58, fsId:9889, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9890', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — 😮, Wow 😮, High Quality, Non Drop', price:120, cost:73.58, fsId:9890, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9891', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — 🤗, Care 🤗, High Quality, Non Drop', price:120, cost:73.58, fsId:9891, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9892', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — 😄, Haha 😄, High Quality, Non Drop', price:120, cost:73.58, fsId:9892, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9893', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — 😢, Sad 😢, High Quality, Non Drop', price:120, cost:73.58, fsId:9893, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9894', plat:'fb', platName:'Facebook', name:'Facebook Story Reactions — 😡, Angry 😡, High Quality, Non Drop', price:120, cost:73.58, fsId:9894, min:10, max:50000, note:'Non Drop'},
+  {id:'fb-9975', plat:'fb', platName:'Facebook', name:'Facebook Random Positive Comments With Emoji — High Quality, No Refill, 100K/Day', price:1250, cost:759.2, fsId:9975, min:10, max:100000, note:'100K/Day • No Refill'},
+  {id:'fb-10032', plat:'fb', platName:'Facebook', name:'Facebook Post Shares — All Links, Refill Lifetime, Non Drop', price:120, cost:74, fsId:10032, min:100, max:2147483647, note:'Refill Lifetime • Non Drop'},
+  {id:'fb-10151', plat:'fb', platName:'Facebook', name:'Facebook Page & Profile Followers — No Refill, Non Drop', price:120, cost:70.21, fsId:10151, min:100, max:15000, note:'No Refill • Non Drop'},
+  {id:'fb-10178', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction High Quality — 👍, Like 👍, High Quality, 100K/H', price:95, cost:57.89, fsId:10178, min:50, max:500000, note:'100K/H'},
+  {id:'fb-10180', plat:'fb', platName:'Facebook', name:'Facebook Random+Emoji Positive Comments — VIP, No Refill, 100K/Day', price:2900, cost:1780.73, fsId:10180, min:10, max:100000, note:'100K/Day • No Refill'},
+  {id:'fb-10181', plat:'fb', platName:'Facebook', name:'Facebook Custom Comments — No Refill, 100K/Day', price:1350, cost:831.32, fsId:10181, min:10, max:1000000, custom:true, note:'100K/Day • No Refill'},
+  {id:'fb-10185', plat:'fb', platName:'Facebook', name:'Facebook Page Review USA — USA, No Refill, 1000/Day', price:9300, cost:5768.64, fsId:10185, min:10, max:1000, custom:true, note:'Review text likho (har line ek review)'},
+  {id:'fb-10188', plat:'fb', platName:'Facebook', name:'Facebook USA Group Members — USA, Refill 30D, 1000/Day', price:6400, cost:3996.24, fsId:10188, min:10, max:10000, note:'1000/Day • Refill 30D'},
+  {id:'fb-10247', plat:'fb', platName:'Facebook', name:'Facebook Post Shares — Post/Photo, Refill 30D, Non Drop, 10K/Day', price:60, cost:35.46, fsId:10247, min:100, max:1000, note:'10K/Day • Refill 30D • Non Drop'},
+  {id:'fb-10280', plat:'fb', platName:'Facebook', name:'Facebook Live Stream Views — 90 Min', price:1350, cost:838.23, fsId:10280, min:20, max:20000, note:'No Refill'},
+  {id:'fb-10281', plat:'fb', platName:'Facebook', name:'Facebook Live Stream Views — 120 Min', price:1800, cost:1117.6, fsId:10281, min:20, max:20000, note:'No Refill'},
+  {id:'fb-10282', plat:'fb', platName:'Facebook', name:'Facebook Profile/Page Followers — Non Drop, 100K/Day', price:95, cost:56.94, fsId:10282, min:100, max:15000, note:'100K/Day • Non Drop'},
+  {id:'fb-10406', plat:'fb', platName:'Facebook', name:'Facebook Profile/Page Followers — Non Drop, 50K/Day', price:85, cost:52.56, fsId:10406, min:100, max:15000, note:'50K/Day • Non Drop'},
+  {id:'fb-10423', plat:'fb', platName:'Facebook', name:'Facebook Reel/Video Views — No Refill, 50K/Day', price:20, cost:6.06, fsId:10423, min:100, max:10000000, note:'50K/Day • No Refill'},
+  {id:'fb-10425', plat:'fb', platName:'Facebook', name:'Facebook Reels Views — No Refill, Non Drop, 1K/H', price:270, cost:166.07, fsId:10425, min:100, max:2147483647, note:'1K/H • No Refill • Non Drop'},
+  {id:'fb-10430', plat:'fb', platName:'Facebook', name:'Facebook All Type Page & Profile Followers — Non Drop, 10K/Day', price:55, cost:33.29, fsId:10430, min:100, max:15000, note:'10K/Day • Non Drop'},
+  {id:'fb-10431', plat:'fb', platName:'Facebook', name:'Facebook Page & Profile Followers — Hidden, No Refill, Non Drop, 100K/Day', price:85, cost:51.89, fsId:10431, min:100, max:500000, note:'100K/Day • No Refill • Non Drop'},
+  {id:'fb-10432', plat:'fb', platName:'Facebook', name:'Facebook Page & Profile Followers — Hidden, Refill 30D', price:160, cost:99.86, fsId:10432, min:10, max:1000000, note:'Refill 30D'},
+  {id:'fb-10433', plat:'fb', platName:'Facebook', name:'Facebook Page & Profile Followers — Hidden, Refill 30D, Non Drop, 100K/Day', price:130, cost:76.56, fsId:10433, min:100, max:500000, note:'100K/Day • Refill 30D • Non Drop'},
+  {id:'fb-10434', plat:'fb', platName:'Facebook', name:'Facebook Post Reaction — 👍, Like 👍, No Refill, 10K/Day', price:45, cost:25.22, fsId:10434, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'fb-10435', plat:'fb', platName:'Facebook', name:'Facebook Reaction — ❤️, Love ❤️, No Refill, 10K/Day', price:45, cost:25.22, fsId:10435, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'fb-10436', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 🤗, Care 🤗, No Refill, 10K/Day', price:45, cost:25.22, fsId:10436, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'fb-10437', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😄, Haha 😄, No Refill, 10K/Day', price:45, cost:25.22, fsId:10437, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'fb-10438', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😮, Wow 😮, No Refill, 10K/Day', price:45, cost:25.22, fsId:10438, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'fb-10439', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😢, Sad 😢, No Refill, 10K/Day', price:45, cost:25.22, fsId:10439, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'fb-10440', plat:'fb', platName:'Facebook', name:'Facebook Reaction — 😡, Angry 😡, No Refill, 10K/Day', price:45, cost:25.22, fsId:10440, min:10, max:10000, note:'10K/Day • No Refill'},
+  {id:'wa-8219', plat:'wa', platName:'WhatsApp', name:'WhatsApp — USA, Non Drop, 50K/Day', price:470, cost:292, fsId:8219, min:10, max:40000, note:'50K/Day • Non Drop'},
+  {id:'wa-9405', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — No Refill', price:150, cost:87.6, fsId:9405, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9406', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — 👍, No Refill', price:150, cost:87.6, fsId:9406, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9407', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — ❤️, No Refill', price:150, cost:87.6, fsId:9407, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9408', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — 😂, No Refill', price:150, cost:87.6, fsId:9408, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9409', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — 😲, No Refill', price:150, cost:87.6, fsId:9409, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9410', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — 😥, No Refill', price:150, cost:87.6, fsId:9410, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9411', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reactions — 🙏, No Refill', price:150, cost:87.6, fsId:9411, min:10, max:40000, note:'No Refill'},
+  {id:'wa-9720', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Members — USA, Non Drop', price:600, cost:350.4, fsId:9720, min:10, max:40000, note:'Non Drop'},
+  {id:'wa-9817', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Members — USA, Refill 30D, Non Drop, 50K/Day', price:550, cost:321.2, fsId:9817, min:10, max:40000, note:'50K/Day • Refill 30D • Non Drop'},
+  {id:'wa-10312', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Followers — USA, Refill 30D, Non Drop', price:130, cost:80.12, fsId:10312, min:10, max:40000, note:'Refill 30D • Non Drop'},
+  {id:'wa-10315', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reaction — 👍, 👍, No Refill, 20K/Day', price:20, cost:5.72, fsId:10315, min:10, max:40000, note:'20K/Day • No Refill'},
+  {id:'wa-10316', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reaction — ❤️, ❤️, No Refill, 20K/Day', price:20, cost:5.72, fsId:10316, min:10, max:40000, note:'20K/Day • No Refill'},
+  {id:'wa-10317', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reaction — 🙏, 🙏, No Refill, 20K/Day', price:20, cost:5.72, fsId:10317, min:10, max:40000, note:'20K/Day • No Refill'},
+  {id:'wa-10318', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reaction — 😲, 😲, No Refill, 20K/Day', price:20, cost:5.72, fsId:10318, min:10, max:40000, note:'20K/Day • No Refill'},
+  {id:'wa-10319', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reaction — 😂, 😂, No Refill, 20K/Day', price:20, cost:5.72, fsId:10319, min:10, max:40000, note:'20K/Day • No Refill'},
+  {id:'wa-10320', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Post Reaction — 😥, 😥, No Refill, 20K/Day', price:20, cost:5.72, fsId:10320, min:10, max:40000, note:'20K/Day • No Refill'},
+  {id:'wa-10321', plat:'wa', platName:'WhatsApp', name:'WhatsApp Channel Members — No Refill, Drop Possible, 1000-5000/Day', price:100, cost:60.09, fsId:10321, min:10, max:10000, note:'1000-5000/Day • No Refill'},
+  {id:'tg-8912', plat:'tg', platName:'Telegram', name:'Telegram Real Channel/Group Members — Real, Refill 30D, Drop Possible, 50K/Day', price:190, cost:116.75, fsId:8912, min:100, max:100000, note:'50K/Day • Refill 30D'},
+  {id:'tg-8916', plat:'tg', platName:'Telegram', name:'Telegram Real Channel/Group Members — Real, Refill 60D, Drop Possible, 50K/Day', price:220, cost:133.92, fsId:8916, min:50, max:1000000, note:'50K/Day • Refill 60D'},
+  {id:'tg-8917', plat:'tg', platName:'Telegram', name:'Telegram Real Channel/Group Members — Real, Refill 90D, Drop Possible, 50K/Day', price:230, cost:140.79, fsId:8917, min:50, max:1000000, note:'50K/Day • Refill 90D'},
+  {id:'tg-9263', plat:'tg', platName:'Telegram', name:'Telegram Post Views — No Refill', price:20, cost:3.15, fsId:9263, min:10, max:1000000, note:'No Refill'},
+  {id:'tg-9366', plat:'tg', platName:'Telegram', name:'Telegram Channel/Group Members — Refill 365D, Non Drop, 20K/Day', price:240, cost:147.66, fsId:9366, min:50, max:500000, note:'20K/Day • Refill 365D • Non Drop'},
+  {id:'tg-9494', plat:'tg', platName:'Telegram', name:'Telegram Channel/Group Members — No Refill, 50K/Day', price:160, cost:98.73, fsId:9494, min:100, max:100000, note:'50K/Day • No Refill'},
+  {id:'tg-10085', plat:'tg', platName:'Telegram', name:'Telegram Members / Subscribers — Refill 30D, Non Drop, 100K/Day', price:480, cost:293.99, fsId:10085, min:10, max:100000, note:'100K/Day • Refill 30D • Non Drop'},
+  {id:'tg-10086', plat:'tg', platName:'Telegram', name:'Telegram Members / Subscribers — Refill 60D, Non Drop, 100K/Day', price:750, cost:441.01, fsId:10086, min:10, max:100000, note:'100K/Day • Refill 60D • Non Drop'},
+  {id:'tg-10087', plat:'tg', platName:'Telegram', name:'Telegram Members / Subscribers — Refill 90D, Non Drop, 100K/Day', price:900, cost:551.25, fsId:10087, min:10, max:100000, note:'100K/Day • Refill 90D • Non Drop'},
+  {id:'tg-10088', plat:'tg', platName:'Telegram', name:'Telegram Members / Subscribers — Non Drop, 100K/Day', price:1100, cost:661.49, fsId:10088, min:10, max:100000, note:'100K/Day • Non Drop'},
+  {id:'tg-10090', plat:'tg', platName:'Telegram', name:'Telegram USA Channel/Group Members — USA, Refill 30D, 100K/Day', price:380, cost:232.1, fsId:10090, min:100, max:100000, note:'100K/Day • Refill 30D'},
+  {id:'tg-10091', plat:'tg', platName:'Telegram', name:'Telegram Russia Members — High Quality, Refill 30D, 100K/Day', price:380, cost:235.19, fsId:10091, min:10, max:1000000, note:'100K/Day • Refill 30D'},
+  {id:'tg-10094', plat:'tg', platName:'Telegram', name:'Telegram Post Reactions + Free Views — High Quality, No Refill, 100K/Day', price:20, cost:7.08, fsId:10094, min:50, max:1000000, note:'100K/Day • No Refill'},
+  {id:'tg-10095', plat:'tg', platName:'Telegram', name:'Telegram Post Views — No Refill, 1M/Day', price:20, cost:0.81, fsId:10095, min:10, max:2147483647, note:'1M/Day • No Refill'},
+  {id:'tg-10096', plat:'tg', platName:'Telegram', name:'Telegram Post Views — Last Post, No Refill, 1M/Day', price:20, cost:0.53, fsId:10096, min:10, max:2147483647, note:'1M/Day • No Refill'},
+  {id:'tg-10296', plat:'tg', platName:'Telegram', name:'Telegram Premium Members — Premium, Refill 15D, Non Drop, 100K/Day', price:1900, cost:1156.32, fsId:10296, min:500, max:50000, note:'100K/Day • Refill 15D • Non Drop'},
+  {id:'tg-10297', plat:'tg', platName:'Telegram', name:'Telegram Premium Members — Premium, Refill 30D, Non Drop, 100K/Day', price:3800, cost:2312.64, fsId:10297, min:500, max:50000, note:'100K/Day • Refill 30D • Non Drop'},
+  {id:'sc-10187', plat:'sc', platName:'Snapchat', name:'Snapchat Followers — Refill 30D, Non Drop, 5000/Day', price:5500, cost:3405.89, fsId:10187, min:50, max:100000, note:'5000/Day • Refill 30D • Non Drop'},
+  {id:'sc-10274', plat:'sc', platName:'Snapchat', name:'Snapchat Followers — Pakistani, No Refill, 1000-2000/Day', price:2600, cost:1595.72, fsId:10274, min:10, max:5000, note:'1000-2000/Day • No Refill'},
+  {id:'sc-10275', plat:'sc', platName:'Snapchat', name:'Snapchat Followers — Pakistani, Refill 30D, 1000-2000/Day', price:4700, cost:2901.31, fsId:10275, min:10, max:5000, note:'1000-2000/Day • Refill 30D'},
+  {id:'sc-10426', plat:'sc', platName:'Snapchat', name:'Snapchat Likes + Views — High Quality, No Refill, 500-1000/Day', price:2200, cost:1332.08, fsId:10426, min:10, max:10000, note:'500-1000/Day • No Refill'},
+  {id:'sc-10427', plat:'sc', platName:'Snapchat', name:'Snapchat Likes + Views — High Quality, Refill 30D, 500-1000/Day', price:3900, cost:2421.96, fsId:10427, min:10, max:10000, note:'500-1000/Day • Refill 30D'},
+  {id:'ki-10449', plat:'ki', platName:'Kick', name:'Kick Followers — High Quality, No Refill, Non Drop, 20K/Day', price:200, cost:120.45, fsId:10449, min:100, max:100000, note:'20K/Day • No Refill • Non Drop'},
+  {id:'ki-10450', plat:'ki', platName:'Kick', name:'Kick Followers — High Quality, Refill 30D, Non Drop, 20K/Day', price:230, cost:138.7, fsId:10450, min:100, max:100000, note:'20K/Day • Refill 30D • Non Drop'},
+  {id:'ki-10451', plat:'ki', platName:'Kick', name:'Kick Followers — High Quality, Refill 365D, Non Drop, 20K/Day', price:260, cost:156.95, fsId:10451, min:100, max:100000, note:'20K/Day • Refill 365D • Non Drop'},
+  {id:'ki-10452', plat:'ki', platName:'Kick', name:'Kick Live Stream Views — 15 Min', price:20, cost:9.99, fsId:10452, min:10, max:100000, note:'No Refill'},
+  {id:'ki-10453', plat:'ki', platName:'Kick', name:'Kick Live Stream Views — 30 Min', price:35, cost:19.97, fsId:10453, min:10, max:100000, note:'No Refill'},
+  {id:'ki-10454', plat:'ki', platName:'Kick', name:'Kick Live Stream Views — 45 Min', price:50, cost:29.96, fsId:10454, min:10, max:100000, note:'No Refill'},
+  {id:'ki-10455', plat:'ki', platName:'Kick', name:'Kick Live Stream Views — 60 Min', price:65, cost:39.95, fsId:10455, min:10, max:100000, note:'No Refill'},
+  {id:'ki-10456', plat:'ki', platName:'Kick', name:'Kick Live Stream Views — 90 Min', price:100, cost:59.92, fsId:10456, min:10, max:100000, note:'No Refill'},
+  {id:'ki-10457', plat:'ki', platName:'Kick', name:'Kick Live Stream Views — 120 Min', price:130, cost:79.89, fsId:10457, min:10, max:100000, note:'No Refill'},
+  {id:'tw-9384', plat:'tw', platName:'Twitter', name:'Twitter Followers — High Quality, Refill 30D, Drop 10%, 10K/Day', price:9800, cost:6102.8, fsId:9384, min:100, max:100000, note:'10K/Day • Refill 30D'},
+  {id:'tw-9948', plat:'tw', platName:'Twitter', name:'Twitter Followers — Refill 30D, Drop 40%, 50K/Day', price:6300, cost:3883.6, fsId:9948, min:100, max:100000, note:'50K/Day • Refill 30D'},
+  {id:'tw-9949', plat:'tw', platName:'Twitter', name:'Twitter Followers — Mixed, Refill 30D, Drop 30%, 1000-5000/Day', price:8000, cost:4993.2, fsId:9949, min:100, max:100000, note:'1000-5000/Day • Refill 30D'},
+  {id:'tw-10391', plat:'tw', platName:'Twitter', name:'Twitter Followers — High Quality, No Refill, Very Low Drop, 50K/Day', price:4600, cost:2873.86, fsId:10391, min:10, max:30000, note:'50K/Day • No Refill'},
+  {id:'tw-10392', plat:'tw', platName:'Twitter', name:'Twitter Followers — High Quality, Refill 10D, Very Low Drop, 50K/Day', price:5300, cost:3301.06, fsId:10392, min:10, max:30000, note:'50K/Day • Refill 10D'},
+  {id:'tw-10393', plat:'tw', platName:'Twitter', name:'Twitter Followers — High Quality, Refill 30D, Very Low Drop, 50K/Day', price:6300, cost:3883.6, fsId:10393, min:10, max:30000, note:'50K/Day • Refill 30D'},
+  {id:'li-9830', plat:'li', platName:'LinkedIn', name:'LinkedIn Post Likes — High Quality, No Refill, 500/Day', price:4000, cost:2474.17, fsId:9830, min:20, max:50000, note:'500/Day • No Refill'},
+  {id:'li-10025', plat:'li', platName:'LinkedIn', name:'LinkedIn Connections — USA, No Refill, 10K/Day', price:31000, cost:19272, fsId:10025, min:10, max:100000, note:'10K/Day • No Refill'},
+  {id:'li-10058', plat:'li', platName:'LinkedIn', name:'LinkedIn Group Members — USA, Refill 30D, 10K/Day', price:31000, cost:19272, fsId:10058, min:10, max:100000, note:'10K/Day • Refill 30D'},
+  {id:'li-10059', plat:'li', platName:'LinkedIn', name:'LinkedIn Post Likes — USA, Refill 30D, 50K/Day', price:5000, cost:3083.52, fsId:10059, min:10, max:100000, note:'50K/Day • Refill 30D'},
+  {id:'li-10060', plat:'li', platName:'LinkedIn', name:'LinkedIn Reposts — USA, No Refill, 50K/Day', price:12500, cost:7708.8, fsId:10060, min:10, max:100000, note:'50K/Day • No Refill'},
+  {id:'li-10061', plat:'li', platName:'LinkedIn', name:'LinkedIn Heart Reaction — ❤️, USA, No Refill, 50K/Day', price:12500, cost:7708.8, fsId:10061, min:10, max:100000, note:'50K/Day • No Refill'},
+  {id:'li-10446', plat:'li', platName:'LinkedIn', name:'LinkedIn Company Page Followers — USA, No Refill, Non Drop, 10K/Day', price:2700, cost:1679.22, fsId:10446, min:100, max:5000, note:'10K/Day • No Refill • Non Drop'},
+  {id:'li-10447', plat:'li', platName:'LinkedIn', name:'LinkedIn Page & Profile Followers — USA, Refill 30D, Non Drop, 10K/Day', price:4700, cost:2890.8, fsId:10447, min:10, max:10000, note:'10K/Day • Refill 30D • Non Drop'}
 ];
 
 // Price Adjustment (v9): Master Admin se sell price badli ja sakti hai.
@@ -510,10 +729,10 @@ function openOrder(id) {
   currentSvc = SERVICES.find(s => s.id === id);
   document.getElementById('payBox').classList.add('hidden');
   document.getElementById('mTitle').textContent = currentSvc.name;
-  const LINK_PLACEHOLDERS = { tt: 'https://tiktok.com/@username', ig: 'https://instagram.com/username', yt: 'https://youtube.com/watch?v=...', fb: 'https://facebook.com/username', wa: 'https://whatsapp.com/channel/...', tg: 'https://t.me/username', sc: 'https://snapchat.com/add/username' };
+  const LINK_PLACEHOLDERS = { tt: 'https://tiktok.com/@username', ig: 'https://instagram.com/username', yt: 'https://youtube.com/watch?v=...', fb: 'https://facebook.com/username', wa: 'https://whatsapp.com/channel/...', tg: 'https://t.me/username', sc: 'https://snapchat.com/add/username', tw: 'https://x.com/username', ki: 'https://kick.com/username', li: 'https://linkedin.com/in/username' };
   document.getElementById('mLink').placeholder = LINK_PLACEHOLDERS[currentSvc.plat] || 'https://...';
   document.getElementById('mSub').textContent = currentSvc.pack
-    ? 'Rs ' + currentSvc.price + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = 12 emoji comments'
+    ? 'Rs ' + currentSvc.price + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = ' + (currentSvc.packN || 12) + ' emoji comments'
     : currentSvc.custom
     ? 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Apne comments likho — har line ek comment'
     : 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
