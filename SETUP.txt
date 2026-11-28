@@ -199,3 +199,50 @@ AHEM BAATEIN
      FastSmmStore balance se order laga sakta hai.
   v8 (Firebase Auth login) in teeno ko band karega. Uske liye
   Firebase Console mein 2 steps chahiye — Jnii se poochho.
+
+--- v8 UPDATE (2026-11-28) — FIREBASE LOGIN (password file se nikal gaya) ---
+* Admin ab Firebase Login se khulta hai — file mein KOI password nahi
+  hai (saad123/saad786 dono hata diye). Login:
+  Master: razasajeel52@gmail.com | Saad: sjut9753@gmail.com
+  (dono Firebase Auth users — Sajeel ne console mein banaye 2026-11-28).
+  Password bhool jao to Firebase Users mein Reset karo — Jnii ko
+  password kabhi mat bhejo.
+* Login yaad rehta hai — reload par admin dobara khul jata hai.
+  Lock dabao to logout ho jata hai.
+* Master Admin (#admin + header mein koi button nahi) — sab kuch.
+* Saad Admin (header "Saad Admin" button ya #saad) — balance, kamai,
+  orders + "Provider ko Bhejo". Offline-proof (Sajeel offline ho to
+  bhi Saad order bhej sakta hai). Provider cost/balance Saad ko nahi
+  dikhta.
+* ZARORI — Firebase Rules update karo (v8 live hote hi Publish karo,
+  pehle nahi — warna purana admin kaam karna band kar dega):
+  https://console.firebase.google.com/project/saad-smm-panel/database/saad-smm-panel-default-rtdb/rules
+  Ye paste karo -> Publish:
+  {
+    "rules": {
+      "smmOrders": {
+        ".read": "auth != null",
+        "$oid": {
+          ".read": true,
+          ".write": "auth != null || !data.exists()"
+        }
+      },
+      "saadWallet": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email === 'razasajeel52@gmail.com'"
+      },
+      "saadAdmin": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'razasajeel52@gmail.com'"
+      }
+    }
+  }
+  Matlab: customer bina login ke order kar sakta hai + apna order
+  track kar sakta hai; orders ki poori list + wallet + admin toggle
+  sirf login wale dekh/badalsakte hain; wallet aur toggle sirf Master
+  (razasajeel52@gmail.com) badal sakta hai.
+* BAQI: /api/order abhi bhi khula hai (koi bhi seedha POST kar sakta
+  hai) — uska fix phase 2 hai (login token check, Vercel env var
+  chahiye). Balance chhota hai to abhi nuqsan chhota hai.
+* JazzCash abhi bhi Sajeel ka hai (0329 1394723) — Saad ka number
+  milte hi badal dena hai.

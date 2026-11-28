@@ -6,6 +6,7 @@
 <title>Saad Jutt SMM Panel</title>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <style>
 :root{--bg:#0b0b0e;--card:#16161b;--card2:#1c1c22;--gold:#d4a017;--gold2:#f5c542;--gold-soft:rgba(212,160,23,.14);--ink:#f2efe8;--muted:#9a958a;--line:#2a2a30;--green:#22c55e;--red:#ef4444}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -249,7 +250,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Saad Admin:</b>
-      <span style="font-size:14px;color:var(--muted)">Link: <span id="saadAdminLinkTxt"></span> • Password: <b>saad786</b></span>
+      <span style="font-size:14px;color:var(--muted)">Link: <span id="saadAdminLinkTxt"></span> • Login: <b>sjut9753@gmail.com</b></span>
       <button class="btn ghost small" id="saadAdminToggleBtn" onclick="toggleSaadAdmin()">Band Karo</button>
     </div>
     <div class="admin-list" id="adminList"></div>
@@ -334,7 +335,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="close-x" onclick="closeAdminLogin()">✕</button>
     <h3 id="adminLoginTitle">Admin Login</h3>
     <p class="sub" id="adminLoginSub">Admin panel sirf owner ke liye hai — password likho.</p>
-    <label>Admin Password</label>
+    <label>Email</label>
+    <input class="fld" type="email" id="adminEmailInput" placeholder="Email" onkeydown="if(event.key==='Enter')submitAdminLogin()">
+    <label>Password</label>
     <input class="fld" type="password" id="adminPassInput" placeholder="Password" onkeydown="if(event.key==='Enter')submitAdminLogin()">
     <p id="adminPassErr" style="color:var(--red);font-size:13px;min-height:18px;margin:0 0 8px"></p>
     <button class="btn" style="width:100%" id="adminLoginBtn" onclick="submitAdminLogin()">Admin Kholo →</button>
@@ -357,28 +360,37 @@ const FIREBASE_CONFIG = {
 };
 // ===================================================
 
-// ================= ADMIN PASSWORD + BALANCE RATE =================
-// Admin ka password — apna password yahan likho (default: saad123).
-// NOTE: ye file GitHub par public hai, is liye password code mein dikhta hai.
-// Ye aam users ko Admin se rokta hai; puri security ke liye Firebase login chahiye.
+// ================= FIREBASE LOGIN (v8) + BALANCE RATE =================
+// Admin ab file-wale password se nahi, Firebase Login se khulta hai.
+// Master: razasajeel52@gmail.com | Saad: sjut9753@gmail.com
+// (dono Firebase Auth users hain — password Firebase mein hai, is file mein
+//  KUCH nahi hai, is liye GitHub par parhne se koi login nahi kar sakta.)
 // Balance FastSmmStore se USD mein aata hai — Rs mein dikhane ke liye rate:
-const ADMIN_PASSWORD = 'saad123';
-// Saad ka apna admin password (alag link #saad se khulta hai).
-// NOTE: ye bhi file mein likha hai aur repo public hai — aam users se bachata
-// hai, puri security nahi. Badalna ho to Jnii ko bolo.
-const SAAD_PASSWORD = 'saad786';
+const MASTER_EMAIL = 'razasajeel52@gmail.com';
+const SAAD_EMAIL = 'sjut9753@gmail.com';
 const USD_TO_PKR = 280;
 
-let fbReady = false, fbDb = null;
+let fbReady = false, fbDb = null, fbAuth = null;
 try {
   if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE_YOUR') !== 0) {
     firebase.initializeApp(FIREBASE_CONFIG);
     fbDb = firebase.database();
+    fbAuth = firebase.auth();
     fbReady = true;
     document.getElementById('modeBadge').textContent = 'LIVE';
     document.getElementById('modeBadge').classList.remove('demo');
   }
 } catch (e) { fbReady = false; }
+// Login yaad rehta hai (Firebase Auth persistence) — reload par hash ke
+// hisaab se sahi admin dobara khul jata hai, login dobara nahi mangta.
+if (fbReady && fbAuth) {
+  fbAuth.onAuthStateChanged(u => {
+    if (!u) return;
+    closeAdminLogin();
+    if (location.hash === '#admin' && u.email === MASTER_EMAIL) openAdminSec();
+    else if (location.hash === '#saad' && (u.email === SAAD_EMAIL || u.email === MASTER_EMAIL)) openSaadSec();
+  });
+}
 
 // ---------- services — PRICES SET FROM REAL Fastsmmstore RATES (2026-11-28) ----------
 // price = tumhari selling price per 1,000 | cost = Fastsmmstore cost per 1,000 | fsId = Fastsmmstore Service ID (API/manual order ke liye)
@@ -509,55 +521,79 @@ function trackOrder() {
   });
 }
 
-// ---------- admin (password lock) — 2 admins: Master (Sajeel) + Saad ----------
-// Master: #admin + ADMIN_PASSWORD. Saad: #saad + SAAD_PASSWORD (order bhej sakta
-// hai taake Sajeel offline ho to bhi orders chalte rahen; provider cost/balance
-// Saad ko kabhi nahi dikhta — wallet check overspend rokta hai).
+// ---------- admin (Firebase Login) — 2 admins: Master (Sajeel) + Saad ----------
+// Login Firebase Auth se hota hai (email + password, Firebase mein check hota
+// hai — is file mein koi password nahi). Master: MASTER_EMAIL. Saad: SAAD_EMAIL
+// (order bhej sakta hai taake Sajeel offline ho to bhi orders chalte rahen;
+// provider cost/balance Saad ko kabhi nahi dikhta — wallet check overspend rokta hai).
 let pendingAdmin = 'master';
 function openAdminLogin(title, sub, btnText) {
   document.getElementById('adminLoginTitle').textContent = title;
   document.getElementById('adminLoginSub').textContent = sub;
   document.getElementById('adminLoginBtn').textContent = btnText;
+  document.getElementById('adminEmailInput').value = '';
   document.getElementById('adminPassInput').value = '';
   document.getElementById('adminPassErr').textContent = '';
   document.getElementById('adminLoginModal').classList.add('open');
-  setTimeout(() => document.getElementById('adminPassInput').focus(), 60);
+  setTimeout(() => document.getElementById('adminEmailInput').focus(), 60);
+}
+function currentAdminRole() {
+  const u = (fbReady && fbAuth) ? fbAuth.currentUser : null;
+  if (!u) return null;
+  if (u.email === MASTER_EMAIL) return 'master';
+  if (u.email === SAAD_EMAIL) return 'saad';
+  return 'other';
 }
 function showAdmin() {
   pendingAdmin = 'master';
-  if (sessionStorage.getItem('smmAdminAuth') === '1') { openAdminSec(); return; }
-  openAdminLogin('Admin Login', 'Admin panel sirf owner ke liye hai — password likho.', 'Admin Kholo →');
+  if (currentAdminRole() === 'master') { openAdminSec(); return; }
+  openAdminLogin('Admin Login', 'Master login — apna email aur password likho.', 'Admin Kholo →');
 }
 function showSaadAdmin() {
   pendingAdmin = 'saad';
-  if (sessionStorage.getItem('smmSaadAuth') === '1') { openSaadSec(); return; }
+  const role = currentAdminRole();
+  if (role === 'saad' || role === 'master') { openSaadSec(); return; }
   getSaadAdminEnabled(en => {
     if (!en) { alert('Saad Admin band hai — Sajeel se rabta karo.'); return; }
-    openAdminLogin('Saad Admin Login', 'Saad ka admin panel — apna password likho.', 'Saad Admin Kholo →');
+    openAdminLogin('Saad Admin Login', 'Saad ka admin panel — apna email aur password likho.', 'Saad Admin Kholo →');
   });
 }
 function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('open'); }
+function setLoginErr(t) { document.getElementById('adminPassErr').textContent = t; }
+function authErrMsg(code) {
+  if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Ghalat email ya password — dobara try karo.';
+  if (code === 'auth/user-not-found') return 'Ye email register nahi hai — Firebase Users mein check karo.';
+  if (code === 'auth/invalid-email') return 'Email sahi nahi hai.';
+  if (code === 'auth/operation-not-allowed') return 'Firebase mein Email/Password login on nahi hai — Authentication > Sign-in method mein Enable karo.';
+  if (code === 'auth/network-request-failed') return 'Internet nahi hai — connection check karo.';
+  if (code === 'auth/too-many-requests') return 'Bohat dafa ghalat try kiya — thodi der baad try karo.';
+  return 'Login nahi hua: ' + code;
+}
 function submitAdminLogin() {
+  const email = document.getElementById('adminEmailInput').value.trim();
   const pw = document.getElementById('adminPassInput').value;
-  if (pendingAdmin === 'saad') {
-    if (pw === SAAD_PASSWORD) {
-      sessionStorage.setItem('smmSaadAuth', '1');
-      closeAdminLogin();
-      openSaadSec();
+  if (!email || !pw) { setLoginErr('Email aur password dono likho.'); return; }
+  if (!fbReady || !fbAuth) { setLoginErr('Firebase connect nahi hai — page reload karo.'); return; }
+  const btn = document.getElementById('adminLoginBtn');
+  const btnText = (pendingAdmin === 'saad' ? 'Saad Admin Kholo →' : 'Admin Kholo →');
+  btn.disabled = true; btn.textContent = 'Login ho raha hai...';
+  fbAuth.signInWithEmailAndPassword(email, pw).then(cred => {
+    btn.disabled = false; btn.textContent = btnText;
+    const em = (cred.user.email || '').toLowerCase();
+    if (pendingAdmin === 'master') {
+      if (em === MASTER_EMAIL) { closeAdminLogin(); openAdminSec(); }
+      else setLoginErr('Ye login Master Admin ke liye nahi hai — Master email se login karo.');
     } else {
-      document.getElementById('adminPassErr').textContent = 'Ghalat password — dobara try karo.';
+      if (em === SAAD_EMAIL || em === MASTER_EMAIL) { closeAdminLogin(); openSaadSec(); }
+      else setLoginErr('Ye email Saad Admin ke liye register nahi hai.');
     }
-    return;
-  }
-  if (pw === ADMIN_PASSWORD) {
-    sessionStorage.setItem('smmAdminAuth', '1');
-    closeAdminLogin();
-    openAdminSec();
-  } else {
-    document.getElementById('adminPassErr').textContent = 'Ghalat password — dobara try karo.';
-  }
+  }).catch(err => {
+    btn.disabled = false; btn.textContent = btnText;
+    setLoginErr(authErrMsg(err.code || ''));
+  });
 }
 function openAdminSec() {
+  closeAdminLogin();
   document.getElementById('adminSec').classList.remove('hidden');
   document.getElementById('adminSec').scrollIntoView({ behavior: 'smooth' });
   document.getElementById('saadAdminLinkTxt').textContent = location.origin + '/#saad';
@@ -566,13 +602,14 @@ function openAdminSec() {
   loadAdmin();
 }
 function openSaadSec() {
+  closeAdminLogin();
   document.getElementById('saadAdminSec').classList.remove('hidden');
   document.getElementById('saadAdminSec').scrollIntoView({ behavior: 'smooth' });
   refreshSaadMyBoxes();
   loadSaadAdmin();
 }
 function lockSaadAdmin() {
-  sessionStorage.removeItem('smmSaadAuth');
+  if (fbReady && fbAuth) fbAuth.signOut();
   document.getElementById('saadAdminSec').classList.add('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -610,11 +647,12 @@ function toggleSaadAdmin() {
   });
 }
 function lockAdmin() {
-  sessionStorage.removeItem('smmAdminAuth');
+  if (fbReady && fbAuth) fbAuth.signOut();
   document.getElementById('adminSec').classList.add('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-// Admin ka koi button nahi hai — sirf link se khulta hai.
+// Master Admin ka koi button nahi — sirf #admin link se khulta hai.
+// Saad Admin header ke "Saad Admin" button ya #saad link se khulta hai.
 // Master: https://saad-jutt-smm-panel.vercel.app/#admin
 // Saad:   https://saad-jutt-smm-panel.vercel.app/#saad
 function checkAdminHash() {
