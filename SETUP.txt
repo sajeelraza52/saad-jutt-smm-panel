@@ -350,3 +350,17 @@ AHEM BAATEIN
 * Cinematic splash: site khulte hi "SAAD JUTT TEAM / SMM PANEL"
   full-screen aata hai, ~2.4 second mein khud fade ho jata hai.
   Tap karo to foran hat jata hai. (CSS-only — kabhi block nahi karta.)
+
+--- v10.2 UPDATE (2026-11-28) — 7 NEW SERVICES (Saad ne mangi hain) ---
+TikTok Comments — Pakistani (fsId 10048, Rs 6000/1000, 50-200 qty)
+TikTok Comments — Emoji 12-Pack (fsId 9929, Rs 180/pack, qty 1000 = 1 pack)
+Instagram Random Comments (fsId 9053, Rs 300/1000)
+Facebook Random Comments (fsId 10183, Rs 1100/1000)
+Snapchat Followers (fsId 10186, Rs 2600/1000, Turkish Non Drop) — naya
+  Snapchat filter chip + yellow badge bhi add hua
+Facebook Story Views (fsId 9895, Rs 450/1000)
+Telegram Premium Members (fsId 10298, Rs 550/1000)
+Total: 31 services.
+NOTE: YouTube Watch Time provider ke paas hai hi nahi (poori list check ki) —
+is liye add nahi ho sakta. YouTube Comments sirf "Custom" hain (text chahiye)
+— agar chahiye to comments box wala feature v10.3 mein banega.
