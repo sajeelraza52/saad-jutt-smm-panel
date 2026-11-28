@@ -120,3 +120,12 @@ AHEM BAATEIN
   (file mein ADMIN_PASSWORD wali line se badal sakte ho.)
 * Balance ab PAKISTANI RUPEES mein dikhta hai (USD x 280 rate se).
   Rate badalna ho to file mein USD_TO_PKR wali line badlo.
+
+--- v5 UPDATE (2026-11-28) — FULL PROFESSIONAL BRAND ---
+* Naya premium look: SVG wordmark header (SAAD JUTT / SMM PANEL), nav links,
+  hero (headline + trust badges + CTA buttons), Services heading,
+  "Kaise Kaam Karta Hai" 3 steps, "Saad Jutt SMM Panel Kyun?" trust section,
+  JazzCash + EasyPaisa payment strip, polished footer (WhatsApp/email/JazzCash).
+* KUCH BHI FEATURE NAHI BADLA: 12 services + prices + fsIds same hain,
+  order flow, Track Order, Admin password (saad123), PKR Balance — sab v4 jaisa.
+* Koi external font/image nahi — system fonts + inline SVG only.

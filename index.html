@@ -7,15 +7,26 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <style>
-:root{--bg:#0d0d10;--card:#17171c;--gold:#d4a017;--gold2:#f5c542;--ink:#f2efe8;--muted:#9a958a;--line:#2a2a30;--green:#22c55e;--red:#ef4444}
+:root{--bg:#0b0b0e;--card:#16161b;--card2:#1c1c22;--gold:#d4a017;--gold2:#f5c542;--gold-soft:rgba(212,160,23,.14);--ink:#f2efe8;--muted:#9a958a;--line:#2a2a30;--green:#22c55e;--red:#ef4444}
 *{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
-.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 320px at 50% -80px,rgba(212,160,23,.12),transparent 70%)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
 a{color:inherit}
-header{border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;background:rgba(13,13,16,.94);backdrop-filter:blur(8px);z-index:40}
-.head-in{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--gold2)}
+section[id]{scroll-margin-top:76px}
+header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;background:rgba(11,11,14,.94);backdrop-filter:blur(8px);z-index:40}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.mark{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center}
+.mark svg{width:22px;height:22px}
+.wordmark{line-height:1.05}
+.wordmark .w1{display:block;font-size:17px;font-weight:900;letter-spacing:2px}
+.wordmark .w2{display:block;font-size:11px;font-weight:700;letter-spacing:4px;color:var(--gold2)}
+.nav{display:flex;gap:22px;font-size:14px;font-weight:600;color:var(--muted)}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--gold2)}
+.head-right{display:flex;align-items:center;gap:10px}
 .badge{font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 10px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2)}
 .badge.demo{border-color:#555;color:var(--muted)}
 .btn{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:none;cursor:pointer;text-decoration:none}
@@ -23,35 +34,49 @@ header{border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{border-color:var(--gold)}
 .btn.small{padding:8px 16px;font-size:13px}
-.hero{text-align:center;padding:52px 0 30px}
-.hero h1{font-size:clamp(32px,6vw,54px);font-weight:900;line-height:1.05;letter-spacing:-1px}
+.hero{text-align:center;padding:64px 0 44px}
+.eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:3px;color:var(--gold2);border:1px solid var(--gold);border-radius:999px;padding:6px 14px;margin-bottom:20px}
+.hero h1{font-size:clamp(34px,6.5vw,58px);font-weight:900;line-height:1.04;letter-spacing:-1px}
 .hero h1 span{color:var(--gold2)}
-.hero p{color:var(--muted);max-width:560px;margin:14px auto 0}
-.hero .pay-line{margin-top:16px;font-size:14px}
-.hero .pay-line b{color:var(--gold2)}
-.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:26px 0 20px}
+.hero p{color:var(--muted);max-width:620px;margin:16px auto 0;font-size:16px}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.trust .t{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600}
+.trust .t svg{width:16px;height:16px;flex:none}
+.filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:24px 0 20px}
 .chip{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#111}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-bottom:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.card:hover{border-color:var(--gold)}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
+.card:hover{border-color:var(--gold);transform:translateY(-2px);transition:transform .15s,border-color .15s}
 .plat{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:4px 10px;border-radius:999px;text-transform:uppercase;margin-bottom:12px}
 .plat.ig{background:#833ab4}.plat.tt{background:#111;border:1px solid #555}.plat.yt{background:#c00}.plat.fb{background:#1877f2}.plat.wa{background:#25d366}
-.card h3{font-size:18px}
-.card .price{font-size:26px;font-weight:900;color:var(--gold2);margin:8px 0 2px}
+.card h3{font-size:18px;line-height:1.3}
+.card .price{font-size:28px;font-weight:900;color:var(--gold2);margin:10px 0 2px}
 .card .price small{font-size:13px;font-weight:600;color:var(--muted)}
-.card .range{font-size:12.5px;color:var(--muted)}
-.card .btn{width:100%;margin-top:14px;text-align:center}
-section{padding:34px 0}
-.sec-h{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
+.card .range{font-size:12.5px;color:var(--muted);flex:1}
+.card .btn{width:100%;margin-top:16px;text-align:center}
+section{padding:40px 0}
+.sec-h{font-size:26px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px}
 .sec-p{color:var(--muted);font-size:14px;margin-bottom:18px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.step b{display:block;font-size:28px;color:var(--gold2)}
-.step h4{margin:6px 0 4px}
+.sec-head{text-align:center;margin-bottom:8px}
+.sec-head .sec-p{max-width:540px;margin:0 auto 18px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px}
+.step .num{display:inline-flex;width:44px;height:44px;border-radius:50%;background:var(--gold-soft);border:1px solid var(--gold);color:var(--gold2);font-size:20px;font-weight:900;align-items:center;justify-content:center}
+.step h4{margin:14px 0 4px;font-size:17px}
 .step p{font-size:13.5px;color:var(--muted)}
-.faq{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 20px}
-.faq details{padding:14px 0;border-bottom:1px solid var(--line)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.why .w{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+.why .w svg{width:26px;height:26px;margin-bottom:12px}
+.why h4{font-size:16px;margin-bottom:4px}
+.why p{font-size:13.5px;color:var(--muted)}
+.paystrip{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.paystrip .pm{font-size:17px;font-weight:900;letter-spacing:.5px;padding:10px 20px;border-radius:12px}
+.pm.jc{background:#e2136e;color:#fff}
+.pm.ep{background:#7ec242;color:#fff}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 22px}
+.faq details{padding:15px 0;border-bottom:1px solid var(--line)}
 .faq details:last-child{border-bottom:none}
 .faq summary{cursor:pointer;font-weight:700;font-size:15px}
 .faq p{color:var(--muted);font-size:14px;margin-top:8px}
@@ -62,8 +87,12 @@ label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bot
 .status-box{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
 .status-box .st{font-weight:800}
 .st.Pending{color:var(--gold2)}.st.InProgress{color:#60a5fa}.st.Completed{color:var(--green)}.st.Cancelled{color:var(--red)}
-footer{border-top:1px solid var(--line);padding:22px 0 40px;text-align:center;color:var(--muted);font-size:13px}
-footer a{color:var(--gold2)}
+footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:13px}
+.foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.foot-in h4{color:var(--ink);font-size:15px;margin-bottom:8px}
+.foot-in a{color:var(--gold2);text-decoration:none}
+.foot-in .fcol{min-width:200px;max-width:340px}
+.foot-bottom{text-align:center;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
 /* modal */
 .modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.8);display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
 .modal.open{display:flex}
@@ -85,14 +114,32 @@ footer a{color:var(--gold2)}
 .ord select{background:#101014;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
 .hidden{display:none}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
+@media (max-width:720px){
+  .nav{display:none}
+  .hero{padding:48px 0 36px}
+  .hero p{font-size:15px}
+  section{padding:30px 0}
+  .card{padding:18px}
+  .btn{padding:12px 20px}
+  .foot-in{flex-direction:column}
+}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap head-in">
-    <div class="logo">SAAD JUTT <span>SMM PANEL</span></div>
-    <div>
+    <a class="brand" href="#">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#111"/></svg></span>
+      <span class="wordmark"><span class="w1">SAAD JUTT</span><span class="w2">SMM PANEL</span></span>
+    </a>
+    <nav class="nav">
+      <a href="#services">Services</a>
+      <a href="#how">Kaise Kaam Karta Hai</a>
+      <a href="#track">Track Order</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="head-right">
       <span class="badge demo" id="modeBadge">DEMO MODE</span>
       <button class="btn ghost small" onclick="showAdmin()">Admin</button>
     </div>
@@ -101,11 +148,25 @@ footer a{color:var(--gold2)}
 
 <div class="wrap">
   <div class="hero">
-    <h1>Followers, Likes &amp; Views.<br><span>Ek jagah, sasti keemat.</span></h1>
-    <p>Instagram, TikTok, YouTube aur Facebook ke liye SMM services — order karo, JazzCash se pay karo, aur apna order track karo.</p>
-    <p class="pay-line">Payment: <b>JazzCash 0329 1394723</b> (Sajeel Raza)</p>
+    <span class="eyebrow">INSTAGRAM &bull; TIKTOK &bull; YOUTUBE &bull; FACEBOOK &bull; WHATSAPP</span>
+    <h1>Followers, Likes &amp; Views.<br><span>Ek jagah, behtareen keemat.</span></h1>
+    <p>Saad Jutt SMM Panel — apne social accounts grow karo. Order karo, JazzCash se pay karo, aur live track karo. Seedha provider rates, koi chhupa charge nahi.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#services">Services Dekho &rarr;</a>
+      <a class="btn ghost" href="#track">Order Track Karo</a>
+    </div>
+    <div class="trust">
+      <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Fast Delivery</span>
+      <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Secure JazzCash Payment</span>
+      <span class="t"><svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>WhatsApp Support</span>
+    </div>
   </div>
 
+  <section id="services" style="padding-top:10px">
+    <div class="sec-head">
+      <h2 class="sec-h">Services</h2>
+      <p class="sec-p">12 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
+    </div>
   <div class="filters" id="filters">
     <button class="chip on" data-p="all">All Services</button>
     <button class="chip" data-p="ig">Instagram</button>
@@ -115,18 +176,21 @@ footer a{color:var(--gold2)}
     <button class="chip" data-p="wa">WhatsApp</button>
   </div>
   <div class="grid" id="svcGrid"></div>
+  </section>
 
-  <section>
-    <h2 class="sec-h">Order kaise karein?</h2>
-    <p class="sec-p">3 asaan steps — 2 minute mein order complete.</p>
+  <section id="how">
+    <div class="sec-head">
+      <h2 class="sec-h">Kaise Kaam Karta Hai</h2>
+      <p class="sec-p">3 asaan steps — 2 minute mein order complete.</p>
+    </div>
     <div class="steps">
-      <div class="step"><b>1</b><h4>Service chuno</h4><p>Platform aur service select karo, quantity likho — total price khud nikal aayegi.</p></div>
-      <div class="step"><b>2</b><h4>JazzCash pay karo</h4><p>0329 1394723 par payment bhejo aur screenshot WhatsApp par send karo.</p></div>
-      <div class="step"><b>3</b><h4>Track karo</h4><p>Order ID se apne order ka status dekho — Pending → In Progress → Completed.</p></div>
+      <div class="step"><span class="num">1</span><h4>Service chuno aur order karo</h4><p>Platform aur service select karo, quantity aur link likho — total price khud nikal aayegi.</p></div>
+      <div class="step"><span class="num">2</span><h4>JazzCash se pay karo</h4><p>0329 1394723 (Sajeel Raza) par payment bhejo aur screenshot WhatsApp 0300 0851638 par send karo.</p></div>
+      <div class="step"><span class="num">3</span><h4>Order start — live track karo</h4><p>Payment confirm hote hi order provider ko bhej diya jata hai. Apni Order ID se status live dekho.</p></div>
     </div>
   </section>
 
-  <section>
+  <section id="track">
     <h2 class="sec-h">Apna Order Track Karein</h2>
     <p class="sec-p">Order karne ke baad mili Order ID yahan likho.</p>
     <div class="track">
@@ -134,6 +198,40 @@ footer a{color:var(--gold2)}
       <button class="btn" onclick="trackOrder()">Track Order</button>
     </div>
     <div id="trackResult"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2 class="sec-h">Saad Jutt SMM Panel Kyun?</h2>
+      <p class="sec-p">Seedhi baat — jo kehte hain, wahi karte hain.</p>
+    </div>
+    <div class="why">
+      <div class="w">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <h4>Real Provider Rates</h4><p>Prices FastSmmStore ke asal rates se set hain — na zyada, na chhupa charge.</p>
+      </div>
+      <div class="w">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
+        <h4>Auto-Order System</h4><p>Payment confirm hote hi order khud provider ko bhej diya jata hai — manual wait nahi.</p>
+      </div>
+      <div class="w">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        <h4>WhatsApp Support</h4><p>Koi masla ho to seedha WhatsApp karo — 0300 0851638. Order ID saath likhna.</p>
+      </div>
+      <div class="w">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        <h4>Secure Payment</h4><p>JazzCash aur EasyPaisa se safe payment. Paise pehle, order baad mein — poora record Order ID se milta hai.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="paystrip">
+      <span style="font-weight:800">Payment Methods:</span>
+      <span class="pm jc">JazzCash</span>
+      <span class="pm ep">EasyPaisa</span>
+      <span style="color:var(--muted);font-size:13.5px">JazzCash: 0329 1394723 (Sajeel Raza)</span>
+    </div>
   </section>
 
   <section id="adminSec" class="hidden">
@@ -147,7 +245,7 @@ footer a{color:var(--gold2)}
     <div class="admin-list" id="adminList"></div>
   </section>
 
-  <section>
+  <section id="faq">
     <h2 class="sec-h">Sawaal Jawab</h2>
     <div class="faq">
       <details><summary>Order kab shuru hoga?</summary><p>Payment confirm hote hi order shuru ho jata hai — aam tor par 0–6 ghante mein start, 24–48 ghante mein complete.</p></details>
@@ -160,7 +258,25 @@ footer a{color:var(--gold2)}
 </div>
 
 <footer>
-  © 2026 Saad Jutt SMM Panel • WhatsApp: <a href="https://wa.me/923000851638" target="_blank">0300 0851638</a> • JazzCash: 0329 1394723
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="fcol">
+        <h4>SAAD JUTT <span style="color:var(--gold2)">SMM PANEL</span></h4>
+        <p>Instagram, TikTok, YouTube, Facebook aur WhatsApp ke liye SMM services — ek jagah, behtareen keemat.</p>
+      </div>
+      <div class="fcol">
+        <h4>Contact</h4>
+        <p>WhatsApp: <a href="https://wa.me/923000851638" target="_blank">0300 0851638</a><br>
+        Email: <a href="mailto:sjut9753@gmail.com">sjut9753@gmail.com</a><br>
+        JazzCash: 0329 1394723 (Sajeel Raza)</p>
+      </div>
+      <div class="fcol">
+        <h4>Quick Links</h4>
+        <p><a href="#services">Services</a><br><a href="#how">Kaise Kaam Karta Hai</a><br><a href="#track">Track Order</a><br><a href="#faq">FAQ</a></p>
+      </div>
+    </div>
+    <div class="foot-bottom">&copy; 2026 Saad Jutt SMM Panel — All rights reserved.</div>
+  </div>
 </footer>
 
 <div class="modal" id="orderModal">
