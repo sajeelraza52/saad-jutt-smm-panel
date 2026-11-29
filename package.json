@@ -2,5 +2,6 @@
   "description": "Saad Jutt SMM Panel \u2014 auto-order via provider API",
   "name": "saad-jutt-smm-panel",
   "private": true,
-  "version": "3.0.0"
+  "version": "4.0.0",
+  "dependencies": {"firebase-admin": "^12.0.0"}
 }

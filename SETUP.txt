@@ -427,3 +427,43 @@ AGAR phir bhi na chale: Firebase Console -> Authentication -> user
 sjut9753@gmail.com -> password reset/set karo aur Saad ko naya password
 do (purane sessions khatam, clean slate). Ya user delete karke dobara
 banao. Uske baad Saad dobara login kare.
+
+--- v13 UPDATE (2026-11-29) — SYSTEM CHANGE: Firebase login HATA diya, password + 30-din session ---
+Wajah: Firebase token har ghante expire hota hai, session marr jata hai, dobara
+login mangta hai — ye system kal ko phir tang karega. v13 mein admin login
+poora badal diya:
+  * Admin password se login karta hai (Vercel env vars mein) — server 30 din
+    ka signed session token deta hai. Na Firebase token, na har ghante expiry,
+    na Google tokeninfo, na tokeninfo limit.
+  * Saara admin data (orders, wallet, prices, settings) server se aata hai
+    (api/admin.js + Firebase Admin SDK) — browser seedha RTDB nahi chhoota.
+  * Order bhejte waqt Saad wallet ki katauti SERVER karta hai (atomic):
+    pehle balance check + katauti, phir provider call; provider na le to
+    refund. Charge server khud nikalta hai (lib/costs.js + priceOverrides).
+  * Public side waisa hi hai (order karna, track karna — Firebase SDK, login nahi).
+  * Wallet live sync ki jagah har 20 second poll hota hai.
+  * Forgot Password khatam — password Vercel mein badalta hai (neeche dekho).
+TUMHARE STEPS (pehle ye karo, phir main push karunga — beech mein admin nahi tootega):
+  STEP 1 — Service account key banao (Firebase Console):
+    Link: https://console.firebase.google.com/project/saad-smm-panel/settings/serviceaccounts/adminsdk
+    "Generate new private key" dabao → ek JSON file download hogi.
+    !!!! Ye file/JSON kisi ko mat bhejo, chat mein mat paste karo — ye secret hai.
+  STEP 2 — Vercel mein 3 env vars add karo:
+    Link: https://vercel.com/dashboard → project "saad-jutt-smm-panel" kholo →
+    Settings → Environment Variables → Add New (teeno ek ek karke):
+      FIREBASE_SERVICE_ACCOUNT = STEP 1 wali JSON file ka POORA content (paste karo)
+      MASTER_ADMIN_PASS = tumhara Master password (mazboot: 10+ chars, letters + numbers)
+      SAAD_ADMIN_PASS   = Saad ka password (mazboot, Saad ko WhatsApp par batao)
+    Environment: Production + Preview + Development teeno tick karo. Save dabao.
+    (FASTSMM_API_KEY pehle se set hai — use mat chhedo.)
+  STEP 3 — Mujhe "ho gaya" likho → main v13 push kar dunga → Vercel auto-deploy.
+  Phir test: Master login (razasajeel52@gmail.com + MASTER_ADMIN_PASS) aur Saad
+  login (sjut9753@gmail.com + SAAD_ADMIN_PASS) — dono #admin / #saad se.
+  Purane Firebase Auth users (wahi emails) ab use nahi hote — delete karne ki
+  zaroorat nahi, waisa hi rehne do.
+  Password bhool jao to: Vercel mein env var badlo + dobara deploy karo (Redeploy).
+  Password badlo to purane sessions khatam (dobara login karna parega).
+SERVICES BADLO TO: lib/costs.js dobara generate karo — index.html ke SERVICES
+  se cost+price nikal kar: node -e (script test-v13.js ke paas build-v13-index.py
+  mein nahi hai — costs generate karne ke liye SERVICES array se id/cost/price
+  nikal kar lib/costs.js mein daalo). Warna server purana charge nikalega.

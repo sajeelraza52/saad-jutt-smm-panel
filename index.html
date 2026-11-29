@@ -398,36 +398,64 @@ const FIREBASE_CONFIG = {
 };
 // ===================================================
 
-// ================= FIREBASE LOGIN (v8) + BALANCE RATE =================
-// Admin ab file-wale password se nahi, Firebase Login se khulta hai.
-// Master: razasajeel52@gmail.com | Saad: sjut9753@gmail.com
-// (dono Firebase Auth users hain — password Firebase mein hai, is file mein
-//  KUCH nahi hai, is liye GitHub par parhne se koi login nahi kar sakta.)
+// ================= ADMIN LOGIN (v13) + BALANCE RATE =================
+// Admin ab Firebase Login se NAHI, server session se khulta hai (v13).
+// Login: email + password (password Vercel env vars mein hai — is file mein
+// KUCH nahi hai, is liye GitHub par parhne se koi login nahi kar sakta).
+// Server 30-din ka signed session token deta hai — na har ghante expiry,
+// na Google token check. Master: razasajeel52@gmail.com | Saad: sjut9753@gmail.com
 // Balance provider se USD mein aata hai — Rs mein dikhane ke liye rate:
 const MASTER_EMAIL = 'razasajeel52@gmail.com';
 const SAAD_EMAIL = 'sjut9753@gmail.com';
 const USD_TO_PKR = 280;
 
-let fbReady = false, fbDb = null, fbAuth = null;
+// Firebase SDK sirf PUBLIC kaam ke liye hai (order karna, track karna,
+// prices parhna) — is mein login nahi chahiye. Admin ka data server se
+// aata hai (/api/admin), session token se.
+let fbReady = false, fbDb = null;
 try {
   if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE_YOUR') !== 0) {
     firebase.initializeApp(FIREBASE_CONFIG);
     fbDb = firebase.database();
-    fbAuth = firebase.auth();
     fbReady = true;
     document.getElementById('modeBadge').textContent = 'LIVE';
     document.getElementById('modeBadge').classList.remove('demo');
   }
 } catch (e) { fbReady = false; }
-// Login yaad rehta hai (Firebase Auth persistence) — reload par hash ke
+// ---------- admin session (v13) ----------
+// Session token localStorage mein rehta hai (30 din). Reload par hash ke
 // hisaab se sahi admin dobara khul jata hai, login dobara nahi mangta.
-if (fbReady && fbAuth) {
-  fbAuth.onAuthStateChanged(u => {
-    if (!u) return;
-    closeAdminLogin();
-    if (location.hash === '#admin' && u.email === MASTER_EMAIL) openAdminSec();
-    else if (location.hash === '#saad' && (u.email === SAAD_EMAIL || u.email === MASTER_EMAIL)) openSaadSec();
+// Token khatam ho to pehli API call 401 degi aur login form khul jayega.
+let sessionToken = null, sessionRole = null;
+try {
+  sessionToken = localStorage.getItem('smm_session') || null;
+  sessionRole = localStorage.getItem('smm_role') || null;
+  if (sessionToken && sessionRole !== 'master' && sessionRole !== 'saad') { sessionToken = null; sessionRole = null; }
+} catch (e) { sessionToken = null; sessionRole = null; }
+function saveSession(token, role) {
+  sessionToken = token; sessionRole = role;
+  try { localStorage.setItem('smm_session', token); localStorage.setItem('smm_role', role); } catch (e) {}
+}
+function clearSession() {
+  sessionToken = null; sessionRole = null;
+  try { localStorage.removeItem('smm_session'); localStorage.removeItem('smm_role'); } catch (e) {}
+}
+// Session se admin API call karo. 401 aaye to session khatam — logout + public view.
+async function adminApi(body) {
+  if (!sessionToken) throw new Error('AUTH|Login zaroori hai — pehle Admin login karo.');
+  const r = await fetch('/api/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionToken },
+    body: JSON.stringify(body)
   });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) { clearSession(); goPublic(); throw new Error('AUTH|' + ((data && data.error) || 'Session khatam — dobara login karo.')); }
+  if (r.status === 403) throw new Error('AUTH|' + ((data && data.error) || 'Ye kaam sirf Master kar sakta hai.'));
+  if (!r.ok) throw new Error('SRV|' + ((data && data.error) || 'Server se rabta nahi hua.'));
+  return data;
+}
+function adminApiErr(e) {
+  return (e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('SRV|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — dobara try karo.';
 }
 
 // ---------- services — v11: FULL provider catalog (2026-11-28), prices = cost x 1.6, floor Rs 20 ----------
@@ -787,8 +815,8 @@ function getOrder(id, cb) {
   }
 }
 function getAllOrders(cb) {
-  if (fbReady) {
-    fbDb.ref('smmOrders').once('value').then(snap => cb(snap.val() || {}));
+  if (sessionToken) {
+    adminApi({ action: 'orders' }).then(d => cb(d.orders || {})).catch(() => cb({}));
   } else {
     cb(JSON.parse(localStorage.getItem('smmOrders') || '{}'));
   }
@@ -847,11 +875,12 @@ function trackOrder() {
   });
 }
 
-// ---------- admin (Firebase Login) — 2 admins: Master (Sajeel) + Saad ----------
-// Login Firebase Auth se hota hai (email + password, Firebase mein check hota
-// hai — is file mein koi password nahi). Master: MASTER_EMAIL. Saad: SAAD_EMAIL
-// (order bhej sakta hai taake Sajeel offline ho to bhi orders chalte rahen;
-// provider cost/balance Saad ko kabhi nahi dikhta — wallet check overspend rokta hai).
+// ---------- admin (v13 server session) — 2 admins: Master (Sajeel) + Saad ----------
+// Login server se hota hai (email + password, password Vercel env vars mein
+// check hota hai — is file mein koi password nahi). Master: MASTER_EMAIL.
+// Saad: SAAD_EMAIL (order bhej sakta hai taake Sajeel offline ho to bhi
+// orders chalte rahen; provider cost/balance Saad ko kabhi nahi dikhta —
+// wallet check overspend rokta hai).
 let pendingAdmin = 'master';
 function openAdminLogin(title, sub, btnText) {
   document.getElementById('adminLoginTitle').textContent = title;
@@ -864,11 +893,7 @@ function openAdminLogin(title, sub, btnText) {
   setTimeout(() => document.getElementById('adminEmailInput').focus(), 60);
 }
 function currentAdminRole() {
-  const u = (fbReady && fbAuth) ? fbAuth.currentUser : null;
-  if (!u) return null;
-  if (u.email === MASTER_EMAIL) return 'master';
-  if (u.email === SAAD_EMAIL) return 'saad';
-  return 'other';
+  return sessionRole || null;
 }
 function showAdmin() {
   pendingAdmin = 'master';
@@ -886,48 +911,38 @@ function showSaadAdmin() {
 }
 function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('open'); }
 function forgotPassword() {
-  const email = document.getElementById('adminEmailInput').value.trim();
-  if (!email) { setLoginErr('Pehle email likho — usi par reset link jayega.'); return; }
-  if (!fbReady || !fbAuth) { setLoginErr('Firebase connect nahi hai — page reload karo.'); return; }
-  fbAuth.sendPasswordResetEmail(email).then(() => {
-    setLoginErr('');
-    alert('Reset link ' + email + ' par bhej diya — inbox (aur spam folder bhi) check karo.');
-  }).catch(err => {
-    setLoginErr(err.code === 'auth/user-not-found' ? 'Ye email register nahi hai.' : 'Reset link nahi bheja ja saka: ' + (err.code || ''));
-  });
+  // v13: password Firebase mein nahi, Vercel env vars mein hai — reset link nahi hota.
+  alert('Password Vercel mein set hota hai, email reset link nahi aata.\n\nSaad: Sajeel se rabta karo, wo naya password dega.\nSajeel: Vercel → Project → Settings → Environment Variables mein MASTER_ADMIN_PASS / SAAD_ADMIN_PASS badlo, phir dobara deploy karo.');
 }
 function setLoginErr(t) { document.getElementById('adminPassErr').textContent = t; }
-function authErrMsg(code) {
-  if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'Ghalat email ya password — dobara try karo.';
-  if (code === 'auth/user-not-found') return 'Ye email register nahi hai — Firebase Users mein check karo.';
-  if (code === 'auth/invalid-email') return 'Email sahi nahi hai.';
-  if (code === 'auth/operation-not-allowed') return 'Firebase mein Email/Password login on nahi hai — Authentication > Sign-in method mein Enable karo.';
-  if (code === 'auth/network-request-failed') return 'Internet nahi hai — connection check karo.';
-  if (code === 'auth/too-many-requests') return 'Bohat dafa ghalat try kiya — thodi der baad try karo.';
-  return 'Login nahi hua: ' + code;
-}
-function submitAdminLogin() {
+async function submitAdminLogin() {
   const email = document.getElementById('adminEmailInput').value.trim();
   const pw = document.getElementById('adminPassInput').value;
   if (!email || !pw) { setLoginErr('Email aur password dono likho.'); return; }
-  if (!fbReady || !fbAuth) { setLoginErr('Firebase connect nahi hai — page reload karo.'); return; }
   const btn = document.getElementById('adminLoginBtn');
   const btnText = (pendingAdmin === 'saad' ? 'Saad Admin Kholo →' : 'Admin Kholo →');
   btn.disabled = true; btn.textContent = 'Login ho raha hai...';
-  fbAuth.signInWithEmailAndPassword(email, pw).then(cred => {
+  try {
+    const r = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'login', email, password: pw })
+    });
+    const data = await r.json().catch(() => ({}));
     btn.disabled = false; btn.textContent = btnText;
-    const em = (cred.user.email || '').toLowerCase();
+    if (!r.ok || !data.ok || !data.token) { setLoginErr((data && data.error) || 'Login nahi hua — dobara try karo.'); return; }
+    saveSession(data.token, data.role);
     if (pendingAdmin === 'master') {
-      if (em === MASTER_EMAIL) { closeAdminLogin(); openAdminSec(); }
+      if (data.role === 'master') { closeAdminLogin(); openAdminSec(); }
       else setLoginErr('Ye login Master Admin ke liye nahi hai — Master email se login karo.');
     } else {
-      if (em === SAAD_EMAIL || em === MASTER_EMAIL) { closeAdminLogin(); openSaadSec(); }
+      if (data.role === 'saad' || data.role === 'master') { closeAdminLogin(); openSaadSec(); }
       else setLoginErr('Ye email Saad Admin ke liye register nahi hai.');
     }
-  }).catch(err => {
+  } catch (e) {
     btn.disabled = false; btn.textContent = btnText;
-    setLoginErr(authErrMsg(err.code || ''));
-  });
+    setLoginErr('Server se rabta nahi hua — internet check karo aur dobara try karo.');
+  }
 }
 // ---------- Separate admin pages (v10, Toolkit style) ----------
 // Admin khulte hi poori public site chhup jati hai — sirf admin dikhta hai,
@@ -968,27 +983,20 @@ function openSaadSec() {
   refreshAllStatuses(true);
 }
 function lockSaadAdmin() {
-  if (fbReady && fbAuth) fbAuth.signOut();
+  clearSession();
   goPublic();
 }
 // Saad Admin on/off — Master control karta hai (Firebase node: saadAdmin/enabled).
 // Node na ho to default ON (taake purana panel bina rules ke bhi chale).
+// Saad Admin on/off — ye ek public setting hai (login se pehle bhi parhni
+// hoti hai, taake band ho to login form hi na khule). Is liye is action
+// par session nahi chahiye (server par public hai).
 function getSaadAdminEnabled(cb) {
-  if (fbReady) {
-    fbDb.ref('saadAdmin/enabled').once('value')
-      .then(sn => cb(sn.val() === null ? true : !!sn.val()))
-      .catch(() => cb(true));
-  } else {
-    cb(localStorage.getItem('saadAdminEnabled') !== '0');
-  }
+  fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'saadEnabled' }) })
+    .then(r => r.json()).then(d => cb(d.enabled !== false)).catch(() => cb(true));
 }
 function setSaadAdminEnabled(v, okCb, errCb) {
-  if (fbReady) {
-    fbDb.ref('saadAdmin/enabled').set(v).then(() => okCb && okCb()).catch(() => errCb && errCb());
-  } else {
-    localStorage.setItem('saadAdminEnabled', v ? '1' : '0');
-    okCb && okCb();
-  }
+  adminApi({ action: 'setSaadEnabled', enabled: !!v }).then(() => okCb && okCb()).catch(() => errCb && errCb());
 }
 function refreshSaadAdminToggle() {
   getSaadAdminEnabled(en => {
@@ -1001,11 +1009,11 @@ function toggleSaadAdmin() {
     setSaadAdminEnabled(!en, () => {
       alert(!en ? 'Saad Admin khol diya.' : 'Saad Admin band kar diya — Saad ab login nahi kar sakega.');
       refreshSaadAdminToggle();
-    }, () => alert('Save nahi hua — Firebase Rules mein saadAdmin node add karo (SETUP.txt dekho).'));
+    }, () => alert('Save nahi hua — dobara try karo.'));
   });
 }
 function lockAdmin() {
-  if (fbReady && fbAuth) fbAuth.signOut();
+  clearSession();
   goPublic();
 }
 // Master Admin ka koi button nahi — sirf #admin link se khulta hai.
@@ -1021,45 +1029,33 @@ checkAdminHash();
 // ---------- Saad wallet (Firebase node: saadWallet/balance, Rs mein) ----------
 // Saad ne jo float diya wo yahan track hota hai. Order bhejte waqt Saad ke
 // rate (provider cost + aadha faida) ke hisaab se kat-ta hai, panel price nahi.
-let saadBalanceCache = null;
 function getSaadWallet(cb) {
-  if (fbReady) {
-    fbDb.ref('saadWallet/balance').once('value')
-      .then(sn => cb(Number(sn.val() || 0)))
-      .catch(() => cb(null));
-  } else {
-    cb(Number(localStorage.getItem('saadWallet') || 0));
-  }
+  adminApi({ action: 'wallet' }).then(d => cb(Number(d.balance || 0))).catch(() => cb(null));
 }
-function setSaadWallet(val, okCb, errCb) {
-  saadBalanceCache = val;
-  if (fbReady) {
-    fbDb.ref('saadWallet/balance').set(val).then(() => okCb && okCb()).catch(() => errCb && errCb());
-  } else {
-    localStorage.setItem('saadWallet', String(val));
-    okCb && okCb();
-  }
-}
-// Balance live sync (v10): Master jahan se bhi balance add kare, Saad ke
-// admin mein foran dikh jaye — Firebase listener, reload ki zaroorat nahi.
-let walletListenerOn = false;
+// Balance sync (v13): Firebase listener ki jagah har 20 second mein server
+// se balance lo — Master jahan se bhi add kare, Saad ke admin mein dikh jaye.
+let walletPollId = null;
 function startWalletListener() {
-  if (!fbReady || walletListenerOn) return;
-  walletListenerOn = true;
-  fbDb.ref('saadWallet/balance').on('value', sn => {
-    const v = Number(sn.val() || 0);
-    const b1 = document.getElementById('saadBalanceBox');
-    if (b1) b1.textContent = 'Saad Balance: Rs ' + v.toLocaleString('en-PK');
-    const b2 = document.getElementById('saadMyBalanceBox');
-    if (b2) b2.textContent = 'Mera Balance: Rs ' + v.toLocaleString('en-PK');
-  });
+  if (walletPollId) return;
+  const poll = () => {
+    if (!sessionToken) return;
+    getSaadWallet(v => {
+      if (v === null) return;
+      const b1 = document.getElementById('saadBalanceBox');
+      if (b1) b1.textContent = 'Saad Balance: Rs ' + v.toLocaleString('en-PK');
+      const b2 = document.getElementById('saadMyBalanceBox');
+      if (b2) b2.textContent = 'Mera Balance: Rs ' + v.toLocaleString('en-PK');
+    });
+  };
+  poll();
+  walletPollId = setInterval(poll, 20000);
 }
 function refreshSaadWalletBox() {
   const box = document.getElementById('saadBalanceBox');
   if (!box) return;
   getSaadWallet(v => {
     box.textContent = (v === null)
-      ? 'Saad Balance: nahi mila — Rules mein saadWallet add karo (SETUP.txt dekho).'
+      ? 'Saad Balance: nahi mila — dobara try karo.'
       : ('Saad Balance: Rs ' + v.toLocaleString('en-PK'));
   });
 }
@@ -1070,25 +1066,21 @@ function setSaadBalance() {
   const val = Math.round(parseFloat(inp.value) || 0);
   if (val < 0) { alert('Sahi amount likho (Rs mein).'); return; }
   if (!confirm('Saad Balance Rs ' + val.toLocaleString('en-PK') + ' set karna hai? Purana balance badal jayega.')) return;
-  setSaadWallet(val, () => {
+  adminApi({ action: 'setWallet', value: val }).then(() => {
     inp.value = '';
     refreshAdminLists();
     alert('Ho gaya! Saad Balance ab Rs ' + val.toLocaleString('en-PK') + ' hai.');
-  }, () => alert('Save nahi hua — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'));
+  }).catch(e => alert(adminApiErr(e)));
 }
 function addSaadBalance() {
   const inp = document.getElementById('saadAddAmt');
   const amt = Math.round(parseFloat(inp.value) || 0);
   if (amt <= 0) { alert('Sahi amount likho (Rs mein).'); return; }
-  getSaadWallet(cur => {
-    if (cur === null) { alert('Saad Balance save nahi ho raha — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'); return; }
-    const next = cur + amt;
-    setSaadWallet(next, () => {
-      inp.value = '';
-      refreshAdminLists();
-      alert('Ho gaya! Saad Balance ab Rs ' + next.toLocaleString('en-PK') + ' hai. Saad ke admin mein bhi foran dikh jayega.');
-    }, () => alert('Save nahi hua — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'));
-  });
+  adminApi({ action: 'addWallet', amount: amt }).then(d => {
+    inp.value = '';
+    refreshAdminLists();
+    alert('Ho gaya! Saad Balance ab Rs ' + Number(d.balance || 0).toLocaleString('en-PK') + ' hai. Saad ke admin mein bhi foran dikh jayega.');
+  }).catch(e => alert(adminApiErr(e)));
 }
 // Saad ka rate (per order): provider cost + aadha faida. Panel price se kam,
 // taake Saad ko bhi faida bache. Example: TikTok Likes x100 → Rs 21 (cost Rs 16 + Rs 5).
@@ -1165,23 +1157,11 @@ function savePrices() {
     if (v !== DEFAULT_PRICES[s.id]) ov[s.id] = v;
   }
   const done = () => { loadPrices(() => { renderServices('all'); renderPriceEditor(); alert('Prices save ho gayin.'); }); };
-  if (fbReady) {
-    fbDb.ref('priceOverrides').set(ov).then(done).catch(() => alert('Save nahi hua — Firebase Rules mein priceOverrides node add karo (SETUP.txt dekho).'));
-  } else {
-    localStorage.setItem('priceOverrides', JSON.stringify(ov));
-    done();
-  }
+  adminApi({ action: 'setPrices', overrides: ov }).then(done).catch(e => alert(adminApiErr(e)));
 }
 function resetPrice(id) {
   const done = () => loadPrices(() => { renderServices('all'); renderPriceEditor(); });
-  if (fbReady) {
-    fbDb.ref('priceOverrides/' + id).remove().then(done).catch(() => alert('Reset nahi hua — Rules check karo.'));
-  } else {
-    const ov = JSON.parse(localStorage.getItem('priceOverrides') || '{}');
-    delete ov[id];
-    localStorage.setItem('priceOverrides', JSON.stringify(ov));
-    done();
-  }
+  adminApi({ action: 'resetPrice', serviceId: id }).then(done).catch(e => alert(adminApiErr(e)));
 }
 // ---------- Admin stats + delete ----------
 function renderAdminStats(list) {
@@ -1197,14 +1177,7 @@ function renderAdminStats(list) {
 }
 function deleteOrder(id) {
   if (!confirm('Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Agar order bhej diya tha to paise wapas nahi honge.)')) return;
-  if (fbReady) {
-    fbDb.ref('smmOrders/' + id).remove().then(() => refreshAdminLists());
-  } else {
-    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
-    delete all[id];
-    localStorage.setItem('smmOrders', JSON.stringify(all));
-    refreshAdminLists();
-  }
+  adminApi({ action: 'deleteOrder', id }).then(() => refreshAdminLists()).catch(e => alert(adminApiErr(e)));
 }
 function loadAdmin() {
   const q = (document.getElementById('adminSearch') ? document.getElementById('adminSearch').value : '').trim().toLowerCase();
@@ -1227,53 +1200,29 @@ function loadAdmin() {
   });
 }
 function setStatus(id, status) {
-  if (fbReady) {
-    fbDb.ref('smmOrders/' + id + '/status').set(status).then(loadAdmin);
-  } else {
-    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
-    if (all[id]) { all[id].status = status; localStorage.setItem('smmOrders', JSON.stringify(all)); }
-    loadAdmin();
-  }
+  adminApi({ action: 'updateOrder', id, patch: { status } }).then(loadAdmin).catch(e => alert(adminApiErr(e)));
 }
 
 // ---------- provider auto-order (Vercel function /api/order) ----------
 // Order tab bhejta hai jab tum Admin mein "Provider ko Bhejo" dabate ho —
 // customer ke order karte hi NAHI, taake bina payment ke tumhara balance na kate.
 function updateOrder(id, patch, cb) {
-  if (fbReady) {
-    fbDb.ref('smmOrders/' + id).update(patch).then(() => cb && cb());
-  } else {
-    const all = JSON.parse(localStorage.getItem('smmOrders') || '{}');
-    if (all[id]) { Object.assign(all[id], patch); localStorage.setItem('smmOrders', JSON.stringify(all)); }
-    cb && cb();
-  }
+  adminApi({ action: 'updateOrder', id, patch }).then(() => cb && cb()).catch(() => cb && cb());
 }
-// /api/order ab login token mangta hai (v9) — sirf Master + Saad ke login se
-// chalta hai. Bina login ke server 401 deta hai.
+// /api/order ab server session token mangta hai (v13) — 30 din ka session,
+// Firebase token nahi. Session khatam ho to login form khul jayega.
 async function authedApi(body) {
-  if (!fbReady || !fbAuth || !fbAuth.currentUser) throw new Error('AUTH|Login zaroori hai — pehle Admin login karo.');
-  let token;
-  try { token = await fbAuth.currentUser.getIdToken(true); } // force refresh: token 1 ghante mein expire hota hai
-  catch (e) {
-    // Internet ka masla ho to session theek hai — logout mat karo.
-    if (e && e.code === 'auth/network-request-failed') throw new Error('BUSY|Internet ka masla — dobara try karo.');
-    // Session marr chuka hai — khud logout karo taake dobara login ho sake.
-    if (fbReady && fbAuth) fbAuth.signOut();
-    throw new Error('AUTH|Login session khatam — dobara login karo.');
-  }
+  if (!sessionToken) throw new Error('AUTH|Login zaroori hai — pehle Admin login karo.');
   const r = await fetch('/api/order', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionToken },
     body: JSON.stringify(body)
   });
   const data = await r.json().catch(() => ({}));
-  // 503 = server busy (Google limit / network) — token theek hai, logout NAHI.
   if (r.status === 503) throw new Error('BUSY|' + ((data && data.error) || 'Server busy hai — thodi der baad dobara try karo.'));
-  // 401/403 = token/session kharab — khud logout karo (dead session dobara atakegi nahi);
-  // login form khul jayega, dobara login karte hi sab theek.
   if (r.status === 401 || r.status === 403) {
-    if (fbReady && fbAuth) fbAuth.signOut();
-    throw new Error('AUTH|' + ((data && data.error) || 'Login ki ijazat nahi — dobara login karo.'));
+    clearSession(); goPublic();
+    throw new Error('AUTH|' + ((data && data.error) || 'Session khatam — dobara login karo.'));
   }
   return data;
 }
@@ -1324,22 +1273,18 @@ async function sendToProvider(id) {
     const charge = saadChargeFor(o);
     if (charge === null) { alert('Is order ka Saad rate nahi mila.'); refreshAdminLists(); return; }
     const curBal = await new Promise(res => getSaadWallet(res));
-    if (curBal === null) { alert('Saad Balance nahi mila — Firebase Rules mein saadWallet node add karo (SETUP.txt dekho).'); refreshAdminLists(); return; }
+    if (curBal === null) { alert('Saad Balance nahi mila — dobara try karo.'); refreshAdminLists(); return; }
     if (curBal < charge) { alert('Saad ka balance kam hai (Rs ' + curBal.toLocaleString('en-PK') + ') — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.'); refreshAdminLists(); return; }
     try {
-      const data = await authedApi({ action: 'add', service: o.fsId, link: o.link, quantity: o.qty, comments: o.comments || '' });
+      // v13: charge server nikalta + kaatta hai (atomic) — client sirf order bhejta hai.
+      const data = await authedApi({ action: 'add', service: o.fsId, serviceId: o.serviceId, unitPrice: o.unitPrice, link: o.link, quantity: o.qty, comments: o.comments || '' });
       if (data.ok && data.providerOrderId) {
-        setSaadWallet(curBal - charge, () => {
-          updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: charge, saadProfit: o.total - charge }, () => {
-            alert('Ho gaya! Provider Order #' + data.providerOrderId + '\nSaad Balance se Rs ' + charge + ' cut — baki Rs ' + (curBal - charge).toLocaleString('en-PK') + '.');
-            refreshSaadWalletBox();
-            refreshAdminLists();
-          });
-        }, () => {
-          updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: charge, saadProfit: o.total - charge }, () => {
-            alert('Order bhej diya (Provider Order #' + data.providerOrderId + ') lekin Saad Balance update nahi hua — Rules check karo.');
-            refreshAdminLists();
-          });
+        const serverCharge = (typeof data.charge === 'number') ? data.charge : charge;
+        const newBal = (typeof data.newBalance === 'number') ? data.newBalance : (curBal - serverCharge);
+        updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: serverCharge, saadProfit: o.total - serverCharge }, () => {
+          alert('Ho gaya! Provider Order #' + data.providerOrderId + '\nSaad Balance se Rs ' + serverCharge + ' cut — baki Rs ' + newBal.toLocaleString('en-PK') + '.');
+          refreshSaadWalletBox();
+          refreshAdminLists();
         });
       } else {
         alert('Provider ne order nahi liya: ' + (data.error || JSON.stringify(data)));
