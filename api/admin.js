@@ -32,6 +32,19 @@ function clientIp(req) {
 const ORDER_FIELDS = ['status', 'providerOrderId', 'saadCharge', 'saadProfit'];
 const STATUSES = ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'];
 
+// RTDB read ko time limit do — warna ghalat project ki key par function
+// hamesha latka rehta hai. Timeout par clear error milta hai.
+function withTimeout(promise, ms, msg) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(msg)), ms);
+  });
+  return Promise.race([
+    promise.then(v => { clearTimeout(timer); return v; }, e => { clearTimeout(timer); throw e; }),
+    timeout
+  ]);
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -59,15 +72,28 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, token, role, days: lib.SESSION_DAYS });
   }
 
+  // ---------- DIAG (public) — service account kis project ka hai? ----------
+  // Sirf project_id + database URL batata hai (koi secret nahi) — taake
+  // pata chale key sahi project (saad-smm-panel) ki hai ya kisi aur ki.
+  if (action === 'diag') {
+    try {
+      const a = lib.getAdmin();
+      return res.status(200).json({ project: a.projectId, dbUrl: a.databaseURL });
+    } catch (e) { return res.status(503).json({ error: e.message }); }
+  }
+
   // ---------- saadEnabled PUBLIC hai (login se pehle bhi chahiye) ----------
   // Sirf ye batata hai ke Saad Admin on hai ya band — koi data nahi deta.
   if (action === 'saadEnabled') {
     try {
       const db = lib.getAdmin().db;
-      const snap = await db.ref('saadAdmin/enabled').once('value');
+      const snap = await withTimeout(db.ref('saadAdmin/enabled').once('value'), 10000, 'DB_TIMEOUT');
       const v = snap.val();
       return res.status(200).json({ enabled: v === null ? true : !!v });
-    } catch (e) { return res.status(503).json({ error: e.message }); }
+    } catch (e) {
+      if (e.message === 'DB_TIMEOUT') return res.status(503).json({ error: 'Database se connect nahi ho raha (10s) — service account kisi aur project ka lagta hai.' });
+      return res.status(503).json({ error: e.message });
+    }
   }
 
   // ---------- baaki sab actions: session chahiye ----------
