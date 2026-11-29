@@ -72,13 +72,12 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, token, role, days: lib.SESSION_DAYS });
   }
 
-  // ---------- DIAG (public) — service account kis project ka hai? ----------
-  // Sirf project_id + database URL batata hai (koi secret nahi) — taake
-  // pata chale key sahi project (saad-smm-panel) ki hai ya kisi aur ki.
+  // ---------- DIAG (public) — service account kis project ka hai + key se token banta hai? ----------
+  // Sirf project_id + database URL + token check batata hai (koi secret nahi).
   if (action === 'diag') {
     try {
-      const a = lib.getAdmin();
-      return res.status(200).json({ project: a.projectId, dbUrl: a.databaseURL });
+      const d = await lib.diagAuth();
+      return res.status(200).json(d);
     } catch (e) { return res.status(503).json({ error: e.message }); }
   }
 
