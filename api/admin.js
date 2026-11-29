@@ -75,9 +75,12 @@ module.exports = async (req, res) => {
 
   // ---------- DIAG (public) — service account kis project ka hai + key se token banta hai? ----------
   // Sirf project_id + database URL + token check batata hai (koi secret nahi).
+  // v14.4: password env vars SET hain ya nahi — sirf true/false, value kabhi nahi.
   if (action === 'diag') {
     try {
       const d = await lib.diagAuth();
+      d.masterPassSet = !!process.env.MASTER_ADMIN_PASS;
+      d.saadPassSet = !!process.env.SAAD_ADMIN_PASS;
       return res.status(200).json(d);
     } catch (e) { return res.status(503).json({ error: e.message }); }
   }
