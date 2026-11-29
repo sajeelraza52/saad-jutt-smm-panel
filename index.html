@@ -911,8 +911,8 @@ function showSaadAdmin() {
 }
 function closeAdminLogin() { document.getElementById('adminLoginModal').classList.remove('open'); }
 function forgotPassword() {
-  // v13: password Firebase mein nahi, Vercel env vars mein hai — reset link nahi hota.
-  alert('Password Vercel mein set hota hai, email reset link nahi aata.\n\nSaad: Sajeel se rabta karo, wo naya password dega.\nSajeel: Vercel → Project → Settings → Environment Variables mein MASTER_ADMIN_PASS / SAAD_ADMIN_PASS badlo, phir dobara deploy karo.');
+  // v14.3: Saad ko andar ki detail (Vercel / env vars) nahi dikhani — sirf ye line.
+  alert('Developer se rabta karo.');
 }
 function setLoginErr(t) { document.getElementById('adminPassErr').textContent = t; }
 async function submitAdminLogin() {
