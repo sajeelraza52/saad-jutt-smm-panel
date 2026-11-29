@@ -7,6 +7,7 @@
 // Public side (order karna, track karna) pehle jaisa hi hai — Firebase SDK,
 // login nahi chahiye.
 const lib = require('../lib/admin.js');
+const rtdb = require('../lib/rtdb.js');
 const COSTS = require('../lib/costs.js');
 
 // Login brute-force rok: ek IP se 10 ghalat koshish / 15 minute.
@@ -85,12 +86,10 @@ module.exports = async (req, res) => {
   // Sirf ye batata hai ke Saad Admin on hai ya band — koi data nahi deta.
   if (action === 'saadEnabled') {
     try {
-      const db = lib.getAdmin().db;
-      const snap = await withTimeout(db.ref('saadAdmin/enabled').once('value'), 10000, 'DB_TIMEOUT');
-      const v = snap.val();
+      const v = await withTimeout(rtdb.get('saadAdmin/enabled'), 10000, 'DB_TIMEOUT');
       return res.status(200).json({ enabled: v === null ? true : !!v });
     } catch (e) {
-      if (e.message === 'DB_TIMEOUT') return res.status(503).json({ error: 'Database se connect nahi ho raha (10s) — service account kisi aur project ka lagta hai.' });
+      if (e.message === 'DB_TIMEOUT') return res.status(503).json({ error: 'Database se connect nahi ho raha (10s) — dobara try karo.' });
       return res.status(503).json({ error: e.message });
     }
   }
@@ -105,36 +104,33 @@ module.exports = async (req, res) => {
   if (!session) return res.status(401).json({ error: 'Session khatam — dobara login karo.' });
   const role = session.role;
 
-  const db = admin.db;
-
   try {
     if (action === 'orders') {
-      const snap = await db.ref('smmOrders').once('value');
-      return res.status(200).json({ orders: snap.val() || {} });
+      const orders = await rtdb.get('smmOrders');
+      return res.status(200).json({ orders: orders || {} });
     }
     if (action === 'wallet') {
-      const snap = await db.ref('saadWallet/balance').once('value');
-      return res.status(200).json({ balance: Number(snap.val() || 0) });
+      const bal = await rtdb.get('saadWallet/balance');
+      return res.status(200).json({ balance: Number(bal || 0) });
     }
     if (action === 'setWallet') {
       if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const val = Math.round(Number(body.value));
       if (!isFinite(val) || val < 0) return res.status(400).json({ error: 'Sahi amount likho (Rs mein).' });
-      await db.ref('saadWallet/balance').set(val);
+      await rtdb.set('saadWallet/balance', val);
       return res.status(200).json({ ok: true, balance: val });
     }
     if (action === 'addWallet') {
       if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const amt = Math.round(Number(body.amount));
       if (!isFinite(amt) || amt <= 0) return res.status(400).json({ error: 'Sahi amount likho (Rs mein).' });
-      const ref = db.ref('saadWallet/balance');
-      const result = await ref.transaction(cur => (Number(cur || 0) + amt));
+      const result = await rtdb.transaction('saadWallet/balance', cur => (Number(cur || 0) + amt));
       if (!result.committed) return res.status(503).json({ error: 'Balance update nahi hua — dobara try karo.' });
-      return res.status(200).json({ ok: true, balance: Number(result.snapshot.val() || 0) });
+      return res.status(200).json({ ok: true, balance: Number(result.value || 0) });
     }
     if (action === 'setSaadEnabled') {
       if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
-      await db.ref('saadAdmin/enabled').set(!!body.enabled);
+      await rtdb.set('saadAdmin/enabled', !!body.enabled);
       return res.status(200).json({ ok: true, enabled: !!body.enabled });
     }
     if (action === 'setPrices') {
@@ -147,12 +143,12 @@ module.exports = async (req, res) => {
         if (!isFinite(price) || price <= 0) return res.status(400).json({ error: 'Sahi price likho.' });
         if (price <= c.cost) return res.status(400).json({ error: 'Price cost (Rs ' + Math.round(c.cost) + ') se upar rakho — faida nahi hoga.' });
       }
-      await db.ref('priceOverrides').set(ov);
+      await rtdb.set('priceOverrides', ov);
       return res.status(200).json({ ok: true });
     }
     if (action === 'resetPrice') {
       if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
-      await db.ref('priceOverrides/' + String(body.serviceId || '')).remove();
+      await rtdb.remove('priceOverrides/' + String(body.serviceId || ''));
       return res.status(200).json({ ok: true });
     }
     if (action === 'updateOrder') {
@@ -161,14 +157,14 @@ module.exports = async (req, res) => {
       for (const f of ORDER_FIELDS) if (body.patch && body.patch[f] !== undefined) patch[f] = body.patch[f];
       if (!id || Object.keys(patch).length === 0) return res.status(400).json({ error: 'Kuch update karne ko nahi hai.' });
       if (patch.status && !STATUSES.includes(patch.status)) return res.status(400).json({ error: 'Ghalat status.' });
-      await db.ref('smmOrders/' + id).update(patch);
+      await rtdb.update('smmOrders/' + id, patch);
       return res.status(200).json({ ok: true });
     }
     if (action === 'deleteOrder') {
       if (role !== 'master') return res.status(403).json({ error: 'Sirf Master delete kar sakta hai.' });
       const id = String(body.id || '');
       if (!id) return res.status(400).json({ error: 'Order ID nahi hai.' });
-      await db.ref('smmOrders/' + id).remove();
+      await rtdb.remove('smmOrders/' + id);
       return res.status(200).json({ ok: true });
     }
     return res.status(400).json({ error: 'Unknown action: ' + action });

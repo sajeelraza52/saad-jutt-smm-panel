@@ -467,3 +467,13 @@ SERVICES BADLO TO: lib/costs.js dobara generate karo — index.html ke SERVICES
   se cost+price nikal kar: node -e (script test-v13.js ke paas build-v13-index.py
   mein nahi hai — costs generate karne ke liye SERVICES array se id/cost/price
   nikal kar lib/costs.js mein daalo). Warna server purana charge nikalega.
+
+--- v14 UPDATE (2026-11-29) — Server RTDB access: Admin SDK WebSocket -> REST ---
+Wajah: service account key, project aur URL sab theek thay (diag se prove:
+tokenOk true), phir bhi Admin SDK ka database read Vercel par latka rehta tha
+(10s+ timeout). Is liye server ab RTDB ko REST API (plain HTTPS) + OAuth2
+access token se parhta/likhta hai (lib/rtdb.js) — WebSocket bilkul nahi.
+Env vars aur steps wahi hain (upar v13 wale) — kuch naya set nahi karna.
+Wallet katauti ab ETag transaction hai (REST): pehle balance + ETag parho,
+phir If-Match ke saath likho; 412 aaye to retry. Provider na le to refund.
+Admin SDK ab sirf credential/token ke liye hai (database() use nahi hota).

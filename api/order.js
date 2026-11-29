@@ -15,6 +15,7 @@
 // Charge server khud nikalta hai (lib/costs.js + priceOverrides) — client ke
 // bheje hue charge par bharosa nahi.
 const lib = require('../lib/admin.js');
+const rtdb = require('../lib/rtdb.js');
 
 const PROVIDER_API = 'https://fastsmmstore.com/api/v2';
 // Verified 2026-11-28: /api/v2 with key+action works. /api (bina v2) galat
@@ -65,12 +66,10 @@ module.exports = async (req, res) => {
     if (!service || !quantity || quantity < 1 || !link || !serviceId) {
       return res.status(400).json({ error: 'service, quantity, link aur serviceId zaroori hain' });
     }
-    const db = admin.db;
-    const charge = await lib.saadChargeFor(db, serviceId, quantity, isFinite(unitPrice) ? unitPrice : undefined);
+    const charge = await lib.saadChargeFor(serviceId, quantity, isFinite(unitPrice) ? unitPrice : undefined);
     if (charge === null) return res.status(400).json({ error: 'Is service ka rate nahi mila — serviceId check karo.' });
-    // Atomic katauti: balance kam ho to transaction abort (paisa nahi kat-ta).
-    const walletRef = db.ref('saadWallet/balance');
-    const ded = await walletRef.transaction(cur => {
+    // Atomic katauti (REST ETag transaction): balance kam ho to abort (paisa nahi kat-ta).
+    const ded = await rtdb.transaction('saadWallet/balance', cur => {
       const bal = Number(cur || 0);
       if (bal < charge) return; // abort
       return bal - charge;
@@ -78,14 +77,14 @@ module.exports = async (req, res) => {
     if (!ded.committed) {
       return res.status(400).json({ error: 'Saad ka balance kam hai — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.', charge });
     }
-    const newBalance = Number(ded.snapshot.val() || 0);
+    const newBalance = Number(ded.value || 0);
     const comments = String(b.comments || '').trim();
     const payload = { key: key, action: 'add', service: service, link: link, quantity: quantity };
     if (comments) payload.comments = comments; // custom comments: har line ek comment
     const out = await callProvider(payload);
     if (out.order) return res.status(200).json({ ok: true, providerOrderId: out.order, charge, newBalance });
     // Provider ne order nahi liya — katauti wapas karo (refund).
-    await walletRef.transaction(cur => Number(cur || 0) + charge);
+    await rtdb.transaction('saadWallet/balance', cur => Number(cur || 0) + charge);
     return res.status(502).json({ ok: false, error: out.error || 'provider ne order nahi liya', detail: out, charge });
   }
 
