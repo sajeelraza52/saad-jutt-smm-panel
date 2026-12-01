@@ -22,6 +22,7 @@ process.env.FIREBASE_SERVICE_ACCOUNT = JSON.stringify(fakeSA);
 process.env.MASTER_ADMIN_PASS = 'MasterPass123';
 process.env.SAAD_ADMIN_PASS = 'SaadPass123';
 process.env.FASTSMM_API_KEY = 'GOODKEY';
+process.env.FASTSMM_API_URL = 'https://fastsmmstore.com/api/v2';
 
 const fakeAdmin = {
   apps: [],
@@ -237,8 +238,9 @@ async function callApi(api, body, token) {
   const adminHtml = d.getElementById('adminList').innerHTML;
   t('master list shows avg line', adminHtml.includes('Average time: ~1 hour 48 minutes'));
   t('master list keeps its Delete button', adminHtml.includes("deleteOrder('SM-6778')"));
-  // Track order
+  // Track order (v15: phone bhi zaroori hai)
   d.getElementById('trackId').value = 'SM-6778';
+  d.getElementById('trackPhone').value = '03000851638';
   w.trackOrder();
   t('track order shows avg line', d.getElementById('trackResult').innerHTML.includes('Average time: ~1 hour 48 minutes'));
   // Saad confirm text (deleteOrder with saad=true)

@@ -1,4 +1,4 @@
-// api/admin.js — v13: admin login + admin data (server-side sessions, NO Firebase Auth).
+// api/admin.js — v15: admin login + admin data (server-side sessions, NO Firebase Auth).
 // Admin ab password se login karta hai (Vercel env vars MASTER_ADMIN_PASS /
 // SAAD_ADMIN_PASS) aur server 30-din ka signed session token deta hai — na
 // Firebase token, na har ghante expiry, na Google tokeninfo.
@@ -6,9 +6,27 @@
 // parhta/likhta hai; browser seedha RTDB nahi chhoota (admin ke liye).
 // Public side (order karna, track karna) pehle jaisa hi hai — Firebase SDK,
 // login nahi chahiye.
+//
+// v15 CHANGES:
+// - updateOrder HARDENED: Saad sirf status/paid/link/name/phone badal sakta
+//   hai (providerOrderId/saadCharge/saadProfit sirf Master); link/name/phone
+//   sirf Pending order par. Paid flag dono roles set kar sakte hain.
+// - deleteOrder + rateCheck + activity log (adminLog node, Master dekhta hai).
+// - rateCheck (Master): provider ke live rates COSTS se milata hai — rate
+//   barh gaya ho to suggested price (cost x 1.6, Rs 5 ke step) deta hai.
+// - Provider URL abhi bhi hardcoded hai — env var FASTSMM_API_URL mein tab
+//   jayegi jab Vercel dashboard mein wo env var set ho jaye (PROVIDER_API
+//   wali line par NOTE dekho).
 const lib = require('../lib/admin.js');
 const rtdb = require('../lib/rtdb.js');
 const COSTS = require('../lib/costs.js');
+const SERVICE_IDS = require('../lib/serviceIds.js'); // fsId -> panel serviceId
+
+const PROVIDER_API = 'https://fastsmmstore.com/api/v2';
+// v15 NOTE: ye URL env var FASTSMM_API_URL mein jaani hai — pehle Vercel
+// dashboard mein env var set karo, phir is line ko process.env se badlo.
+// Rates kis rupee rate se bane the (28 Nov snapshot): provider rate (USD)
+// x 292 = panel cost (Rs). Live check mein wahi rate use hota hai.
 
 // Login brute-force rok: ek IP se 10 ghalat koshish / 15 minute.
 const loginAttempts = new Map(); // ip -> { count, firstAt }
@@ -30,8 +48,16 @@ function clientIp(req) {
   return String(fwd).split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
 }
 
-const ORDER_FIELDS = ['status', 'providerOrderId', 'saadCharge', 'saadProfit'];
+const ORDER_FIELDS = ['status', 'providerOrderId', 'saadCharge', 'saadProfit', 'paid', 'link', 'name', 'phone'];
 const STATUSES = ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'];
+const RATE_PKR = 292; // provider USD rate x 292 = panel cost (Rs)
+
+// Activity log — kabhi main flow ko rokti nahi (fail ho to ignore).
+async function logAdmin(by, action, orderId, detail) {
+  try {
+    await rtdb.push('adminLog', { at: new Date().toISOString(), by, action, orderId: orderId || '', detail: detail || '' });
+  } catch (e) { /* log na likha to kaam nahi rukta */ }
+}
 
 // RTDB read ko time limit do — warna ghalat project ki key par function
 // hamesha latka rehta hai. Timeout par clear error milta hai.
@@ -110,7 +136,7 @@ module.exports = async (req, res) => {
     const key = process.env.FASTSMM_API_KEY;
     if (!key) return res.status(503).json({ error: 'Provider key nahi mili — average time nahi dikh sakta.' });
     try {
-      const r = await fetch('https://fastsmmstore.com/api/v2', {
+      const r = await fetch(PROVIDER_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ key, action: 'services' })
@@ -203,7 +229,37 @@ module.exports = async (req, res) => {
       for (const f of ORDER_FIELDS) if (body.patch && body.patch[f] !== undefined) patch[f] = body.patch[f];
       if (!id || Object.keys(patch).length === 0) return res.status(400).json({ error: 'Kuch update karne ko nahi hai.' });
       if (patch.status && !STATUSES.includes(patch.status)) return res.status(400).json({ error: 'Ghalat status.' });
+      if (patch.paid !== undefined && typeof patch.paid !== 'boolean') return res.status(400).json({ error: 'Paid sirf true/false ho sakta hai.' });
+      // v15 HARDENING: Saad providerOrderId / saadCharge / saadProfit nahi
+      // badal sakta (ye server api/order.js khud likhta hai). Saad sirf
+      // status (Cancel tak), paid, aur Pending order ka link/name/phone.
+      if (role !== 'master') {
+        if (patch.providerOrderId !== undefined || patch.saadCharge !== undefined || patch.saadProfit !== undefined) {
+          return res.status(403).json({ error: 'Ye field sirf Master badal sakta hai.' });
+        }
+        if (patch.status && patch.status !== 'Cancelled') {
+          return res.status(403).json({ error: 'Saad sirf order Cancel kar sakta hai — status Master badalta hai.' });
+        }
+      }
+      if (patch.link !== undefined || patch.name !== undefined || patch.phone !== undefined) {
+        const o = await rtdb.get('smmOrders/' + id);
+        if (!o) return res.status(404).json({ error: 'Order nahi mila.' });
+        if (o.status !== 'Pending' || o.providerOrderId) {
+          return res.status(403).json({ error: 'Bheje hue order ka link/naam nahi badal sakta — provider ke paas purana link ja chuka hai.' });
+        }
+        if (patch.link !== undefined && !/^https?:\/\//i.test(String(patch.link))) {
+          return res.status(400).json({ error: 'Link http(s) se shuru hona chahiye.' });
+        }
+      }
+      if (patch.status === 'Cancelled' && role !== 'master') {
+        const o2 = await rtdb.get('smmOrders/' + id);
+        if (!o2) return res.status(404).json({ error: 'Order nahi mila.' });
+        if (o2.status !== 'Pending' || o2.providerOrderId) {
+          return res.status(403).json({ error: 'Sirf Pending order cancel ho sakta hai.' });
+        }
+      }
       await rtdb.update('smmOrders/' + id, patch);
+      if (patch.paid !== undefined) await logAdmin(role, patch.paid ? 'mark-paid' : 'mark-unpaid', id, '');
       return res.status(200).json({ ok: true });
     }
     if (action === 'deleteOrder') {
@@ -220,7 +276,49 @@ module.exports = async (req, res) => {
         }
       }
       await rtdb.remove('smmOrders/' + id);
+      await logAdmin(role, 'delete', id, 'Order delete kiya');
       return res.status(200).json({ ok: true });
+    }
+    // ---------- activity log (Master only) — aakhri 20 entries ----------
+    if (action === 'activity') {
+      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master dekh sakta hai.' });
+      const all = await rtdb.get('adminLog');
+      const list = Object.entries(all || {}).map(([k, v]) => ({ key: k, ...(v || {}) }));
+      list.sort((a, b) => String(b.key).localeCompare(String(a.key)));
+      return res.status(200).json({ activity: list.slice(0, 20) });
+    }
+    // ---------- rateCheck (Master only) — provider live rates vs COSTS ----------
+    // Rate barh gaya ho to suggested price (live cost x 1.6, Rs 5 ke step,
+    // floor Rs 20) deta hai — Master "Suggested prices lagao" se setPrices
+    // karta hai. Sirf warning hai, khud price nahi badalti.
+    if (action === 'rateCheck') {
+      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
+      const key = process.env.FASTSMM_API_KEY;
+      if (!key) return res.status(503).json({ error: 'Provider key nahi mili.' });
+      const r = await fetch(PROVIDER_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ key, action: 'services' })
+      });
+      const list = await r.json().catch(() => null);
+      if (!Array.isArray(list)) return res.status(502).json({ error: 'Provider se services nahi mileen.' });
+      const flagged = [];
+      for (const s of list) {
+        const fsId = s && s.service ? String(s.service) : '';
+        const id = SERVICE_IDS[fsId]; // provider id -> panel id
+        const c = id ? COSTS[id] : null;
+        if (!c) continue;
+        const liveRate = parseFloat(s.rate);
+        if (!isFinite(liveRate)) continue;
+        const liveCost = liveRate * RATE_PKR;
+        const suggested = Math.max(20, Math.ceil(liveCost * 1.6 / 5) * 5);
+        if (liveCost > c.price) {
+          flagged.push({ id, name: s.name || id, liveCost: Math.round(liveCost), storedCost: Math.round(c.cost), price: c.price, suggested, level: 'loss' });
+        } else if (liveCost > c.cost) {
+          flagged.push({ id, name: s.name || id, liveCost: Math.round(liveCost), storedCost: Math.round(c.cost), price: c.price, suggested, level: 'warn' });
+        }
+      }
+      return res.status(200).json({ ok: true, flagged, checked: list.length });
     }
     return res.status(400).json({ error: 'Unknown action: ' + action });
   } catch (e) {

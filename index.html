@@ -157,6 +157,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </nav>
     <div class="head-right">
       <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
+      <span id="saadPendingBadge" class="badge" style="display:none;background:var(--red);color:#fff"></span>
       <span class="badge demo" id="modeBadge">DEMO MODE</span>
     </div>
   </div>
@@ -196,6 +197,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="chip" data-p="tw">Twitter / X</button>
     <button class="chip" data-p="li">LinkedIn</button>
   </div>
+  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
   <div class="grid" id="svcGrid"></div>
   </section>
 
@@ -215,7 +217,8 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <h2 class="sec-h">Apna Order Track Karein</h2>
     <p class="sec-p">Order karne ke baad mili Order ID yahan likho.</p>
     <div class="track">
-      <input id="trackId" placeholder="Order ID likho — jaise SM-4832">
+      <input id="trackId" placeholder="Order ID likho">
+      <input id="trackPhone" placeholder="Apna WhatsApp number (jis se order kiya tha)" inputmode="tel">
       <button class="btn" onclick="trackOrder()">Track Order</button>
     </div>
     <div id="trackResult"></div>
@@ -284,6 +287,16 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b id="adminStats" style="font-size:14px">—</b>
       <button class="btn ghost small" id="statusCheckBtn" onclick="refreshAllStatuses(false)">↻ Status Check</button>
     </div>
+    <div id="providerWarn" style="display:none;margin-bottom:12px;padding:10px 12px;border:1px solid var(--red);border-radius:10px;color:var(--red);font-size:14px"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn ghost small" id="rateCheckBtn" onclick="checkRates()">💱 Rates Check</button>
+      <span id="rateCheckBox" style="font-size:14px;color:var(--muted)"></span>
+    </div>
+    <div id="rateCheckResults" style="margin-bottom:12px"></div>
+    <div style="margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">📋 Activity — kis ne kya kiya</b>
+      <div id="activityBox" style="margin-top:8px;font-size:13px;color:var(--muted)">—</div>
+    </div>
     <input id="adminSearch" placeholder="Search — Order ID, service, naam, number, link..." oninput="loadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
     <div class="admin-list" id="adminList"></div>
   </section>
@@ -342,6 +355,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <input class="fld" type="number" id="mQty" min="100" value="1000" oninput="calcTotal()">
     <label>Link (profile / video / post ka link)</label>
     <input class="fld" id="mLink" placeholder="https://instagram.com/username">
+    <div id="mLinkHint" class="note" style="margin-top:-6px"></div>
     <div id="mCommentsWrap" style="display:none">
       <label>Comments (har comment alag line mein likho)</label>
       <textarea class="fld" id="mComments" rows="4" placeholder="Nice video!&#10;Bohat aala!&#10;Maza aa gaya!" oninput="calcTotal()"></textarea>
@@ -754,13 +768,18 @@ function loadPrices(cb) {
 }
 
 const grid = document.getElementById('svcGrid');
+function currentSvcFilter() {
+  const on = document.querySelector('#filters .chip.on');
+  return on ? on.dataset.p : 'all';
+}
 function renderServices(filter) {
-  grid.innerHTML = SERVICES.filter(s => filter === 'all' || s.plat === filter).map(s =>
+  const q = (document.getElementById('svcSearch') ? document.getElementById('svcSearch').value : '').trim().toLowerCase();
+  grid.innerHTML = SERVICES.filter(s => (filter === 'all' || s.plat === filter) && (!q || ((s.name + ' ' + s.platName).toLowerCase().includes(q)))).map(s =>
     '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
     '<h3>' + s.name + '</h3>' +
     '<div class="price">Rs ' + s.price + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
     '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + (avgText(s.fsId) ? '<br>' + avgText(s.fsId) : '') + '</div>' +
-    '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('');
+    '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('') || '<p class="note">Is search se koi service nahi mili.</p>';
 }
 loadPrices(() => renderServices('all'));
 loadAvgTimes(() => { const on = document.querySelector('#filters .chip.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
@@ -781,6 +800,7 @@ function openOrder(id) {
   document.getElementById('mTitle').textContent = currentSvc.name;
   const LINK_PLACEHOLDERS = { tt: 'https://tiktok.com/@username', ig: 'https://instagram.com/username', yt: 'https://youtube.com/watch?v=...', fb: 'https://facebook.com/username', wa: 'https://whatsapp.com/channel/...', tg: 'https://t.me/username', sc: 'https://snapchat.com/add/username', tw: 'https://x.com/username', ki: 'https://kick.com/username', li: 'https://linkedin.com/in/username' };
   document.getElementById('mLink').placeholder = LINK_PLACEHOLDERS[currentSvc.plat] || 'https://...';
+  document.getElementById('mLinkHint').textContent = linkHintFor(currentSvc);
   document.getElementById('mSub').textContent = currentSvc.pack
     ? 'Rs ' + currentSvc.price + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = ' + (currentSvc.packN || 12) + ' emoji comments'
     : currentSvc.custom
@@ -817,7 +837,38 @@ function calcTotal() {
   document.getElementById('mTotal').textContent = 'Rs ' + total.toLocaleString();
   return { qty, total };
 }
-function makeOrderId() { return 'SM-' + Math.floor(1000 + Math.random() * 9000); }
+let _oidSeq = 0; // ek hi millisecond mein bhi ID unique rahe (counter)
+function makeOrderId() { return 'SM-' + Date.now().toString(36).toUpperCase() + (_oidSeq++).toString(36).toUpperCase().padStart(2, '0') + Math.floor(Math.random() * 1296).toString(36).toUpperCase().padStart(2, '0'); }
+// ID takraye to dobara banao (purani SM-1000..9999 wali random ID ki takkar khatam).
+function saveOrderUnique(order, cb, tries) {
+  tries = tries || 0;
+  order.id = makeOrderId();
+  getOrder(order.id, existing => {
+    if (!existing || tries >= 5) { saveOrder(order, cb); return; }
+    saveOrderUnique(order, cb, tries + 1);
+  });
+}
+// Link check (v15): Followers/Subscribers/Members ke liye PROFILE link
+// chahiye — video/photo/short link mile to order lagne se pehle rok do
+// (SM-6778 wala case: photo link par Followers order lag gaya tha).
+function serviceKind(svc) {
+  const n = (svc.name || '').toLowerCase();
+  if (/follow|subscri|member|fan/.test(n)) return 'profile';
+  return 'content';
+}
+function linkCheck(svc, link) {
+  const u = String(link || '').trim().toLowerCase();
+  if (!/^https?:\/\//.test(u)) return { ok: false, msg: 'Link http(s) se shuru hona chahiye.' };
+  if (serviceKind(svc) === 'profile') {
+    const isContent = /\/video\/|\/photo\/|\/p\/|\/reel\/|\/reels\/|watch\?v=|\/shorts\/|\/posts\/|\/status\/|\/pin\/|youtu\.be\/|vt\.tiktok\.com|tiktok\.com\/t\/|vm\.tiktok\.com/.test(u);
+    if (isContent) return { ok: false, msg: 'Is service ke liye PROFILE link chahiye — tumne video/post ka link diya hai. Profile kholo aur uska link copy karo (jaise tiktok.com/@username).' };
+  }
+  return { ok: true };
+}
+function linkHintFor(svc) {
+  if (serviceKind(svc) === 'profile') return '⚠️ Followers/Subscribers ke liye PROFILE ka link likho (jaise tiktok.com/@username) — video ya photo ka link NAHI chalega.';
+  return '';
+}
 
 function saveOrder(order, cb) {
   if (fbReady) {
@@ -858,9 +909,10 @@ function placeOrder() {
   const name = document.getElementById('mName').value.trim();
   const phone = document.getElementById('mPhone').value.trim();
   if (!link) { alert('Link likhna zaroori hai — kis profile/video par chahiye?'); return; }
+  const lc = linkCheck(currentSvc, link);
+  if (!lc.ok) { alert(lc.msg); return; }
   if (!name || !phone) { alert('Apna naam aur WhatsApp number likho.'); return; }
   const order = {
-    id: makeOrderId(),
     service: currentSvc.name,
     serviceId: currentSvc.id,
     fsId: currentSvc.fsId,
@@ -870,9 +922,10 @@ function placeOrder() {
     link, name, phone,
     comments: commentsText,
     status: 'Pending',
+    paid: false,
     createdAt: new Date().toISOString()
   };
-  saveOrder(order, ok => {
+  saveOrderUnique(order, ok => {
     if (!ok) { alert('Order save nahi hua — dobara try karo.'); return; }
     document.getElementById('payOid').textContent = order.id;
     document.getElementById('oid2').textContent = order.id;
@@ -885,12 +938,18 @@ function placeOrder() {
 }
 
 // ---------- track ----------
+// v15: Order ID ke saath apna WhatsApp number bhi likhna zaroori hai —
+// sirf 4-digit ID se koi bhi kisi ka bhi order khol leta tha (privacy).
 function trackOrder() {
   const id = document.getElementById('trackId').value.trim().toUpperCase();
+  const phone = document.getElementById('trackPhone').value.trim().replace(/[\s-]/g, '');
   const box = document.getElementById('trackResult');
   if (!id) { box.innerHTML = '<p class="note">Pehle Order ID likho.</p>'; return; }
+  if (!phone) { box.innerHTML = '<p class="note">Apna WhatsApp number bhi likho — sirf Order ID se order nahi khulta (privacy ke liye).</p>'; return; }
   getOrder(id, o => {
     if (!o) { box.innerHTML = '<div class="status-box">Order <b>' + id + '</b> nahi mila. ID dobara check karo.</div>'; return; }
+    const norm = p => String(p || '').replace(/[\s-+]/g, '').replace(/^92/, '0');
+    if (norm(o.phone) !== norm(phone)) { box.innerHTML = '<div class="status-box">Ye number is order se match nahi karta. Wahi number likho jis se order kiya tha.</div>'; return; }
     box.innerHTML = '<div class="status-box"><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
       '<br>Status: <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span> • Total: Rs ' + o.total.toLocaleString() +
       '<br><span style="color:var(--muted)">Link: ' + o.link + '</span>' + avgLine(o) +
@@ -1144,18 +1203,55 @@ function refreshSaadMyBoxes() {
 function loadSaadAdmin() {
   getAllOrders(all => {
     const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-    document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o =>
-      '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
+    document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o => {
+      const svc = SERVICES.find(s => s.id === o.serviceId);
+      const refillable = svc && /refill/i.test(svc.note || '') && !/no refill/i.test(svc.note || '');
+      const paidBadge = o.paid ? '<span style="color:var(--green);font-weight:700">✓ Paid</span>' : '<span style="color:var(--red);font-weight:700">✕ Unpaid</span>';
+      return '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' • ' + paidBadge +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + (o.partialRefund ? '<br><span style="color:var(--green)">↩ Refund: Rs ' + o.partialRefund + '</span>' : '') + '</span></div>' +
       '<div>' +
-      (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Bhej diya — Order #' + o.providerOrderId + ' • Status: ' + o.status + '</div>'
-        : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button><br><button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\', true)">🗑 Delete</button>' : '<div style="margin-top:8px;font-size:13px">Status: ' + o.status + '</div>')) +
-      '</div></div></div>').join('') :
+      (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Bhej diya — Order #' + o.providerOrderId + ' • Status: ' + o.status + '</div>' + (refillable && (o.status === 'Completed' || o.status === 'Partial') ? '<button class="btn ghost small" style="margin-top:8px" onclick="refillOrder(\'' + o.id + '\')">↻ Refill</button>' : '')
+        : (o.status === 'Pending' ? (o.paid ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<button class="btn small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', true)">💰 Payment mili ✓</button>') + '<br><button class="btn ghost small" style="margin-top:8px" onclick="editOrderLink(\'' + o.id + '\')">✏️ Link</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\', true)">🗑 Delete</button>' : '<div style="margin-top:8px;font-size:13px">Status: ' + o.status + '</div>')) +
+      '</div></div></div>'; }).join('') :
       '<p class="note">Abhi koi order nahi hai.</p>';
   });
 }
 // Dono admin lists ek saath refresh (order bhejne ke baad Master + Saad dono update).
+// v15: naya Pending order aaye to toast + beep + header badge (live khabar).
+let knownOrderIds = new Set();
+let adminFirstLoad = false;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 5000);
+}
+function beep() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    const ctx = beep.ctx || (beep.ctx = new C());
+    if (ctx.state === 'suspended') ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 880; g.gain.value = 0.06;
+    o.start(); o.stop(ctx.currentTime + 0.2);
+  } catch (e) { /* sound na baje to bhi toast dikhta hai */ }
+}
 function refreshAdminLists() {
+  getAllOrders(all => {
+    const ids = Object.keys(all || {});
+    const pendingCount = Object.values(all || {}).filter(o => o.status === 'Pending').length;
+    const badge = document.getElementById('saadPendingBadge');
+    if (badge) { badge.style.display = pendingCount ? '' : 'none'; badge.textContent = pendingCount ? '🔔 ' + pendingCount + ' Pending' : ''; }
+    if (adminFirstLoad) {
+      const freshPending = ids.filter(id => !knownOrderIds.has(id) && all[id] && all[id].status === 'Pending');
+      if (freshPending.length) { showToast('🔔 Naya order aaya! (' + freshPending.length + ')'); beep(); }
+    }
+    knownOrderIds = new Set(ids);
+    adminFirstLoad = true;
+  });
   loadAdmin();
   if (document.getElementById('saadAdminList')) loadSaadAdmin();
   if (document.getElementById('saadMyBalanceBox')) refreshSaadMyBoxes();
@@ -1207,20 +1303,108 @@ function loadAdmin() {
   getAllOrders(all => {
     const allList = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     renderAdminStats(allList);
+    refreshProviderWarn();
+    loadActivity();
     const list = q ? allList.filter(o => ((o.id || '') + ' ' + (o.service || '') + ' ' + (o.name || '') + ' ' + (o.phone || '') + ' ' + (o.link || '')).toLowerCase().includes(q)) : allList;
-    document.getElementById('adminList').innerHTML = list.length ? list.map(o =>
-      '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ')' +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
+    document.getElementById('adminList').innerHTML = list.length ? list.map(o => {
+      const svc = SERVICES.find(s => s.id === o.serviceId);
+      const refillable = svc && /refill/i.test(svc.note || '') && !/no refill/i.test(svc.note || '');
+      const paidBadge = o.paid ? '<span style="color:var(--green);font-weight:700">✓ Paid</span>' : '<span style="color:var(--red);font-weight:700">✕ Unpaid</span>';
+      return '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ') • ' + paidBadge +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + (o.partialRefund ? '<br><span style="color:var(--green)">↩ Refund: Rs ' + o.partialRefund + '</span>' : '') + '</span></div>' +
       '<div><select onchange="setStatus(\'' + o.id + '\', this.value)">' +
       ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'].map(s =>
         '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +
       '</select>' +
-      (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Provider ko bhej diya — Order #' + o.providerOrderId + '</div>'
-        : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '')) +
-      '<br><button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\')">🗑 Delete</button>' +
-      '</div></div></div>').join('') :
+      (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Provider ko bhej diya — Order #' + o.providerOrderId + '</div>' + (refillable && (o.status === 'Completed' || o.status === 'Partial') ? '<button class="btn ghost small" style="margin-top:8px" onclick="refillOrder(\'' + o.id + '\')">↻ Refill</button>' : '')
+        : (o.status === 'Pending' ? (o.paid ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<button class="btn small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', true)">💰 Payment mili ✓</button>') + '<br><button class="btn ghost small" style="margin-top:8px" onclick="editOrderLink(\'' + o.id + '\')">✏️ Link</button>' : '')) +
+      '<br><button class="btn ghost small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', ' + (!o.paid) + ')">' + (o.paid ? '↩ Unpaid karo' : '✓ Paid karo') + '</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\')">🗑 Delete</button>' +
+      '</div></div></div>'; }).join('') :
       (allList.length ? '<p class="note">Search se kuch nahi mila.</p>' : '<p class="note">Abhi koi order nahi hai.</p>');
   });
+}
+// ---------- v15: Paid toggle, link edit, refill, rates, activity ----------
+function markPaid(id, paid) {
+  adminApi({ action: 'updateOrder', id, patch: { paid } }).then(refreshAdminLists).catch(e => alert(adminApiErr(e)));
+}
+function editOrderLink(id) {
+  getOrder(id, o => {
+    if (!o) { alert('Order nahi mila.'); return; }
+    const svc = SERVICES.find(s => s.id === o.serviceId);
+    const nl = prompt('Naya link likho (' + (svc ? svc.name : '') + '):', o.link);
+    if (nl === null) return;
+    const link = nl.trim();
+    if (!link) { alert('Link khaali nahi ho sakta.'); return; }
+    if (svc) { const lc = linkCheck(svc, link); if (!lc.ok) { alert(lc.msg); return; } }
+    adminApi({ action: 'updateOrder', id, patch: { link } }).then(() => { alert('Link update ho gaya.'); refreshAdminLists(); }).catch(e => alert(adminApiErr(e)));
+  });
+}
+async function refillOrder(id) {
+  if (!confirm('Is order ka refill mangwana hai? (Sirf refillable service par kaam karta hai.)')) return;
+  try {
+    const data = await authedApi({ action: 'refill', orderId: id });
+    if (data.ok) { alert('Refill bhej diya! Provider refill #' + data.refill); refreshAdminLists(); }
+    else { alert('Refill nahi hua: ' + (data.error || JSON.stringify(data))); refreshAdminLists(); }
+  } catch (e) { alert((e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua.'); }
+}
+let lastProviderWarnAt = 0;
+function refreshProviderWarn() {
+  const box = document.getElementById('providerWarn');
+  if (!box || currentAdminRole() !== 'master') return;
+  const now = Date.now();
+  if (now - lastProviderWarnAt < 10 * 60 * 1000) return;
+  lastProviderWarnAt = now;
+  authedApi({ action: 'balance' }).then(data => {
+    if (data.balance === undefined) return;
+    const rs = Math.round(parseFloat(data.balance) * USD_TO_PKR);
+    if (rs < 1000) { box.style.display = ''; box.textContent = '⚠️ Provider balance kam hai — Rs ' + rs.toLocaleString('en-PK') + '. Bada order fail ho jayega. Pehle provider top-up karo.'; }
+    else { box.style.display = 'none'; }
+  }).catch(() => {});
+}
+let lastActivityAt = 0;
+function loadActivity() {
+  const box = document.getElementById('activityBox');
+  if (!box || currentAdminRole() !== 'master') return;
+  const now = Date.now();
+  if (now - lastActivityAt < 60 * 1000) return;
+  lastActivityAt = now;
+  adminApi({ action: 'activity' }).then(d => {
+    const list = d.activity || [];
+    box.innerHTML = list.length ? list.map(a => '<div style="padding:4px 0;border-bottom:1px solid var(--line)">' + (a.at || '').slice(0, 16).replace('T', ' ') + ' • <b>' + (a.by || '') + '</b> • ' + (a.action || '') + ' • ' + (a.orderId || '') + (a.detail ? ' — ' + String(a.detail).replace(/</g, '&lt;') : '') + '</div>').join('') : 'Abhi koi activity nahi.';
+  }).catch(() => {});
+}
+let lastRateCheck = null;
+async function checkRates() {
+  const btn = document.getElementById('rateCheckBtn');
+  const box = document.getElementById('rateCheckBox');
+  const res = document.getElementById('rateCheckResults');
+  if (btn) { btn.disabled = true; btn.textContent = 'Check ho raha hai...'; }
+  if (box) box.textContent = 'Provider rates check ho rahe hain...';
+  try {
+    const d = await adminApi({ action: 'rateCheck' });
+    const flagged = d.flagged || [];
+    lastRateCheck = flagged;
+    if (!flagged.length) {
+      if (box) box.textContent = '✓ Sab rates theek hain — koi service ghate mein nahi (' + d.checked + ' services check ki).';
+      if (res) res.innerHTML = '';
+    } else {
+      if (box) box.textContent = '⚠️ ' + flagged.length + ' service ke provider rates barh gaye:';
+      if (res) res.innerHTML = flagged.map(f => '<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><b>' + f.name + '</b> — live cost Rs ' + f.liveCost.toLocaleString('en-PK') + ' (pehle Rs ' + f.storedCost + ') • sell Rs ' + f.price + (f.level === 'loss' ? ' <span style="color:var(--red)"><b>GHATE MEIN!</b></span>' : ' <span style="color:var(--gold2)">margin kam</span>') + ' → suggested Rs ' + f.suggested + '</div>').join('') + '<button class="btn small" style="margin-top:10px" onclick="applySuggestedRates()">Suggested prices lagao</button>';
+    }
+  } catch (e) { if (box) box.textContent = adminApiErr(e); }
+  if (btn) { btn.disabled = false; btn.textContent = '💱 Rates Check'; }
+}
+function applySuggestedRates() {
+  if (!lastRateCheck || !lastRateCheck.length) return;
+  if (!confirm(lastRateCheck.length + ' services ki prices suggested rates par lagani hain?')) return;
+  const ov = {};
+  for (const s of SERVICES) {
+    const el = document.getElementById('priceInput_' + s.id);
+    const v = el ? Math.round(parseFloat(el.value) || 0) : s.price;
+    if (v !== DEFAULT_PRICES[s.id]) ov[s.id] = v;
+  }
+  for (const f of lastRateCheck) ov[f.id] = f.suggested;
+  adminApi({ action: 'setPrices', overrides: ov }).then(() => { loadPrices(() => { renderServices('all'); renderPriceEditor(); alert('Suggested prices lag gayin.'); }); }).catch(e => alert(adminApiErr(e)));
 }
 function setStatus(id, status) {
   adminApi({ action: 'updateOrder', id, patch: { status } }).then(loadAdmin).catch(e => alert(adminApiErr(e)));
@@ -1261,18 +1445,15 @@ function mapProviderStatus(s) {
   if (s === 'in progress' || s === 'processing' || s === 'pending') return 'In Progress';
   return null;
 }
+// v15: status sync server karta hai (api/order.js syncStatus) taake
+// Partial/Cancelled par bache hue hisse ka refund waqai ho (ek dafa).
 async function refreshOrderStatus(o) {
   if (!o || !o.providerOrderId) return false;
   if (o.status === 'Completed' || o.status === 'Cancelled' || o.status === 'Partial') return false;
   try {
-    const data = await authedApi({ action: 'status', order: o.providerOrderId });
-    const mapped = data && data.provider ? mapProviderStatus(data.provider.status) : null;
-    if (mapped && mapped !== o.status) {
-      await new Promise(res => updateOrder(o.id, { status: mapped }, res));
-      return true;
-    }
-  } catch (e) { /* provider/token masla — status waisa hi rehta hai */ }
-  return false;
+    const data = await authedApi({ action: 'syncStatus', orderId: o.id });
+    return !!(data && data.status && data.status !== o.status);
+  } catch (e) { return false; }
 }
 let statusAutoChecked = false;
 async function refreshAllStatuses(auto) {
@@ -1286,40 +1467,35 @@ async function refreshAllStatuses(auto) {
   refreshAdminLists();
   if (btn) { btn.disabled = false; btn.textContent = '↻ Status Check'; }
 }
+// v15: sirf orderId bhejta hai — server khud order parhta hai, Paid check
+// karta hai, charge kaatta hai aur provider ko bhejta hai. Paid flag hi
+// payment confirmation hai (purana confirm dialog hata diya).
 async function sendToProvider(id) {
-  if (!confirm('Payment confirm ho gayi? Customer ne pay kar diya hai? (Bina payment ke mat bhejo — Saad ke balance se paise kat jayenge.)')) return;
   const btn = event.target;
   btn.disabled = true; btn.textContent = 'Bhej rahe hain...';
-  getOrder(id, async (o) => {
-    if (!o) { alert('Order nahi mila.'); refreshAdminLists(); return; }
-    if (!o.fsId) { alert('Is order mein Service ID nahi hai.'); refreshAdminLists(); return; }
-    const charge = saadChargeFor(o);
-    if (charge === null) { alert('Is order ka Saad rate nahi mila.'); refreshAdminLists(); return; }
-    const curBal = await new Promise(res => getSaadWallet(res));
-    if (curBal === null) { alert('Saad Balance nahi mila — dobara try karo.'); refreshAdminLists(); return; }
-    if (curBal < charge) { alert('Saad ka balance kam hai (Rs ' + curBal.toLocaleString('en-PK') + ') — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.'); refreshAdminLists(); return; }
-    try {
-      // v13: charge server nikalta + kaatta hai (atomic) — client sirf order bhejta hai.
-      const data = await authedApi({ action: 'add', service: o.fsId, serviceId: o.serviceId, unitPrice: o.unitPrice, link: o.link, quantity: o.qty, comments: o.comments || '' });
-      if (data.ok && data.providerOrderId) {
-        const serverCharge = (typeof data.charge === 'number') ? data.charge : charge;
-        const newBal = (typeof data.newBalance === 'number') ? data.newBalance : (curBal - serverCharge);
-        updateOrder(id, { providerOrderId: data.providerOrderId, status: 'In Progress', saadCharge: serverCharge, saadProfit: o.total - serverCharge }, () => {
-          alert('Ho gaya! Provider Order #' + data.providerOrderId + '\nSaad Balance se Rs ' + serverCharge + ' cut — baki Rs ' + newBal.toLocaleString('en-PK') + '.');
-          refreshSaadWalletBox();
-          refreshAdminLists();
-        });
-      } else {
-        alert('Provider ne order nahi liya: ' + (data.error || JSON.stringify(data)));
-        refreshAdminLists();
-      }
-    } catch (e) {
-      btn.disabled = false; btn.textContent = 'Provider ko Bhejo →';
-      alert((e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
+  try {
+    const data = await authedApi({ action: 'add', orderId: id });
+    if (data.ok && data.providerOrderId) {
+      alert('Ho gaya! Provider Order #' + data.providerOrderId + '\nSaad Balance se Rs ' + data.charge + ' cut — baki Rs ' + (typeof data.newBalance === 'number' ? data.newBalance.toLocaleString('en-PK') : '?') + '.');
+      refreshSaadWalletBox();
+      refreshAdminLists();
+    } else {
+      alert('Provider ne order nahi liya: ' + (data.error || JSON.stringify(data)));
       refreshAdminLists();
     }
-  });
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Provider ko Bhejo →';
+    alert((e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).');
+    refreshAdminLists();
+  }
 }
+// Naye orders ki live khabar (v15): admin khula ho to har 45s check karo.
+setInterval(() => {
+  if (!sessionToken) return;
+  const adm = document.getElementById('adminSec');
+  const sad = document.getElementById('saadAdminSec');
+  if ((adm && !adm.classList.contains('hidden')) || (sad && !sad.classList.contains('hidden'))) refreshAdminLists();
+}, 45000);
 async function checkBalance() {
   const box = document.getElementById('balanceBox');
   box.textContent = 'Check kar rahe hain...';
@@ -1331,5 +1507,6 @@ async function checkBalance() {
   } catch (e) { box.textContent = (e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
 }
 </script>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1c1c22;border:1px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
 </body>
 </html>

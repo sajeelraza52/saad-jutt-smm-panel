@@ -1,10 +1,22 @@
-// api/order.js — v13: Saad Jutt SMM Panel → provider auto-order
+// api/order.js — v15: Saad Jutt SMM Panel → provider auto-order
 // Vercel serverless function.
 //
-// v13 SYSTEM CHANGE: Firebase ID token / tokeninfo HATA diya. Ab har request
-// ke saath 30-din ka server session token aata hai (api/admin.js login se),
-// jo server khud HMAC se check karta hai — na Google call, na har ghante
-// expiry, na tokeninfo limit. Session khatam ho to dobara login karo.
+// v15 SYSTEM CHANGES (panel 100% strong):
+// - 'add' ab sirf { orderId } leta hai: server khud order parhta hai aur
+//   order ke apne service/link/qty se provider ko bhejta hai — client ke
+//   bheje hue rate/link par bharosa nahi. Order Pending + Paid hona zaroori
+//   hai (bina payment ke send ab server par bhi block hai).
+// - Order bhejne ke baad providerOrderId/status/charge/profit server khud
+//   order par likhta hai — client ke updateOrder par bharosa nahi.
+// - 'syncStatus': provider status + Partial/Cancelled par bache hue hisse ka
+//   auto-refund (ek dafa, partialRefunded flag se) — FAQ mein likha refund
+//   ab asal mein hota hai.
+// - 'refill': provider refill (sirf refillable services — client button
+//   note dekh kar dikhata hai; provider na de to uska error wapas aata hai).
+// - Har send / refund / refill ki entry adminLog mein (Master Activity).
+// - Provider URL abhi bhi neeche hardcoded hai — env var FASTSMM_API_URL
+//   mein tab jayegi jab Vercel dashboard mein wo env var set ho jaye
+//   (neeche PROVIDER_API wali line par NOTE dekho).
 //
 // API KEY KA RULE: provider key sirf env var FASTSMM_API_KEY se aati hai.
 // Key ko kabhi is file mein, HTML mein ya chat mein mat likhna.
@@ -18,6 +30,10 @@ const lib = require('../lib/admin.js');
 const rtdb = require('../lib/rtdb.js');
 
 const PROVIDER_API = 'https://fastsmmstore.com/api/v2';
+// v15 NOTE: ye URL env var FASTSMM_API_URL mein jaani hai (public repo se
+// provider ka naam hatana) — pehle Vercel dashboard mein env var set karo,
+// phir is line ko process.env.FASTSMM_API_URL se badlo + push karo.
+// Env var set kiye bina ye line badli to panel ke provider calls toot jayenge.
 // Verified 2026-11-28: /api/v2 with key+action works. /api (bina v2) galat
 // endpoint hai — wahan har request par "action is not specfied" aata hai.
 
@@ -32,6 +48,22 @@ async function callProvider(params) {
   try { return JSON.parse(text); } catch (e) {
     return { error: 'bad_response', raw: text.slice(0, 200) };
   }
+}
+
+// Activity log — kabhi main flow ko rokti nahi (fail ho to ignore).
+async function logAdmin(by, action, orderId, detail) {
+  try {
+    await rtdb.push('adminLog', { at: new Date().toISOString(), by, action, orderId: orderId || '', detail: detail || '' });
+  } catch (e) { /* log na likha to kaam nahi rukta */ }
+}
+
+function mapProviderStatus(s) {
+  s = String(s || '').toLowerCase();
+  if (s === 'completed') return 'Completed';
+  if (s === 'canceled' || s === 'cancelled') return 'Cancelled';
+  if (s === 'partial') return 'Partial';
+  if (s === 'in progress' || s === 'processing' || s === 'pending') return 'In Progress';
+  return null;
 }
 
 module.exports = async (req, res) => {
@@ -57,16 +89,26 @@ module.exports = async (req, res) => {
   try { b = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {}); } catch (e) { b = {}; }
 
   // --- naya order provider ko bhejo (wallet katauti server-side) ---
+  // v15: sirf orderId aata hai — order ke apne fields use hote hain.
   if (b.action === 'add') {
-    const service = parseInt(b.service, 10);
-    const quantity = parseInt(b.quantity, 10);
-    const link = String(b.link || '').trim();
-    const serviceId = String(b.serviceId || '').trim();
-    const unitPrice = Number(b.unitPrice);
-    if (!service || !quantity || quantity < 1 || !link || !serviceId) {
-      return res.status(400).json({ error: 'service, quantity, link aur serviceId zaroori hain' });
+    const orderId = String(b.orderId || '').trim();
+    if (!orderId) return res.status(400).json({ error: 'orderId zaroori hai — panel ka naya version hai, page refresh karo.' });
+    const o = await rtdb.get('smmOrders/' + orderId).catch(() => null);
+    if (!o) return res.status(404).json({ error: 'Order nahi mila: ' + orderId });
+    if (o.status !== 'Pending' || o.providerOrderId) {
+      return res.status(400).json({ error: 'Ye order pehle hi bheja ja chuka hai ya Pending nahi hai.' });
     }
-    const charge = await lib.saadChargeFor(serviceId, quantity, isFinite(unitPrice) ? unitPrice : undefined);
+    if (o.paid !== true) {
+      return res.status(400).json({ error: 'Payment confirm nahi hui — pehle order ko Paid karo, phir bhejo.' });
+    }
+    const service = parseInt(o.fsId, 10);
+    const quantity = parseInt(o.qty, 10);
+    const link = String(o.link || '').trim();
+    const serviceId = String(o.serviceId || '').trim();
+    if (!service || !quantity || quantity < 1 || !link || !serviceId) {
+      return res.status(400).json({ error: 'Order mein service/link/quantity poori nahi hai.' });
+    }
+    const charge = await lib.saadChargeFor(serviceId, quantity, isFinite(Number(o.unitPrice)) ? Number(o.unitPrice) : undefined);
     if (charge === null) return res.status(400).json({ error: 'Is service ka rate nahi mila — serviceId check karo.' });
     // Atomic katauti (REST ETag transaction): balance kam ho to abort (paisa nahi kat-ta).
     const ded = await rtdb.transaction('saadWallet/balance', cur => {
@@ -78,22 +120,79 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: 'Saad ka balance kam hai — is order ke Rs ' + charge + ' chahiye. Pehle Add Balance karo.', charge });
     }
     const newBalance = Number(ded.value || 0);
-    const comments = String(b.comments || '').trim();
+    const comments = String(o.comments || '').trim();
     const payload = { key: key, action: 'add', service: service, link: link, quantity: quantity };
     if (comments) payload.comments = comments; // custom comments: har line ek comment
     const out = await callProvider(payload);
-    if (out.order) return res.status(200).json({ ok: true, providerOrderId: out.order, charge, newBalance });
+    if (out.order) {
+      // Order record server khud update karta hai (client par bharosa nahi).
+      const patch = { providerOrderId: out.order, status: 'In Progress', saadCharge: charge, saadProfit: (Number(o.total) || 0) - charge };
+      try { await rtdb.update('smmOrders/' + orderId, patch); } catch (e) {
+        // Provider ne order le liya par panel record update nahi hua — paise
+        // kat chuke hain, is liye providerOrderId wapas do taake Master
+        // manually theek kar sake (refund NAHI — order provider par live hai).
+        return res.status(502).json({ ok: false, error: 'Provider ne order le liya (#' + out.order + ') par panel record update nahi hua — Master se rabta karo, refund mat karo.', providerOrderId: out.order, charge, newBalance });
+      }
+      await logAdmin(session.role, 'send', orderId, 'Provider #' + out.order + ', charge Rs ' + charge);
+      return res.status(200).json({ ok: true, providerOrderId: out.order, charge, newBalance });
+    }
     // Provider ne order nahi liya — katauti wapas karo (refund).
     await rtdb.transaction('saadWallet/balance', cur => Number(cur || 0) + charge);
     return res.status(502).json({ ok: false, error: out.error || 'provider ne order nahi liya', detail: out, charge });
   }
 
-  // --- provider par order ka status dekho ---
+  // --- provider order ka status sync karo + Partial/Cancelled refund ---
+  // v15: status bhi server sync karta hai taake Partial refund waqai ho.
+  if (b.action === 'syncStatus') {
+    const orderId = String(b.orderId || '').trim();
+    if (!orderId) return res.status(400).json({ error: 'orderId zaroori hai' });
+    const o = await rtdb.get('smmOrders/' + orderId).catch(() => null);
+    if (!o || !o.providerOrderId) return res.status(404).json({ error: 'Bheja hua order nahi mila: ' + orderId });
+    if (o.status === 'Completed') return res.status(200).json({ ok: true, status: 'Completed', refunded: 0 });
+    const out = await callProvider({ key: key, action: 'status', order: o.providerOrderId });
+    const mapped = mapProviderStatus(out.status);
+    if (!mapped) return res.status(200).json({ ok: true, status: o.status, provider: out });
+    const patch = {};
+    if (mapped !== o.status) patch.status = mapped;
+    // Partial / Cancelled: bacha hua hissa refund (sirf ek dafa).
+    let refunded = 0;
+    const remains = parseInt(out.remains, 10);
+    if ((mapped === 'Partial' || mapped === 'Cancelled') && !o.partialRefunded && isFinite(remains) && remains > 0 && o.qty > 0) {
+      const charge = (typeof o.saadCharge === 'number') ? o.saadCharge : await lib.saadChargeFor(o.serviceId, o.qty, isFinite(Number(o.unitPrice)) ? Number(o.unitPrice) : undefined);
+      if (charge !== null && charge > 0) {
+        refunded = Math.min(charge, Math.round(charge * remains / o.qty));
+        if (refunded > 0) {
+          await rtdb.transaction('saadWallet/balance', cur => Number(cur || 0) + refunded);
+          patch.partialRefunded = true;
+          patch.partialRefund = refunded;
+        }
+      }
+    }
+    if (Object.keys(patch).length > 0) await rtdb.update('smmOrders/' + orderId, patch);
+    if (refunded > 0) await logAdmin(session.role, 'partial-refund', orderId, mapped + ', remains ' + remains + ', refund Rs ' + refunded);
+    return res.status(200).json({ ok: true, status: mapped, remains: isFinite(remains) ? remains : null, refunded, provider: out });
+  }
+
+  // --- provider par order ka status dekho (manual check) ---
   if (b.action === 'status') {
     const order = String(b.order || '').trim();
     if (!order) return res.status(400).json({ error: 'order id zaroori hai' });
     const out = await callProvider({ key: key, action: 'status', order: order });
     return res.status(200).json({ ok: true, provider: out });
+  }
+
+  // --- refill (sirf refillable service — provider na de to uska error) ---
+  if (b.action === 'refill') {
+    const orderId = String(b.orderId || '').trim();
+    if (!orderId) return res.status(400).json({ error: 'orderId zaroori hai' });
+    const o = await rtdb.get('smmOrders/' + orderId).catch(() => null);
+    if (!o || !o.providerOrderId) return res.status(404).json({ error: 'Bheja hua order nahi mila: ' + orderId });
+    const out = await callProvider({ key: key, action: 'refill', order: o.providerOrderId });
+    if (out.refill) {
+      await logAdmin(session.role, 'refill', orderId, 'Provider refill #' + out.refill);
+      return res.status(200).json({ ok: true, refill: out.refill });
+    }
+    return res.status(502).json({ ok: false, error: out.error || 'provider ne refill nahi diya', detail: out });
   }
 
   // --- provider balance dekho ---
@@ -102,5 +201,5 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: true, balance: out.balance, currency: out.currency, detail: out });
   }
 
-  return res.status(400).json({ error: 'action galat hai — add, status ya balance likho' });
+  return res.status(400).json({ error: 'action galat hai — add, syncStatus, status, refill ya balance likho' });
 };
