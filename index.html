@@ -458,6 +458,27 @@ function adminApiErr(e) {
   return (e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('SRV|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — dobara try karo.';
 }
 
+// ---------- average time (v14.5): provider ki services list se average_time ----------
+// Public action hai (login nahi chahiye) — sirf "kitne time mein complete
+// hoga" dikhata hai. Na mile to order bina time ke dikhta hai (koi error nahi).
+// NOTE: ye block renderServices/loadPrices se PEHLE hona chahiye (AVG_TIMES
+// `let` hai — pehle render par bhi avgText chalta hai).
+let AVG_TIMES = {};
+function loadAvgTimes(cb) {
+  if (typeof fetch === 'undefined') { if (cb) cb(); return; }
+  fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'avgTimes' }) })
+    .then(r => r.json()).then(d => { if (d && d.avgTimes) AVG_TIMES = d.avgTimes; if (cb) cb(); })
+    .catch(() => { if (cb) cb(); });
+}
+function avgText(fsId) {
+  const t = AVG_TIMES[String(fsId || '')];
+  return t ? '⏱ Average time: ~' + t : '';
+}
+function avgLine(o) {
+  const t = avgText(o.fsId);
+  return t ? '<br>' + t : '';
+}
+
 // ---------- services — v11: FULL provider catalog (2026-11-28), prices = cost x 1.6, floor Rs 20 ----------
 // price = tumhari selling price per 1,000 | cost = provider cost per 1,000 | fsId = provider Service ID (API/manual order ke liye)
 const SERVICES = [
@@ -738,10 +759,11 @@ function renderServices(filter) {
     '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
     '<h3>' + s.name + '</h3>' +
     '<div class="price">Rs ' + s.price + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
-    '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + '</div>' +
+    '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + (avgText(s.fsId) ? '<br>' + avgText(s.fsId) : '') + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('');
 }
 loadPrices(() => renderServices('all'));
+loadAvgTimes(() => { const on = document.querySelector('#filters .chip.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
 
 document.querySelectorAll('#filters .chip').forEach(chip => {
   chip.addEventListener('click', () => {
@@ -764,6 +786,7 @@ function openOrder(id) {
     : currentSvc.custom
     ? 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Apne comments likho — har line ek comment'
     : 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
+  if (avgText(currentSvc.fsId)) document.getElementById('mSub').textContent += ' • ' + avgText(currentSvc.fsId);
   const q = document.getElementById('mQty');
   const qLabel = document.getElementById('mQtyLabel');
   const cWrap = document.getElementById('mCommentsWrap');
@@ -870,7 +893,7 @@ function trackOrder() {
     if (!o) { box.innerHTML = '<div class="status-box">Order <b>' + id + '</b> nahi mila. ID dobara check karo.</div>'; return; }
     box.innerHTML = '<div class="status-box"><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
       '<br>Status: <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span> • Total: Rs ' + o.total.toLocaleString() +
-      '<br><span style="color:var(--muted)">Link: ' + o.link + '</span>' +
+      '<br><span style="color:var(--muted)">Link: ' + o.link + '</span>' + avgLine(o) +
       (o.providerOrderId ? '<br>Provider Order: #' + o.providerOrderId : '') + '</div>';
   });
 }
@@ -1123,10 +1146,10 @@ function loadSaadAdmin() {
     const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o =>
       '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
       '<div>' +
       (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Bhej diya — Order #' + o.providerOrderId + ' • Status: ' + o.status + '</div>'
-        : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<div style="margin-top:8px;font-size:13px">Status: ' + o.status + '</div>')) +
+        : (o.status === 'Pending' ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button><br><button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\', true)">🗑 Delete</button>' : '<div style="margin-top:8px;font-size:13px">Status: ' + o.status + '</div>')) +
       '</div></div></div>').join('') :
       '<p class="note">Abhi koi order nahi hai.</p>';
   });
@@ -1175,8 +1198,8 @@ function renderAdminStats(list) {
   const myProfit = sent.reduce((s, o) => s + ((typeof o.saadCharge === 'number' ? o.saadCharge : (saadChargeFor(o) || 0)) - providerCostFor(o)), 0);
   box.textContent = 'Orders: ' + list.length + ' • Aaj: ' + todayCount + ' • Total Sale: Rs ' + revenue.toLocaleString('en-PK') + ' • Tumhara Faida: Rs ' + myProfit.toLocaleString('en-PK') + ' • Saad ka Faida: Rs ' + saadProfit.toLocaleString('en-PK');
 }
-function deleteOrder(id) {
-  if (!confirm('Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Agar order bhej diya tha to paise wapas nahi honge.)')) return;
+function deleteOrder(id, saad) {
+  if (!confirm(saad ? 'Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Sirf Pending order delete hota hai.)' : 'Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Agar order bhej diya tha to paise wapas nahi honge.)')) return;
   adminApi({ action: 'deleteOrder', id }).then(() => refreshAdminLists()).catch(e => alert(adminApiErr(e)));
 }
 function loadAdmin() {
@@ -1187,7 +1210,7 @@ function loadAdmin() {
     const list = q ? allList.filter(o => ((o.id || '') + ' ' + (o.service || '') + ' ' + (o.name || '') + ' ' + (o.phone || '') + ' ' + (o.link || '')).toLowerCase().includes(q)) : allList;
     document.getElementById('adminList').innerHTML = list.length ? list.map(o =>
       '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ')' +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + o.link + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + '</span></div>' +
       '<div><select onchange="setStatus(\'' + o.id + '\', this.value)">' +
       ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'].map(s =>
         '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +

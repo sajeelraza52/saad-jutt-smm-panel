@@ -35,6 +35,7 @@ const STATUSES = ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial']
 
 // RTDB read ko time limit do — warna ghalat project ki key par function
 // hamesha latka rehta hai. Timeout par clear error milta hai.
+let avgTimesCache = null; // { at, map } — v14.5: provider average_time, 10 min cache
 function withTimeout(promise, ms, msg) {
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -75,7 +76,7 @@ module.exports = async (req, res) => {
 
   // ---------- DIAG (public) — service account kis project ka hai + key se token banta hai? ----------
   // Sirf project_id + database URL + token check batata hai (koi secret nahi).
-  // v14.4: password env vars SET hain ya nahi — sirf true/false, value kabhi nahi.
+  // v14.5: password env vars SET hain ya nahi — sirf true/false, value kabhi nahi.
   if (action === 'diag') {
     try {
       const d = await lib.diagAuth();
@@ -83,6 +84,37 @@ module.exports = async (req, res) => {
       d.saadPassSet = !!process.env.SAAD_ADMIN_PASS;
       return res.status(200).json(d);
     } catch (e) { return res.status(503).json({ error: e.message }); }
+  }
+
+  // ---------- avgTimes PUBLIC hai (login nahi chahiye) — v14.5 ----------
+  // Sirf provider ki services list se average_time deta hai (koi secret,
+  // price ya cost nahi) — taake order ke saath dikhaye ke kitne time mein
+  // complete hoga. 10 minute ka in-memory cache taake har page load par
+  // provider ko call na jaye.
+  if (action === 'avgTimes') {
+    const now = Date.now();
+    if (avgTimesCache && (now - avgTimesCache.at) < 10 * 60 * 1000) {
+      return res.status(200).json({ avgTimes: avgTimesCache.map });
+    }
+    const key = process.env.FASTSMM_API_KEY;
+    if (!key) return res.status(503).json({ error: 'Provider key nahi mili — average time nahi dikh sakta.' });
+    try {
+      const r = await fetch('https://fastsmmstore.com/api/v2', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ key, action: 'services' })
+      });
+      const list = await r.json().catch(() => null);
+      if (!Array.isArray(list)) return res.status(502).json({ error: 'Provider se services nahi mileen.' });
+      const map = {};
+      for (const s of list) {
+        if (s && s.service && s.average_time) map[String(s.service)] = String(s.average_time);
+      }
+      avgTimesCache = { at: now, map };
+      return res.status(200).json({ avgTimes: map });
+    } catch (e) {
+      return res.status(503).json({ error: 'Provider se rabta nahi hua.' });
+    }
   }
 
   // ---------- saadEnabled PUBLIC hai (login se pehle bhi chahiye) ----------
@@ -164,9 +196,18 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
     if (action === 'deleteOrder') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master delete kar sakta hai.' });
       const id = String(body.id || '');
       if (!id) return res.status(400).json({ error: 'Order ID nahi hai.' });
+      // v14.5: Saad sirf Pending (abhi na bheja gaya) order delete kar sakta
+      // hai — bheje hue order par paise kat chuke hote hain, wo delete nahi
+      // hota. Master koi bhi order delete kar sakta hai (pehle jaisa).
+      if (role !== 'master') {
+        const o = await rtdb.get('smmOrders/' + id);
+        if (!o) return res.status(404).json({ error: 'Order nahi mila.' });
+        if (o.status !== 'Pending' || o.providerOrderId) {
+          return res.status(403).json({ error: 'Sirf Pending order delete ho sakta hai — bheja hua order delete nahi hota.' });
+        }
+      }
       await rtdb.remove('smmOrders/' + id);
       return res.status(200).json({ ok: true });
     }
