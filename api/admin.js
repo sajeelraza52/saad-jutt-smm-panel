@@ -36,6 +36,17 @@ const STATUSES = ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial']
 // RTDB read ko time limit do — warna ghalat project ki key par function
 // hamesha latka rehta hai. Timeout par clear error milta hai.
 let avgTimesCache = null; // { at, map } — v14.5: provider average_time, 10 min cache
+// Provider average_time minute mein number aata hai (jaise "108") — usay
+// insaan-parhne-wala waqt banao ("1 hour 48 minutes"). Pehle se likha hua
+// text (jaise "1 hour 5 minutes") waisa ka waisa rehta hai.
+function fmtAvgTime(v) {
+  const s = String(v).trim();
+  if (!/^\d+(\.\d+)?$/.test(s)) return s;
+  const mins = Math.round(parseFloat(s));
+  if (mins < 60) return mins + (mins === 1 ? ' minute' : ' minutes');
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return h + (h === 1 ? ' hour' : ' hours') + (m ? ' ' + m + (m === 1 ? ' minute' : ' minutes') : '');
+}
 function withTimeout(promise, ms, msg) {
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -108,7 +119,7 @@ module.exports = async (req, res) => {
       if (!Array.isArray(list)) return res.status(502).json({ error: 'Provider se services nahi mileen.' });
       const map = {};
       for (const s of list) {
-        if (s && s.service && s.average_time) map[String(s.service)] = String(s.average_time);
+        if (s && s.service && s.average_time) map[String(s.service)] = fmtAvgTime(s.average_time);
       }
       avgTimesCache = { at: now, map };
       return res.status(200).json({ avgTimes: map });

@@ -89,9 +89,9 @@ global.fetch = async (url, opts = {}) => {
       servicesCalls++;
       if (params.get('key') !== 'GOODKEY') return resp(200, { error: 'incorrect API key' });
       return resp(200, [
-        { service: 10029, name: 'TikTok Followers', average_time: '1 hour 5 minutes' },
-        { service: 9679, name: 'TikTok Likes', average_time: '22 minutes' },
-        { service: 10362, name: 'TikTok Saves', average_time: '13 minutes' },
+        { service: 10029, name: 'TikTok Followers', average_time: '108' },
+        { service: 9679, name: 'TikTok Likes', average_time: '22' },
+        { service: 10362, name: 'TikTok Saves', average_time: '13' },
         { service: 9754, name: 'No Time Service' }
       ]);
     }
@@ -159,9 +159,10 @@ async function callApi(api, body, token) {
   t('avgTimes no key -> 503', noKey.status === 503, noKey.status + ' ' + JSON.stringify(noKey.body));
   process.env.FASTSMM_API_KEY = 'GOODKEY';
 
-  // --- avgTimes: public (no token) -> 200, map has 10029/9679, no-time service absent ---
+  // --- avgTimes: public (no token) -> 200, map has formatted times ---
+  // Provider minute mein number deta hai ("108") — server usay "1 hour 48 minutes" banata hai.
   let av = await callApi(adminApi, { action: 'avgTimes' });
-  t('avgTimes public -> 200 + map', av.status === 200 && av.body.avgTimes['10029'] === '1 hour 5 minutes' && av.body.avgTimes['9679'] === '22 minutes', JSON.stringify(av.body));
+  t('avgTimes public -> 200 + formatted map', av.status === 200 && av.body.avgTimes['10029'] === '1 hour 48 minutes' && av.body.avgTimes['9679'] === '22 minutes' && av.body.avgTimes['10362'] === '13 minutes', JSON.stringify(av.body));
   t('avgTimes skips service without average_time', av.status === 200 && !('9754' in (av.body.avgTimes || {})), JSON.stringify(av.body));
   t('avgTimes called provider once', servicesCalls === 1, 'calls=' + servicesCalls);
 
@@ -205,7 +206,7 @@ async function callApi(api, body, token) {
       window.fetch = async (url, opts = {}) => {
         const b = JSON.parse((opts && opts.body) || '{}');
         if (b.action === 'avgTimes') {
-          return { json: async () => ({ avgTimes: { '10029': '1 hour 5 minutes', '9679': '22 minutes' } }) };
+          return { json: async () => ({ avgTimes: { '10029': '1 hour 48 minutes', '9679': '22 minutes' } }) };
         }
         return { json: async () => ({}) };
       };
@@ -221,11 +222,11 @@ async function callApi(api, body, token) {
   await new Promise(r => setTimeout(r, 300));
   const w = dom.window;
   t('page script loads without crash', !!d.getElementById('saadAdminList'));
-  t('service card shows avg time (tt-fol)', d.body.textContent.includes('Average time: ~1 hour 5 minutes'));
+  t('service card shows avg time (tt-fol)', d.body.textContent.includes('Average time: ~1 hour 48 minutes'));
   // Saad list
   w.loadSaadAdmin();
   const saadHtml = d.getElementById('saadAdminList').innerHTML;
-  t('saad list shows avg line for SM-6778', saadHtml.includes('SM-6778') && saadHtml.includes('Average time: ~1 hour 5 minutes'));
+  t('saad list shows avg line for SM-6778', saadHtml.includes('SM-6778') && saadHtml.includes('Average time: ~1 hour 48 minutes'));
   t('saad list shows avg line for SM-9536', saadHtml.includes('Average time: ~22 minutes'));
   t('saad list: Pending order has Delete button', saadHtml.includes("deleteOrder('SM-6778', true)"));
   t('saad list: sent order has NO Delete button', !saadHtml.includes("deleteOrder('SM-1589'"));
@@ -234,19 +235,19 @@ async function callApi(api, body, token) {
   // Master list
   w.loadAdmin();
   const adminHtml = d.getElementById('adminList').innerHTML;
-  t('master list shows avg line', adminHtml.includes('Average time: ~1 hour 5 minutes'));
+  t('master list shows avg line', adminHtml.includes('Average time: ~1 hour 48 minutes'));
   t('master list keeps its Delete button', adminHtml.includes("deleteOrder('SM-6778')"));
   // Track order
   d.getElementById('trackId').value = 'SM-6778';
   w.trackOrder();
-  t('track order shows avg line', d.getElementById('trackResult').innerHTML.includes('Average time: ~1 hour 5 minutes'));
+  t('track order shows avg line', d.getElementById('trackResult').innerHTML.includes('Average time: ~1 hour 48 minutes'));
   // Saad confirm text (deleteOrder with saad=true)
   confirms = [];
   w.deleteOrder('SM-6778', true);
   t('saad delete confirm mentions Pending only', confirms.length === 1 && confirms[0].includes('Sirf Pending order delete hota hai'), confirms[0] || 'no confirm');
   // Order modal shows avg time
   w.openOrder('tt-fol');
-  t('order modal subtitle shows avg time', d.getElementById('mSub').textContent.includes('Average time: ~1 hour 5 minutes'));
+  t('order modal subtitle shows avg time', d.getElementById('mSub').textContent.includes('Average time: ~1 hour 48 minutes'));
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
