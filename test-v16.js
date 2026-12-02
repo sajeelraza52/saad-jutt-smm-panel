@@ -360,6 +360,7 @@ function logEntries() { return Object.values(DB.adminLog || {}); }
   t('saad list: unpaid order shows Payment mili, no send button', saadHtml.includes("markPaid('SM-6778', true)") && !saadHtml.includes("sendToProvider('SM-6778'"));
   t('saad list: paid order shows send button', saadHtml.includes("sendToProvider('SM-9536'"));
   t('saad list: sent refillable order shows Refill button', saadHtml.includes("refillOrder('SM-1589'"));
+  t('saad list: sent order shows Unpaid karo toggle (v15.1)', saadHtml.includes("markPaid('SM-1589', false)"));
   t('saad list: shows Paid/Unpaid badges', saadHtml.includes('✓ Paid') && saadHtml.includes('✕ Unpaid'));
 
   // Master list: paid toggle buttons
