@@ -14,9 +14,8 @@
 // - 'refill': provider refill (sirf refillable services — client button
 //   note dekh kar dikhata hai; provider na de to uska error wapas aata hai).
 // - Har send / refund / refill ki entry adminLog mein (Master Activity).
-// - Provider URL abhi bhi neeche hardcoded hai — env var FASTSMM_API_URL
-//   mein tab jayegi jab Vercel dashboard mein wo env var set ho jaye
-//   (neeche PROVIDER_API wali line par NOTE dekho).
+// - Provider URL v15.2 se env var FASTSMM_API_URL se aati hai (Vercel mein
+//   set, 2026-12-02) — public repo mein provider ka naam nahi raha.
 //
 // API KEY KA RULE: provider key sirf env var FASTSMM_API_KEY se aati hai.
 // Key ko kabhi is file mein, HTML mein ya chat mein mat likhna.
@@ -29,11 +28,10 @@
 const lib = require('../lib/admin.js');
 const rtdb = require('../lib/rtdb.js');
 
-const PROVIDER_API = 'https://fastsmmstore.com/api/v2';
-// v15 NOTE: ye URL env var FASTSMM_API_URL mein jaani hai (public repo se
-// provider ka naam hatana) — pehle Vercel dashboard mein env var set karo,
-// phir is line ko process.env.FASTSMM_API_URL se badlo + push karo.
-// Env var set kiye bina ye line badli to panel ke provider calls toot jayenge.
+const PROVIDER_API = process.env.FASTSMM_API_URL;
+// v15.2: provider URL ab env var FASTSMM_API_URL se aati hai (public repo se
+// provider ka naam hata diya) — Vercel dashboard mein set hai (2026-12-02).
+// Env var na ho to neeche 500 aata hai, provider calls nahi tootti.
 // Verified 2026-11-28: /api/v2 with key+action works. /api (bina v2) galat
 // endpoint hai — wahan har request par "action is not specfied" aata hai.
 
@@ -83,6 +81,9 @@ module.exports = async (req, res) => {
   const key = process.env.FASTSMM_API_KEY;
   if (!key) {
     return res.status(500).json({ error: 'FASTSMM_API_KEY env var nahi mili — Vercel Settings → Environment Variables mein set karo' });
+  }
+  if (!PROVIDER_API) {
+    return res.status(500).json({ error: 'FASTSMM_API_URL env var nahi mili — Vercel Settings → Environment Variables mein set karo' });
   }
 
   let b = {};

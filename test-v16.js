@@ -2,8 +2,7 @@
 // v16 test (v15 features): Paid gate, Partial refund, unique IDs, link check,
 // Track Order phone gate, updateOrder role hardening, rateCheck, refill,
 // activity log, service search, refill button.
-// (Provider URL env var abhi deferred hai — Vercel env var set hone ke baad
-//  uska test dobara lagega.)
+// (Provider URL ab env var FASTSMM_API_URL se aati hai — v15.2, Vercel mein set.)
 // Run: node test-v16.js (from ~/workspace/smm-v13-work)
 const crypto = require('crypto');
 const Module = require('module');
@@ -273,9 +272,18 @@ function logEntries() { return Object.values(DB.adminLog || {}); }
   let av = await callApi(adminApi, { action: 'avgTimes' });
   t('avgTimes public -> 200 + formatted map', av.status === 200 && av.body.avgTimes['10029'] === '1 hour 48 minutes' && av.body.avgTimes['9679'] === '22 minutes', JSON.stringify(av.body));
 
-  // NOTE: FASTSMM_API_URL env-var tests yahan se hata diye — provider URL
-  // abhi code mein hardcoded hai (Vercel mein env var set hone ke baad
-  // env version wapas aayegi, tab ye tests dobara lagenge).
+  // --- FASTSMM_API_URL missing -> 500/503 (v15.2 env version) ---
+  const savedUrl = process.env.FASTSMM_API_URL;
+  delete process.env.FASTSMM_API_URL;
+  delete require.cache[require.resolve('./api/order.js')];
+  delete require.cache[require.resolve('./api/admin.js')];
+  const orderApiNoUrl = require('./api/order.js');
+  const adminApiNoUrl = require('./api/admin.js');
+  let noUrlAdd = await callApi(orderApiNoUrl, { action: 'add', orderId: 'SM-6778' }, saadTok);
+  t('add without FASTSMM_API_URL -> 500', noUrlAdd.status === 500 && /FASTSMM_API_URL/.test(noUrlAdd.body.error || ''), JSON.stringify(noUrlAdd.body));
+  let noUrlAvg = await callApi(adminApiNoUrl, { action: 'avgTimes' });
+  t('avgTimes without FASTSMM_API_URL -> 503', noUrlAvg.status === 503 && /FASTSMM_API_URL/.test(noUrlAvg.body.error || ''), JSON.stringify(noUrlAvg.body));
+  process.env.FASTSMM_API_URL = savedUrl;
 
   // --- client (jsdom) ---
   const fs = require('fs');

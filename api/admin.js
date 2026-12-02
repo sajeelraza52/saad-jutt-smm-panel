@@ -14,17 +14,16 @@
 // - deleteOrder + rateCheck + activity log (adminLog node, Master dekhta hai).
 // - rateCheck (Master): provider ke live rates COSTS se milata hai — rate
 //   barh gaya ho to suggested price (cost x 1.6, Rs 5 ke step) deta hai.
-// - Provider URL abhi bhi hardcoded hai — env var FASTSMM_API_URL mein tab
-//   jayegi jab Vercel dashboard mein wo env var set ho jaye (PROVIDER_API
-//   wali line par NOTE dekho).
+// - Provider URL v15.2 se env var FASTSMM_API_URL se aati hai (Vercel mein
+//   set, 2026-12-02) — public repo mein provider ka naam nahi raha.
 const lib = require('../lib/admin.js');
 const rtdb = require('../lib/rtdb.js');
 const COSTS = require('../lib/costs.js');
 const SERVICE_IDS = require('../lib/serviceIds.js'); // fsId -> panel serviceId
 
-const PROVIDER_API = 'https://fastsmmstore.com/api/v2';
-// v15 NOTE: ye URL env var FASTSMM_API_URL mein jaani hai — pehle Vercel
-// dashboard mein env var set karo, phir is line ko process.env se badlo.
+const PROVIDER_API = process.env.FASTSMM_API_URL;
+// v15.2: provider URL ab env var FASTSMM_API_URL se aati hai — Vercel
+// dashboard mein set hai (2026-12-02). Na ho to avgTimes/rateCheck 503 dete hain.
 // Rates kis rupee rate se bane the (28 Nov snapshot): provider rate (USD)
 // x 292 = panel cost (Rs). Live check mein wahi rate use hota hai.
 
@@ -135,6 +134,7 @@ module.exports = async (req, res) => {
     }
     const key = process.env.FASTSMM_API_KEY;
     if (!key) return res.status(503).json({ error: 'Provider key nahi mili — average time nahi dikh sakta.' });
+    if (!PROVIDER_API) return res.status(503).json({ error: 'FASTSMM_API_URL env var nahi mili — average time nahi dikh sakta.' });
     try {
       const r = await fetch(PROVIDER_API, {
         method: 'POST',
@@ -295,6 +295,7 @@ module.exports = async (req, res) => {
       if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const key = process.env.FASTSMM_API_KEY;
       if (!key) return res.status(503).json({ error: 'Provider key nahi mili.' });
+      if (!PROVIDER_API) return res.status(503).json({ error: 'FASTSMM_API_URL env var nahi mili.' });
       const r = await fetch(PROVIDER_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
