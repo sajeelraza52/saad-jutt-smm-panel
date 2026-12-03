@@ -315,7 +315,6 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <p class="sec-p">Apne orders aur balance yahan dekho. Order bhejne ke liye "Provider ko Bhejo" dabao — paise tumhare balance se katenge.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
-      <b id="saadMyEarningBox" style="font-size:15px;color:var(--green)">Meri Kamai: Rs 0</b>
       <button class="btn ghost small" onclick="lockSaadAdmin()">🔒 Lock</button>
     </div>
     <div class="admin-list" id="saadAdminList"></div>
@@ -1173,14 +1172,14 @@ function addSaadBalance() {
     alert('Ho gaya! Saad Balance ab Rs ' + Number(d.balance || 0).toLocaleString('en-PK') + ' hai. Saad ke admin mein bhi foran dikh jayega.');
   }).catch(e => alert(adminApiErr(e)));
 }
-// Saad ka rate (per order): provider cost + aadha faida. Panel price se kam,
-// taake Saad ko bhi faida bache. Example: TikTok Likes x100 → Rs 21 (cost Rs 16 + Rs 5).
+// Saad ka rate (per order): POORI panel price. v15.5 se Saad ko panel se koi
+// profit nahi — faida (price - cost) poora Sajeel ka; Saad apne customer se
+// WhatsApp par apna rate lagata hai. Example: TikTok Likes x100 → Rs 25.
 function saadChargeFor(o) {
   const svc = SERVICES.find(x => x.id === o.serviceId) || SERVICES.find(x => x.fsId === o.fsId);
   if (!svc) return null;
   const price = (typeof o.unitPrice === 'number' && o.unitPrice > 0) ? o.unitPrice : svc.price;
-  const per1000 = Math.round(svc.cost + (price - svc.cost) / 2);
-  return Math.round(per1000 * o.qty / 1000);
+  return Math.round(price * o.qty / 1000);
 }
 function providerCostFor(o) {
   const svc = SERVICES.find(x => x.id === o.serviceId) || SERVICES.find(x => x.fsId === o.fsId);
@@ -1198,13 +1197,6 @@ function refreshSaadMyBoxes() {
   getSaadWallet(v => {
     const b = document.getElementById('saadMyBalanceBox');
     if (b) b.textContent = (v === null) ? 'Mera Balance: nahi mila' : ('Mera Balance: Rs ' + v.toLocaleString('en-PK'));
-  });
-  getAllOrders(all => {
-    const earn = Object.values(all)
-      .filter(o => o.providerOrderId)
-      .reduce((s, o) => s + saadProfitFor(o), 0);
-    const b = document.getElementById('saadMyEarningBox');
-    if (b) b.textContent = 'Meri Kamai: Rs ' + earn.toLocaleString('en-PK');
   });
 }
 // v15.3: order ka video/link ek tap mein kholo — Saad delivery khud check kar sake
@@ -1320,9 +1312,8 @@ function renderAdminStats(list) {
   const todayCount = list.filter(o => o.createdAt && new Date(o.createdAt).toDateString() === today).length;
   const sent = list.filter(o => o.providerOrderId);
   const revenue = list.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + (o.total || 0), 0);
-  const saadProfit = sent.reduce((s, o) => s + saadProfitFor(o), 0);
   const myProfit = sent.reduce((s, o) => s + ((typeof o.saadCharge === 'number' ? o.saadCharge : (saadChargeFor(o) || 0)) - providerCostFor(o)), 0);
-  box.textContent = 'Orders: ' + list.length + ' • Aaj: ' + todayCount + ' • Total Sale: Rs ' + revenue.toLocaleString('en-PK') + ' • Tumhara Faida: Rs ' + myProfit.toLocaleString('en-PK') + ' • Saad ka Faida: Rs ' + saadProfit.toLocaleString('en-PK');
+  box.textContent = 'Orders: ' + list.length + ' • Aaj: ' + todayCount + ' • Total Sale: Rs ' + revenue.toLocaleString('en-PK') + ' • Tumhara Faida: Rs ' + myProfit.toLocaleString('en-PK');
 }
 function deleteOrder(id, saad) {
   if (!confirm(saad ? 'Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Sirf Pending order delete hota hai.)' : 'Order ' + id + ' delete karna hai? Ye wapas nahi aayega. (Agar order bhej diya tha to paise wapas nahi honge.)')) return;

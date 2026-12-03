@@ -194,10 +194,10 @@ function logEntries() { return Object.values(DB.adminLog || {}); }
   t('add unpaid order -> 400', unpaid.status === 400 && /Payment confirm/.test(unpaid.body.error || ''), JSON.stringify(unpaid.body));
   t('add unpaid: wallet untouched + provider not called', DB.saadWallet.balance === 1000 && addCalls === 0, 'bal=' + DB.saadWallet.balance + ' calls=' + addCalls);
 
-  // --- add: paid order -> 200, charge 206, balance 794, order updated, log ---
+  // --- add: paid order -> 200, charge 250 (full price, v15.5), balance 750, order updated, log ---
   let addOk = await callApi(orderApi, { action: 'add', orderId: 'SM-9536' }, saadTok);
-  t('add paid order -> 200, charge 206, balance 794', addOk.status === 200 && addOk.body.charge === 206 && addOk.body.newBalance === 794 && addOk.body.providerOrderId === 3373000, JSON.stringify(addOk.body));
-  t('add paid: order record updated server-side', DB.smmOrders['SM-9536'].status === 'In Progress' && DB.smmOrders['SM-9536'].providerOrderId === 3373000 && DB.smmOrders['SM-9536'].saadCharge === 206 && DB.smmOrders['SM-9536'].saadProfit === 44, JSON.stringify(DB.smmOrders['SM-9536']));
+  t('add paid order -> 200, charge 250, balance 750', addOk.status === 200 && addOk.body.charge === 250 && addOk.body.newBalance === 750 && addOk.body.providerOrderId === 3373000, JSON.stringify(addOk.body));
+  t('add paid: order record updated server-side', DB.smmOrders['SM-9536'].status === 'In Progress' && DB.smmOrders['SM-9536'].providerOrderId === 3373000 && DB.smmOrders['SM-9536'].saadCharge === 250 && DB.smmOrders['SM-9536'].saadProfit === 0, JSON.stringify(DB.smmOrders['SM-9536']));
   t('add paid: adminLog has send entry', logEntries().some(e => e.action === 'send' && e.orderId === 'SM-9536'), JSON.stringify(logEntries()));
 
   // --- add: same order again -> 400 ---
@@ -207,18 +207,18 @@ function logEntries() { return Object.values(DB.adminLog || {}); }
   // --- add: tampered body ignored — server uses ORDER fields ---
   DB.smmOrders['SM-TAMPER'] = { id: 'SM-TAMPER', service: 'TikTok Likes', serviceId: 'tt-like', fsId: 9679, qty: 1000, total: 250, status: 'Pending', paid: true, link: 'https://vt.tiktok.com/ZSsfsN6Tr/', name: 'T', phone: '03001112233' };
   let tamper = await callApi(orderApi, { action: 'add', orderId: 'SM-TAMPER', service: 99999, quantity: 5000, link: 'https://evil.example/x', serviceId: 'tt-fol' }, saadTok);
-  t('add tampered body -> still order fields, charge 206', tamper.status === 200 && tamper.body.charge === 206 && lastAddParams.service === '9679' && lastAddParams.quantity === '1000' && lastAddParams.link === 'https://vt.tiktok.com/ZSsfsN6Tr/', JSON.stringify(tamper.body) + ' params=' + JSON.stringify(lastAddParams));
+  t('add tampered body -> still order fields, charge 250', tamper.status === 200 && tamper.body.charge === 250 && lastAddParams.service === '9679' && lastAddParams.quantity === '1000' && lastAddParams.link === 'https://vt.tiktok.com/ZSsfsN6Tr/', JSON.stringify(tamper.body) + ' params=' + JSON.stringify(lastAddParams));
 
   // --- syncStatus: Partial -> refund 82 (206 * 400/1000), once only ---
   let part = await callApi(orderApi, { action: 'syncStatus', orderId: 'SM-PART' }, saadTok);
   t('syncStatus Partial -> refund 82, status Partial', part.status === 200 && part.body.refunded === 82 && part.body.status === 'Partial', JSON.stringify(part.body));
-  t('syncStatus Partial: wallet 670, partialRefunded set', DB.saadWallet.balance === 670 && DB.smmOrders['SM-PART'].partialRefunded === true && DB.smmOrders['SM-PART'].partialRefund === 82 && DB.smmOrders['SM-PART'].status === 'Partial', 'bal=' + DB.saadWallet.balance);
+  t('syncStatus Partial: wallet 582, partialRefunded set', DB.saadWallet.balance === 582 && DB.smmOrders['SM-PART'].partialRefunded === true && DB.smmOrders['SM-PART'].partialRefund === 82 && DB.smmOrders['SM-PART'].status === 'Partial', 'bal=' + DB.saadWallet.balance);
   let part2 = await callApi(orderApi, { action: 'syncStatus', orderId: 'SM-PART' }, saadTok);
-  t('syncStatus Partial again -> no double refund', part2.status === 200 && part2.body.refunded === 0 && DB.saadWallet.balance === 670, JSON.stringify(part2.body) + ' bal=' + DB.saadWallet.balance);
+  t('syncStatus Partial again -> no double refund', part2.status === 200 && part2.body.refunded === 0 && DB.saadWallet.balance === 582, JSON.stringify(part2.body) + ' bal=' + DB.saadWallet.balance);
 
   // --- syncStatus: Cancelled -> refund 103 (206 * 500/1000) ---
   let canc = await callApi(orderApi, { action: 'syncStatus', orderId: 'SM-CANC' }, saadTok);
-  t('syncStatus Cancelled -> refund 103', canc.status === 200 && canc.body.refunded === 103 && canc.body.status === 'Cancelled' && DB.saadWallet.balance === 773, JSON.stringify(canc.body) + ' bal=' + DB.saadWallet.balance);
+  t('syncStatus Cancelled -> refund 103', canc.status === 200 && canc.body.refunded === 103 && canc.body.status === 'Cancelled' && DB.saadWallet.balance === 685, JSON.stringify(canc.body) + ' bal=' + DB.saadWallet.balance);
 
   // --- syncStatus: Completed order -> refunded 0 ---
   let comp = await callApi(orderApi, { action: 'syncStatus', orderId: 'SM-1589' }, saadTok);

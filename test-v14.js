@@ -210,16 +210,16 @@ async function callApi(api, body, token) {
   let del = await callApi(adminApi, { action: 'deleteOrder', id: 'SM-9785' }, masterTok);
   t('deleteOrder -> 200', del.status === 200 && !DB.smmOrders['SM-9785'], JSON.stringify(del.body));
   // 16. order add (v15 contract: orderId only, order must be Paid):
-  // charge for tt-view x5000 = Rs 80; balance 750 -> 670
+  // charge for tt-view x5000 = Rs 125 (full price, v15.5); balance 750 -> 625
   DB.smmOrders['SM-ADD1'] = { id: 'SM-ADD1', service: 'TikTok Views', serviceId: 'tt-view', fsId: 9754, qty: 5000, total: 125, unitPrice: 25, status: 'Pending', paid: true, link: 'https://tiktok.com/@x/video/1', name: 'T', phone: '03001112233' };
   let add = await callApi(orderApi, { action: 'add', orderId: 'SM-ADD1' }, saadTok);
-  t('order add success -> 200, charge 80, balance 670', add.status === 200 && add.body.charge === 80 && add.body.newBalance === 670 && add.body.providerOrderId === 9999999, JSON.stringify(add.body));
-  t('order add updates order record server-side', DB.smmOrders['SM-ADD1'].status === 'In Progress' && DB.smmOrders['SM-ADD1'].providerOrderId === 9999999 && DB.smmOrders['SM-ADD1'].saadCharge === 80, JSON.stringify(DB.smmOrders['SM-ADD1']));
+  t('order add success -> 200, charge 125, balance 625', add.status === 200 && add.body.charge === 125 && add.body.newBalance === 625 && add.body.providerOrderId === 9999999, JSON.stringify(add.body));
+  t('order add updates order record server-side', DB.smmOrders['SM-ADD1'].status === 'In Progress' && DB.smmOrders['SM-ADD1'].providerOrderId === 9999999 && DB.smmOrders['SM-ADD1'].saadCharge === 125, JSON.stringify(DB.smmOrders['SM-ADD1']));
   // 16b. unpaid order -> 400
   DB.smmOrders['SM-ADD0'] = { id: 'SM-ADD0', service: 'TikTok Views', serviceId: 'tt-view', fsId: 9754, qty: 5000, total: 125, unitPrice: 25, status: 'Pending', paid: false, link: 'https://tiktok.com/@x/video/1', name: 'T', phone: '03001112233' };
   let addUnpaid = await callApi(orderApi, { action: 'add', orderId: 'SM-ADD0' }, saadTok);
-  t('order add unpaid -> 400', addUnpaid.status === 400 && DB.saadWallet.balance === 670, JSON.stringify(addUnpaid.body) + ' bal=' + DB.saadWallet.balance);
-  // 17. order add insufficient balance: set wallet 10, try charge 80 -> 400, balance untouched
+  t('order add unpaid -> 400', addUnpaid.status === 400 && DB.saadWallet.balance === 625, JSON.stringify(addUnpaid.body) + ' bal=' + DB.saadWallet.balance);
+  // 17. order add insufficient balance: set wallet 10, try charge 125 -> 400, balance untouched
   await callApi(adminApi, { action: 'setWallet', value: 10 }, masterTok);
   DB.smmOrders['SM-ADD2'] = { id: 'SM-ADD2', service: 'TikTok Views', serviceId: 'tt-view', fsId: 9754, qty: 5000, total: 125, unitPrice: 25, status: 'Pending', paid: true, link: 'https://tiktok.com/@x/video/1', name: 'T', phone: '03001112233' };
   let addPoor = await callApi(orderApi, { action: 'add', orderId: 'SM-ADD2' }, saadTok);
@@ -241,8 +241,8 @@ async function callApi(api, body, token) {
   t('order no token -> 401', oNoTok.status === 401, oNoTok.status);
   // 21. saadChargeFor via REST (priceOverrides from test 14: tt-like 300)
   const charge = await lib.saadChargeFor('tt-like', 1000, undefined);
-  // cost tt-like 161.18, price override 300 -> per1000 = round(161.18 + (300-161.18)/2) = round(230.59) = 231
-  t('saadChargeFor uses priceOverrides (231)', charge === 231, 'charge=' + charge);
+  // v15.5: price override 300 -> charge = full price 300
+  t('saadChargeFor uses priceOverrides (300)', charge === 300, 'charge=' + charge);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
