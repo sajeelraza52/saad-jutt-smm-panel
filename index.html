@@ -961,7 +961,7 @@ function trackOrder() {
     if (norm(o.phone) !== norm(phone)) { box.innerHTML = '<div class="status-box">Ye number is order se match nahi karta. Wahi number likho jis se order kiya tha.</div>'; return; }
     box.innerHTML = '<div class="status-box"><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
       '<br>Status: <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span> • Total: Rs ' + o.total.toLocaleString() +
-      '<br><span style="color:var(--muted)">Link: ' + shortLink(o) + '</span>' + videoBtn(o) + avgLine(o) +
+      '<br><span style="color:var(--muted)">Link: ' + shortLink(o) + '</span>' + videoBtn(o) + avgLine(o) + remainsLine(o) +
       (o.providerOrderId ? '<br>Provider Order: #' + o.providerOrderId : '') + '</div>';
   });
 }
@@ -1221,6 +1221,57 @@ function statusPill(o) {
   if (!st) return '';
   return '<span class="stpill ' + st.replace(/\s/g, '') + '">● ' + st.replace(/</g, '&lt;') + '</span>';
 }
+// v16: delivery ki asli halat card par — provider ka "Completed" kabhi jhootha hota hai.
+// remains = provider ke mutabiq baqi (syncStatus se order par save hota hai).
+function remainsLine(o) {
+  if (!o || !o.providerOrderId || typeof o.remains !== 'number') return '';
+  return '<br><span style="color:var(--muted)">Baqi (provider): ' + o.remains.toLocaleString('en-PK') + '</span>';
+}
+const liveViewsCache = {};
+function isTikTokViewsOrder(o) {
+  const l = String((o && o.link) || '');
+  return /tiktok/i.test(String(o.service || '')) && /views/i.test(String(o.service || '')) && /tiktok\.com/i.test(l);
+}
+function liveViewsLine(o) {
+  if (!isTikTokViewsOrder(o) || !o.providerOrderId) return '';
+  const v = liveViewsCache[o.id];
+  const txt = (typeof v === 'number') ? v.toLocaleString('en-PK') : '—';
+  return '<br><span>👁 Live views: <b id="lv-' + o.id + '">' + txt + '</b></span> <button class="btn ghost small" onclick="checkLiveViews(\'' + o.id + '\')">🔄 Check</button>';
+}
+function deliveryLine(o) { return remainsLine(o) + liveViewsLine(o); }
+function remainsBtn(o) {
+  if (!o || !o.providerOrderId) return '';
+  return ' <button class="btn ghost small" style="margin-top:8px" onclick="checkRemains(\'' + o.id + '\')">🔄 Baqi check</button>';
+}
+// v16: TikTok video par abhi kitne views hain — server se live check (api/liveviews).
+// TikTok kabhi block kar de to "—" dikhata hai; Video kholo button backup hai.
+async function liveviewsApi(url) {
+  if (!sessionToken) throw new Error('AUTH|Login zaroori hai — pehle Admin login karo.');
+  const r = await fetch('/api/liveviews', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + sessionToken }, body: JSON.stringify({ url }) });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) { clearSession(); goPublic(); throw new Error('AUTH|Session khatam — dobara login karo.'); }
+  return data;
+}
+async function checkLiveViews(id) {
+  const el = document.getElementById('lv-' + id);
+  if (el) el.textContent = '...';
+  getOrder(id, async o => {
+    if (!o || !o.link) { if (el) el.textContent = '—'; return; }
+    try {
+      const data = await liveviewsApi(o.link);
+      if (data && typeof data.views === 'number') { liveViewsCache[id] = data.views; if (el) el.textContent = data.views.toLocaleString('en-PK'); }
+      else if (el) el.textContent = '—';
+    } catch (e) { if (el) el.textContent = '—'; }
+  });
+}
+// v16: kisi bhi bheje hue order ka remains dobara check karo (Completed ka bhi) —
+// server sirf remains save karta hai, status/refund nahi badalta.
+async function checkRemains(id) {
+  const btn = event.target;
+  if (btn) { btn.disabled = true; btn.textContent = 'Check ho raha hai...'; }
+  try { await authedApi({ action: 'syncStatus', orderId: id, force: true }); refreshAdminLists(); }
+  catch (e) { alert(adminApiErr(e)); if (btn) { btn.disabled = false; btn.textContent = '🔄 Baqi check'; } }
+}
 // Saad ki list: NO Service ID, NO cost, NO provider balance — sirf order + status
 // + "Provider ko Bhejo" button (taake Sajeel offline ho to bhi order chale).
 function loadSaadAdmin() {
@@ -1231,10 +1282,10 @@ function loadSaadAdmin() {
       const refillable = svc && /refill/i.test(svc.note || '') && !/no refill/i.test(svc.note || '');
       const paidBadge = o.paid ? '<span style="color:var(--green);font-weight:700">✓ Paid</span>' : '<span style="color:var(--red);font-weight:700">✕ Unpaid</span>';
       return '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' • ' + paidBadge +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + shortLink(o) + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + (o.partialRefund ? '<br><span style="color:var(--green)">↩ Refund: Rs ' + o.partialRefund + '</span>' : '') + '</span></div>' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + shortLink(o) + avgLine(o) + deliveryLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + (o.partialRefund ? '<br><span style="color:var(--green)">↩ Refund: Rs ' + o.partialRefund + '</span>' : '') + '</span></div>' +
       '<div>' +
       (o.providerOrderId ? '<div style="margin-top:8px">✓ Bhej diya — ' + statusPill(o) + ' <span style="font-size:13px;color:var(--muted)">Order #' + o.providerOrderId + '</span></div>' + (refillable && (o.status === 'Completed' || o.status === 'Partial') ? '<button class="btn ghost small" style="margin-top:8px" onclick="refillOrder(\'' + o.id + '\')">↻ Refill</button>' : '') + '<button class="btn ghost small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', ' + (!o.paid) + ')">' + (o.paid ? '↩ Unpaid karo' : '✓ Paid karo') + '</button>'
-        : (o.status === 'Pending' ? statusPill(o) + '<br>' + (o.paid ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<button class="btn small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', true)">💰 Payment mili ✓</button>') + '<br><button class="btn ghost small" style="margin-top:8px" onclick="editOrderLink(\'' + o.id + '\')">✏️ Link</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\', true)">🗑 Delete</button>' : '<div style="margin-top:8px">' + statusPill(o) + '</div>')) + videoBtn(o) +
+        : (o.status === 'Pending' ? statusPill(o) + '<br>' + (o.paid ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<button class="btn small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', true)">💰 Payment mili ✓</button>') + '<br><button class="btn ghost small" style="margin-top:8px" onclick="editOrderLink(\'' + o.id + '\')">✏️ Link</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\', true)">🗑 Delete</button>' : '<div style="margin-top:8px">' + statusPill(o) + '</div>')) + videoBtn(o) + remainsBtn(o) +
       '</div></div></div>'; }).join('') :
       '<p class="note">Abhi koi order nahi hai.</p>';
   });
@@ -1333,14 +1384,14 @@ function loadAdmin() {
       const refillable = svc && /refill/i.test(svc.note || '') && !/no refill/i.test(svc.note || '');
       const paidBadge = o.paid ? '<span style="color:var(--green);font-weight:700">✓ Paid</span>' : '<span style="color:var(--red);font-weight:700">✕ Unpaid</span>';
       return '<div class="ord"><div class="row"><div><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() + ' (Service ID: ' + (o.fsId || '-') + ') • ' + paidBadge +
-      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + shortLink(o) + avgLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + (o.partialRefund ? '<br><span style="color:var(--green)">↩ Refund: Rs ' + o.partialRefund + '</span>' : '') + '</span></div>' +
+      '<br><span style="color:var(--muted)">Rs ' + o.total.toLocaleString() + ' • ' + o.name + ' • ' + o.phone + '<br>' + shortLink(o) + avgLine(o) + deliveryLine(o) + (o.comments ? '<br>Comments: ' + String(o.comments).replace(/</g, '&lt;').split('\n').slice(0, 3).join(' | ') + (String(o.comments).split('\n').length > 3 ? ' ...' : '') : '') + (o.partialRefund ? '<br><span style="color:var(--green)">↩ Refund: Rs ' + o.partialRefund + '</span>' : '') + '</span></div>' +
       '<div><select onchange="setStatus(\'' + o.id + '\', this.value)">' +
       ['Pending', 'In Progress', 'Completed', 'Cancelled', 'Partial'].map(s =>
         '<option ' + (o.status === s ? 'selected' : '') + '>' + s + '</option>').join('') +
       '</select>' +
       (o.providerOrderId ? '<div style="margin-top:8px;font-size:13px;color:var(--green)">✓ Provider ko bhej diya — Order #' + o.providerOrderId + '</div>' + (refillable && (o.status === 'Completed' || o.status === 'Partial') ? '<button class="btn ghost small" style="margin-top:8px" onclick="refillOrder(\'' + o.id + '\')">↻ Refill</button>' : '')
         : (o.status === 'Pending' ? statusPill(o) + '<br>' + (o.paid ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<button class="btn small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', true)">💰 Payment mili ✓</button>') + '<br><button class="btn ghost small" style="margin-top:8px" onclick="editOrderLink(\'' + o.id + '\')">✏️ Link</button>' : '')) +
-      '<br><button class="btn ghost small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', ' + (!o.paid) + ')">' + (o.paid ? '↩ Unpaid karo' : '✓ Paid karo') + '</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\')">🗑 Delete</button>' + videoBtn(o) +
+      '<br><button class="btn ghost small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', ' + (!o.paid) + ')">' + (o.paid ? '↩ Unpaid karo' : '✓ Paid karo') + '</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\')">🗑 Delete</button>' + videoBtn(o) + remainsBtn(o) +
       '</div></div></div>'; }).join('') :
       (allList.length ? '<p class="note">Search se kuch nahi mila.</p>' : '<p class="note">Abhi koi order nahi hai.</p>');
   });

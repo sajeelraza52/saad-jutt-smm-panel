@@ -144,20 +144,28 @@ module.exports = async (req, res) => {
 
   // --- provider order ka status sync karo + Partial/Cancelled refund ---
   // v15: status bhi server sync karta hai taake Partial refund waqai ho.
+  // v16: remains bhi order par save hota hai (card par "Baqi" dikhe); Completed
+  // order ka remains sirf force=true par check hota hai — status/refund nahi badalta.
   if (b.action === 'syncStatus') {
     const orderId = String(b.orderId || '').trim();
     if (!orderId) return res.status(400).json({ error: 'orderId zaroori hai' });
     const o = await rtdb.get('smmOrders/' + orderId).catch(() => null);
     if (!o || !o.providerOrderId) return res.status(404).json({ error: 'Bheja hua order nahi mila: ' + orderId });
-    if (o.status === 'Completed') return res.status(200).json({ ok: true, status: 'Completed', refunded: 0 });
+    if (o.status === 'Completed' && !b.force) return res.status(200).json({ ok: true, status: 'Completed', refunded: 0 });
     const out = await callProvider({ key: key, action: 'status', order: o.providerOrderId });
     const mapped = mapProviderStatus(out.status);
     if (!mapped) return res.status(200).json({ ok: true, status: o.status, provider: out });
     const patch = {};
+    const remains = parseInt(out.remains, 10);
+    if (isFinite(remains)) patch.remains = remains;
+    if (o.status === 'Completed') {
+      // v16 force check: sirf remains save karo — status/refund kabhi nahi badalta.
+      if (Object.keys(patch).length > 0) await rtdb.update('smmOrders/' + orderId, patch);
+      return res.status(200).json({ ok: true, status: 'Completed', remains: isFinite(remains) ? remains : null, refunded: 0, provider: out });
+    }
     if (mapped !== o.status) patch.status = mapped;
     // Partial / Cancelled: bacha hua hissa refund (sirf ek dafa).
     let refunded = 0;
-    const remains = parseInt(out.remains, 10);
     if ((mapped === 'Partial' || mapped === 'Cancelled') && !o.partialRefunded && isFinite(remains) && remains > 0 && o.qty > 0) {
       const charge = (typeof o.saadCharge === 'number') ? o.saadCharge : await lib.saadChargeFor(o.serviceId, o.qty, isFinite(Number(o.unitPrice)) ? Number(o.unitPrice) : undefined);
       if (charge !== null && charge > 0) {
