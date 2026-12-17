@@ -146,14 +146,19 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 </head>
 
 
-<div id="addFundModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px">
+<div id="addFundModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px;overflow:auto">
 <div style="background:#141419;color:#fff;border:1px solid #333;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
 <h2 style="margin:0 0 8px">Add Fund</h2>
-<p style="color:#c9c9d4;line-height:1.7">Balance add karne ke liye JazzCash par payment bhejo, phir screenshot WhatsApp par bhej do. Payment confirm hote hi balance add ho jayega.</p>
-<div style="font-size:26px;font-weight:bold;color:#fbbf24;margin:14px 0">0300 0851638</div>
-<div style="color:#c9c9d4">JazzCash — Muneer Ahmad</div>
-<a href="https://wa.me/923000851638?text=Assalamualaikum!%20Maine%20Add%20Fund%20ki%20payment%20bhej%20di%20hai,%20screenshot%20bhej%20raha%20hoon." style="display:inline-block;background:#22c55e;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;margin-top:18px">WhatsApp par screenshot bhejo</a>
-<br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:16px;background:none;border:1px solid #555;color:#fff;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
+<p style="color:#c9c9d4;line-height:1.7">Pehle JazzCash par payment bhejo, phir neeche apni details aur TID likho — balance add ho jayega.</p>
+<div style="font-size:26px;font-weight:bold;color:#fbbf24;margin:12px 0 2px">0300 0851638</div>
+<div style="color:#c9c9d4;margin-bottom:16px">JazzCash — Muneer Ahmad</div>
+<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
+<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
+<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
+<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
+<div id="fundMsg" style="min-height:20px;font-size:14px;margin-bottom:10px"></div>
+<button id="fundSubmitBtn" onclick="submitFundRequest()" style="width:100%;background:#22c55e;color:#fff;border:none;font-weight:bold;padding:15px;border-radius:999px;cursor:pointer;font-size:16px">Balance Add Karo</button>
+<br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:14px;background:none;border:1px solid #555;color:#fff;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
 </div></div>
 <div class="splash" id="splash" onclick="this.style.display='none'">
   <div class="splash-in">
@@ -326,9 +331,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <p class="sec-p">Apne orders aur balance yahan dekho. Order bhejne ke liye "Provider ko Bhejo" dabao — paise tumhare balance se katenge.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
-      <button class="btn ghost small" onclick="lockSaadAdmin()">🔒 Lock</button>
+      <button class="btn small" onclick="loadFundRequests()">Fund Add Requests</button><button class="btn ghost small" onclick="lockSaadAdmin()">🔒 Lock</button>
     </div>
-    <div class="admin-list" id="saadAdminList"></div>
+    <div id="fundReqBox" style="margin-bottom:16px"></div><div class="admin-list" id="saadAdminList"></div>
   </section>
 
   <section id="faq" class="pub">
@@ -1591,5 +1596,51 @@ async function checkBalance() {
 }
 </script>
 <div id="toast" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1c1c22;border:1px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
+
+<script>
+function submitFundRequest(){
+  var name=document.getElementById('fundName').value.trim();
+  var phone=document.getElementById('fundPhone').value.trim();
+  var amount=Number(document.getElementById('fundAmount').value);
+  var tid=document.getElementById('fundTid').value.trim();
+  var msg=document.getElementById('fundMsg');
+  if(!name||!phone||!tid||!amount||amount<=0){msg.style.color='#f87171';msg.textContent='Naam, number, amount aur TID sab likho.';return;}
+  var btn=document.getElementById('fundSubmitBtn');btn.disabled=true;btn.textContent='Bhej raha hai...';
+  fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'fundRequest',name:name,phone:phone,amount:amount,tid:tid})})
+  .then(function(r){return r.json();}).then(function(d){
+    btn.disabled=false;btn.textContent='Balance Add Karo';
+    if(d.ok){msg.style.color='#4ade80';msg.textContent='Request mil gayi! Payment confirm hote hi balance add ho jayega.';}
+    else{msg.style.color='#f87171';msg.textContent=d.error||'Request nahi gayi.';}
+  }).catch(function(){btn.disabled=false;btn.textContent='Balance Add Karo';msg.style.color='#f87171';msg.textContent='Request nahi gayi — dobara try karo.';});
+}
+function loadFundRequests(){
+  var box=document.getElementById('fundReqBox');box.innerHTML='Load ho raha hai...';
+  adminApi({action:'fundRequests'}).then(function(d){
+    var list=d.requests||[];
+    if(!list.length){box.innerHTML='<b>Fund Add Requests:</b> abhi koi request nahi.';return;}
+    var html='<b style="font-size:16px">Fund Add Requests</b>';
+    list.forEach(function(r){
+      html+='<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px">'
+      +'<b>'+r.name+'</b> — Rs '+Number(r.amount).toLocaleString('en-PK')+'<br>'
+      +'Number: '+r.phone+'<br>TID: '+r.tid+'<br>Status: <b>'+r.status+'</b>';
+      if(r.status==='Pending'){
+        html+='<div style="margin-top:10px;display:flex;gap:8px">'
+        +'<button class="btn small" onclick="fundDecision(\''+r.key+'\',\'Approved\')">Approve — Balance Add</button>'
+        +'<button class="btn ghost small" onclick="fundDecision(\''+r.key+'\',\'Rejected\')">Reject</button></div>';
+      }
+      html+='</div>';
+    });
+    box.innerHTML=html;
+  }).catch(function(e){box.innerHTML='Requests load nahi hueen.';});
+}
+function fundDecision(id,decision){
+  if(!confirm(decision==='Approved'?'Payment confirm hai? Balance add kar dun?':'Ye request reject kar dun?'))return;
+  adminApi({action:'fundAction',id:id,decision:decision}).then(function(d){
+    alert('Ho gaya! Balance ab Rs '+Number(d.balance||0).toLocaleString('en-PK')+' hai.');
+    loadFundRequests();
+    var b=document.getElementById('saadMyBalanceBox');if(b)b.textContent='Mera Balance: Rs '+Number(d.balance||0).toLocaleString('en-PK');
+  }).catch(function(e){alert(e.message||'Nahi hua — dobara try karo.');});
+}
+</script>
 </body>
 </html>

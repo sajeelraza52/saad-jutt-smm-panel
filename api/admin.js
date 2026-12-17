@@ -166,6 +166,25 @@ module.exports = async (req, res) => {
     }
   }
 
+
+  // ---------- fundRequest PUBLIC hai — customer TID bhejta hai ----------
+  if (action === 'fundRequest') {
+    const name = String(body.name || '').trim().slice(0, 60);
+    const phone = String(body.phone || '').trim().slice(0, 20);
+    const amount = Math.round(Number(body.amount));
+    const tid = String(body.tid || '').trim().slice(0, 30);
+    if (!name || !phone || !tid || !isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ error: 'Naam, number, amount aur TID sab likho.' });
+    }
+    try {
+      const all = await rtdb.get('fundRequests');
+      const dup = Object.values(all || {}).some(r => r && String(r.tid) === tid && r.status !== 'Rejected');
+      if (dup) return res.status(400).json({ error: 'Ye TID pehle se istemal ho chuki hai.' });
+      await rtdb.push('fundRequests', { name, phone, amount, tid, status: 'Pending', at: new Date().toISOString() });
+      return res.status(200).json({ ok: true });
+    } catch (e) { return res.status(503).json({ error: 'Request nahi gayi — dobara try karo.' }); }
+  }
+
   // ---------- baaki sab actions: session chahiye ----------
   // Pehle server setup check (service account) — warna session check
   // ghalat 'Session khatam' dikhayega jab asal masla setup hai.
@@ -320,6 +339,29 @@ module.exports = async (req, res) => {
         }
       }
       return res.status(200).json({ ok: true, flagged, checked: list.length });
+    }
+
+    if (action === 'fundRequests') {
+      const all = await rtdb.get('fundRequests');
+      const list = Object.entries(all || {}).map(([k, v]) => ({ key: k, ...(v || {}) }));
+      list.sort((a, b) => String(b.key).localeCompare(String(a.key)));
+      return res.status(200).json({ requests: list });
+    }
+    if (action === 'fundAction') {
+      const id = String(body.id || '');
+      const decision = String(body.decision || '');
+      if (!id || !['Approved', 'Rejected'].includes(decision)) return res.status(400).json({ error: 'Ghalat request.' });
+      const r = await rtdb.get('fundRequests/' + id);
+      if (!r) return res.status(404).json({ error: 'Request nahi mili.' });
+      if (r.status !== 'Pending') return res.status(400).json({ error: 'Ye request pehle hi ' + r.status + ' hai.' });
+      if (decision === 'Approved') {
+        const result = await rtdb.transaction('saadWallet/balance', cur => (Number(cur || 0) + Math.round(Number(r.amount || 0))));
+        if (!result.committed) return res.status(503).json({ error: 'Balance update nahi hua — dobara try karo.' });
+      }
+      await rtdb.update('fundRequests/' + id, { status: decision, decidedAt: new Date().toISOString(), decidedBy: role });
+      await logAdmin(role, 'fund-' + decision.toLowerCase(), id, 'Rs ' + r.amount + ' TID ' + r.tid);
+      const bal = await rtdb.get('saadWallet/balance');
+      return res.status(200).json({ ok: true, balance: Number(bal || 0) });
     }
     return res.status(400).json({ error: 'Unknown action: ' + action });
   } catch (e) {
