@@ -144,15 +144,17 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 @media (prefers-reduced-motion: reduce){.splash{display:none}}
 </style>
 </head>
-<body><div id="saleScreen" style="position:fixed;inset:0;z-index:9999;background:radial-gradient(800px 500px at 50% 20%,rgba(225,29,46,.35),transparent),#070708;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;font-family:Arial,sans-serif">
-<div style="font-size:15px;letter-spacing:.35em;color:#ffb3ba">SMM PANEL</div>
-<h1 style="font-size:clamp(44px,11vw,96px);margin:10px 0;line-height:1">PANEL<br>FOR SALE</h1>
-<div style="font-size:clamp(26px,6vw,44px);font-weight:bold;color:#fbbf24">Price: Only Rs 3,000</div>
-<p style="color:#d6d6de;max-width:520px;line-height:1.7">Complete SMM Panel with Admin, wallet system and 250 services. Buy karne ke baad panel aap ke naam par convert kar diya jayega.</p>
-<a href="https://wa.me/923061601587?text=Assalamualaikum!%20Mujhe%20SMM%20Panel%20Rs%203000%20mein%20buy%20karna%20hai." style="background:#22c55e;color:#fff;text-decoration:none;font-weight:bold;padding:16px 30px;border-radius:999px;font-size:18px;margin-top:10px">💬 WhatsApp: 0306 1601587</a>
-</div>
 
 
+<div id="addFundModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px">
+<div style="background:#141419;color:#fff;border:1px solid #333;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
+<h2 style="margin:0 0 8px">Add Fund</h2>
+<p style="color:#c9c9d4;line-height:1.7">Balance add karne ke liye JazzCash par payment bhejo, phir screenshot WhatsApp par bhej do. Payment confirm hote hi balance add ho jayega.</p>
+<div style="font-size:26px;font-weight:bold;color:#fbbf24;margin:14px 0">0300 0851638</div>
+<div style="color:#c9c9d4">JazzCash — Muneer Ahmad</div>
+<a href="https://wa.me/923000851638?text=Assalamualaikum!%20Maine%20Add%20Fund%20ki%20payment%20bhej%20di%20hai,%20screenshot%20bhej%20raha%20hoon." style="display:inline-block;background:#22c55e;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;margin-top:18px">WhatsApp par screenshot bhejo</a>
+<br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:16px;background:none;border:1px solid #555;color:#fff;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
+</div></div>
 <div class="splash" id="splash" onclick="this.style.display='none'">
   <div class="splash-in">
     <div class="splash-team">SAAD JUTT<br>TEAM</div>
@@ -174,7 +176,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <a href="#faq">FAQ</a>
     </nav>
     <div class="head-right">
-      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
+      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><button class="btn small" id="addFundBtn" onclick="document.getElementById('addFundModal').style.display='flex'">Add Fund</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
       <span id="saadPendingBadge" class="badge" style="display:none;background:var(--red);color:#fff"></span>
       <span class="badge demo" id="modeBadge">DEMO MODE</span>
     </div>
