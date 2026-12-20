@@ -244,7 +244,6 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <button class="drawer-item" onclick="drawerGo('track')"><span class="di">◉</span>Orders History</button>
   <button class="drawer-item" onclick="closeDrawer();document.getElementById('addFundModal').style.display='flex'"><span class="di">▣</span>Add Funds</button>
   <button class="drawer-item" onclick="drawerGo('massorders')"><span class="di">▦</span>Mass Orders</button>
-  <button class="drawer-item" onclick="drawerGo('apisec')"><span class="di">⚿</span>API</button>
   <button class="drawer-item" onclick="drawerGo('refillsec')"><span class="di">♻</span>Refill</button>
   <button class="drawer-item" onclick="drawerGo('customerSec')"><span class="di">⇄</span>Transactions</button>
   <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:14px">Helpline (WhatsApp): <a href="https://wa.me/923000851638" target="_blank" style="color:#1d4ed8;font-weight:700">0300 0851638</a></p>
@@ -325,13 +324,6 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </section>
 
-  <section id="apisec" class="pub">
-    <h2 class="sec-h">API</h2>
-    <p class="sec-p">Apni API key banao aur apne system se balance, services aur order status check karo. Key kisi ko mat do — key wala tumhara balance dekh sakta hai.</p>
-    <button class="btn" onclick="genApiKey()">API Key Banao / Nayi Key</button>
-    <div id="apiKeyBox" style="margin-top:12px"></div>
-    <p style="color:var(--muted);font-size:13px;line-height:1.8;margin-top:10px">Endpoint: <b>/api/customer</b> (POST JSON)<br>Balance: {"action":"api","key":"TUMHARI_KEY","do":"balance"}<br>Services: {"action":"api","key":"TUMHARI_KEY","do":"services"}<br>Order status: {"action":"api","key":"TUMHARI_KEY","do":"status","order":"ORDER_ID"}</p>
-  </section>
 
   <section id="track" class="pub">
     <h2 class="sec-h">Order History</h2>
@@ -2128,12 +2120,6 @@ async function placeMassOrders(){
   }
   box.innerHTML=out.map(function(s){return '<div class="status-box">'+escHtml(s)+'</div>';}).join('');
   refreshCustomer();
-}
-function genApiKey(){
-  if(!window.custToken){openCustAuth();return;}
-  custApi({action:'genApiKey'}).then(function(d){
-    document.getElementById('apiKeyBox').innerHTML='<div class="status-box"><b>Tumhari API Key (sirf ek dafa dikhegi, copy kar lo):</b><br><span style="word-break:break-all">'+escHtml(d.apiKey)+'</span></div>';
-  }).catch(function(e){alert(e.message);});
 }
 
 function refreshCustomer() {
