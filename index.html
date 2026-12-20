@@ -2314,7 +2314,7 @@ function setCurrency(code){if(!window.CUR_RATES[code])return;window.curCode=code
 var sel=document.getElementById('currencySelect');if(sel)sel.value=code;
 if(typeof renderServices==='function')renderServices(typeof currentSvcFilter==='function'?currentSvcFilter():'all');
 if(typeof fillNewOrderServices==='function')fillNewOrderServices();
-if(typeof calcTotal==='function'&&window.currentSvc)calcTotal();
+if(typeof calcTotal==='function'&&typeof currentSvc!=='undefined'&&currentSvc)calcTotal();
 var u=window.custUser;if(u){var b=document.getElementById('custBalanceBadge');if(b)b.textContent=u.username+' • '+fmtCur(u.balance);
 var d=document.getElementById('custDashBalance');if(d)d.textContent=fmtCur(u.balance);}
 if(typeof updateDrawerUser==='function')updateDrawerUser();}
