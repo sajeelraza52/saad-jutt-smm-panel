@@ -152,6 +152,18 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 @keyframes splashIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion: reduce){.splash{display:none}}
+/* New Order Pak-style service dropdown */
+.svc-dd{position:relative;flex:1;min-width:280px;text-align:left}
+.svc-dd-btn{width:100%;padding:13px 40px 13px 14px;border:2px solid var(--gold);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.svc-dd-btn:after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:16px}
+.svc-dd-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(15,32,64,.18);max-height:340px;overflow:auto}
+.svc-dd-item{padding:11px 14px;font-size:14px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line);line-height:1.45}
+.svc-dd-item:last-child{border-bottom:none}
+.svc-dd-item:hover{background:#eaf2ff}
+.svc-dd-item.sel{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;font-weight:700}
+.no-field{display:flex;flex-direction:column;gap:6px;text-align:left}
+.no-field label{font-size:13px;font-weight:800;color:var(--gold2);letter-spacing:.4px}
+.no-field select{padding:13px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;min-width:190px}
 </style>
 </head>
 
@@ -249,11 +261,21 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <section id="neworder" class="pub">
     <h2 class="sec-h">New Order</h2>
     <p class="sec-p">Category chuno, service select karo, phir link aur quantity de kar order lagao.</p>
-    <div class="track">
-      <select id="noCategory" onchange="fillNewOrderServices()" style="padding:12px;border-radius:8px;background:#ffffff;color:var(--ink);border:1px solid var(--line)">
-        <option value="all">Sab Categories</option><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="yt">YouTube</option><option value="fb">Facebook</option><option value="wa">WhatsApp</option><option value="tg">Telegram</option>
-      </select>
-      <select id="noService" style="padding:12px;border-radius:8px;background:#ffffff;color:var(--ink);border:1px solid var(--line);max-width:100%"></select>
+    <div class="track" style="align-items:flex-end">
+      <div class="no-field">
+        <label for="noCategory">Category</label>
+        <select id="noCategory" onchange="fillNewOrderServices()">
+          <option value="all">Sab Categories</option><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="yt">YouTube</option><option value="fb">Facebook</option><option value="wa">WhatsApp</option><option value="tg">Telegram</option><option value="sc">Snapchat</option><option value="tw">Twitter / X</option><option value="li">LinkedIn</option>
+        </select>
+      </div>
+      <div class="no-field" style="flex:1;min-width:280px">
+        <label>Service</label>
+        <div class="svc-dd" id="svcDd">
+          <button type="button" class="svc-dd-btn" id="noServiceBtn" onclick="toggleSvcDd(event)">Service select karo</button>
+          <div class="svc-dd-list hidden" id="noServiceList"></div>
+          <input type="hidden" id="noService" value="">
+        </div>
+      </div>
       <button class="btn" onclick="openOrder(document.getElementById('noService').value)">Order Karo →</button>
     </div>
   </section>
@@ -890,7 +912,42 @@ function renderServices(filter) {
     '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + (avgText(s.fsId) ? '<br>' + avgText(s.fsId) : '') + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('') || '<p class="note">Is search se koi service nahi mili.</p>';
 }
-function fillNewOrderServices(){const c=document.getElementById('noCategory').value;document.getElementById('noService').innerHTML=SERVICES.filter(s=>c==='all'||s.plat===c).map(s=>'<option value="'+s.id+'">'+escHtml(s.platName)+' — '+escHtml(s.name)+' — Rs '+s.price+'/1000</option>').join('');}
+let noServiceSel = '';
+function svcOptionText(s) {
+  const price = (Math.round(s.price * 100) / 100).toLocaleString('en-PK', { minimumFractionDigits: Number.isInteger(s.price) ? 0 : 2, maximumFractionDigits: 2 });
+  const details = [];
+  if (s.note && s.note !== s.category) details.push(s.note);
+  if (s.max) details.push('Max ' + Number(s.max).toLocaleString('en-PK'));
+  if (s.refill) details.push('Refill');
+  return s.fsId + ' - ' + s.name + (details.length ? ' | ' + details.join(' | ') : '') + ' Rs' + price + (s.pack ? '/pack' : '/1000');
+}
+function fillNewOrderServices() {
+  const c = document.getElementById('noCategory').value;
+  const list = SERVICES.filter(s => c === 'all' || s.plat === c);
+  if (!list.some(s => s.id === noServiceSel)) noServiceSel = list.length ? list[0].id : '';
+  document.getElementById('noService').value = noServiceSel;
+  const sel = list.find(s => s.id === noServiceSel);
+  document.getElementById('noServiceBtn').textContent = sel ? svcOptionText(sel) : 'Is category mein koi service nahi';
+  document.getElementById('noServiceList').innerHTML = list.length ? list.map(s =>
+    '<div class="svc-dd-item' + (s.id === noServiceSel ? ' sel' : '') + '" onclick="selectNoService(\'' + s.id + '\')">' + escHtml(svcOptionText(s)) + '</div>').join('')
+    : '<div class="svc-dd-item">Is category mein koi service nahi</div>';
+}
+function selectNoService(id) {
+  noServiceSel = id;
+  fillNewOrderServices();
+  document.getElementById('noServiceList').classList.add('hidden');
+}
+function toggleSvcDd(e) {
+  e.stopPropagation();
+  const list = document.getElementById('noServiceList');
+  list.classList.toggle('hidden');
+  const sel = list.querySelector('.svc-dd-item.sel');
+  if (sel && !list.classList.contains('hidden')) sel.scrollIntoView({ block: 'center' });
+}
+document.addEventListener('click', e => {
+  const dd = document.getElementById('svcDd');
+  if (dd && !dd.contains(e.target)) document.getElementById('noServiceList').classList.add('hidden');
+});
 function loadSyncedServices(cb) {
   fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncedServices' }) })
     .then(r => r.json()).then(d => {
