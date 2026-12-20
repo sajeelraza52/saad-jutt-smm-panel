@@ -489,14 +489,44 @@ module.exports = async (req, res) => {
       const r = await rtdb.get('fundRequests/' + id);
       if (!r) return res.status(404).json({ error: 'Request nahi mili.' });
       if (r.status !== 'Pending') return res.status(400).json({ error: 'Ye request pehle hi ' + r.status + ' hai.' });
+      let balance = null;
       if (decision === 'Approved') {
-        const result = await rtdb.transaction('saadWallet/balance', cur => (Number(cur || 0) + Math.round(Number(r.amount || 0))));
+        // Customer ki request ho to usi customer ka balance badhao,
+        // warna purana tareeqa (Saad wallet) — guest flow waisa hi hai.
+        const path = r.customer ? ('customers/' + r.customer + '/balance') : 'saadWallet/balance';
+        const result = await rtdb.transaction(path, cur => (Number(cur || 0) + Math.round(Number(r.amount || 0))));
         if (!result.committed) return res.status(503).json({ error: 'Balance update nahi hua — dobara try karo.' });
+        balance = Number(result.value || 0);
       }
       await rtdb.update('fundRequests/' + id, { status: decision, decidedAt: new Date().toISOString(), decidedBy: role });
-      await logAdmin(role, 'fund-' + decision.toLowerCase(), id, 'Rs ' + r.amount + ' TID ' + r.tid);
-      const bal = await rtdb.get('saadWallet/balance');
-      return res.status(200).json({ ok: true, balance: Number(bal || 0) });
+      await logAdmin(role, 'fund-' + decision.toLowerCase(), id, 'Rs ' + r.amount + ' TID ' + r.tid + (r.customer ? ' customer ' + r.customer : ''));
+      if (balance === null) balance = Number(await rtdb.get('saadWallet/balance') || 0);
+      return res.status(200).json({ ok: true, balance, customer: r.customer || null });
+    }
+    if (action === 'customers') {
+      const all = await rtdb.get('customers');
+      const list = Object.values(all || {}).map(u => ({
+        username: u.username, email: u.email, phone: u.phone || '',
+        balance: Number(u.balance || 0), createdAt: u.createdAt || ''
+      })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      return res.status(200).json({ customers: list });
+    }
+    if (action === 'customerBalance') {
+      const uname = String(body.username || '').trim().toLowerCase();
+      const delta = Math.round(Number(body.delta));
+      if (!/^[a-z0-9_]{3,20}$/.test(uname) || !isFinite(delta) || delta === 0) {
+        return res.status(400).json({ error: 'Username aur amount (add ke liye +, kam karne ke liye -) likho.' });
+      }
+      const cust = await rtdb.get('customers/' + uname);
+      if (!cust) return res.status(404).json({ error: 'Customer nahi mila.' });
+      const result = await rtdb.transaction('customers/' + uname + '/balance', cur => {
+        const next = Number(cur || 0) + delta;
+        if (next < 0) return; // balance negative nahi hoga
+        return next;
+      });
+      if (!result.committed) return res.status(400).json({ error: 'Balance itna kam nahi ho sakta — customer ka balance Rs ' + Number(cust.balance || 0) + ' hai.' });
+      await logAdmin(role, 'customer-balance', uname, (delta > 0 ? '+' : '') + 'Rs ' + delta + ' — naya balance Rs ' + result.value);
+      return res.status(200).json({ ok: true, username: uname, balance: Number(result.value || 0) });
     }
     return res.status(400).json({ error: 'Unknown action: ' + action });
   } catch (e) {

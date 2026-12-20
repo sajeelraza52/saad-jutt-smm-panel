@@ -178,6 +178,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 <input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
 <input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
 <input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
+<select id="fundMethod" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040"><option>JazzCash</option><option>EasyPaisa</option></select>
 <input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
 <div id="fundMsg" style="min-height:20px;font-size:14px;margin-bottom:10px"></div>
 <button id="fundSubmitBtn" onclick="submitFundRequest()" style="width:100%;background:#22c55e;color:#fff;border:none;font-weight:bold;padding:15px;border-radius:999px;cursor:pointer;font-size:16px">Balance Add Karo</button>
@@ -204,7 +205,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <a href="#faq">FAQ</a>
     </nav>
     <div class="head-right">
-      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><button class="btn small" id="addFundBtn" onclick="document.getElementById('addFundModal').style.display='flex'">Add Fund</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
+      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><span class="badge hidden" id="custBalanceBadge" style="background:#eaf2ff;color:#1d4ed8;border-color:#2563eb"></span><button class="btn small" id="custAuthBtn" onclick="openCustAuth()">Login / Register</button><button class="btn ghost small hidden" id="custLogoutBtn" onclick="custLogout()">Logout</button><button class="btn small" id="addFundBtn" onclick="document.getElementById('addFundModal').style.display='flex'">Add Fund</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
       <span id="saadPendingBadge" class="badge" style="display:none;background:var(--red);color:#fff"></span>
       <span class="badge demo" id="modeBadge">DEMO MODE</span>
     </div>
@@ -278,6 +279,25 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       </div>
       <button class="btn" onclick="openOrder(document.getElementById('noService').value)">Order Karo →</button>
     </div>
+  </section>
+
+  <section id="customerSec" class="pub hidden">
+    <h2 class="sec-h">Mera Account</h2>
+    <p class="sec-p" id="custWelcome">Assalam o Alaikum!</p>
+    <div class="dash-cards">
+      <div class="dash-card"><div class="lbl"><span class="ico">👛</span>My Balance</div><div class="val" id="custDashBalance">Rs 0</div></div>
+      <div class="dash-card"><div class="lbl"><span class="ico">🪙</span>Amount Spent</div><div class="val" id="custDashSpent">Rs 0</div></div>
+      <div class="dash-card"><div class="lbl"><span class="ico">📦</span>My Orders</div><div class="val" id="custDashOrders">0</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn small" onclick="document.getElementById('addFundModal').style.display='flex'">Add Funds</button>
+      <button class="btn ghost small" onclick="refreshCustomer()">↻ Refresh</button>
+    </div>
+    <h3 style="margin:18px 0 8px">Order History — mere orders</h3>
+    <p style="color:var(--muted);font-size:13px;line-height:1.8"><b>Pending</b> = order mil gaya hai lekin kaam abhi shuru nahi hua<br><b>In Progress</b> = kaam shuru ho gaya hai aur delivery jaari hai<br><b>Completed</b> = order mukammal deliver ho gaya hai</p>
+    <div id="custOrdersBox"><p class="note">Abhi koi order nahi.</p></div>
+    <h3 style="margin:18px 0 8px">Add Funds Requests</h3>
+    <div id="custFundsBox"><p class="note">Abhi koi request nahi.</p></div>
   </section>
 
   <section id="track" class="pub">
@@ -420,6 +440,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
         <button class="btn small" onclick="savePaymentSettings()">Payment Numbers Save Karo</button>
       </div>
     </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Customers — registered users</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Har customer ka balance yahan se add ya kam kar sakte ho. Add Funds approve karne par customer ka balance khud badh jata hai.</p>
+      <button class="btn small" onclick="loadCustomers()">Customers Dekho</button>
+      <div id="customersBox" style="margin-top:10px"></div>
+    </div>
     <div id="fundReqBox" style="margin-bottom:16px"></div><div class="admin-list" id="saadAdminList"></div>
   </section>
 
@@ -490,6 +516,30 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       </div>
       <p class="oid">Order ID <b id="oid2"></b> sambhaal kar rakho — isi se track karoge.</p>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="custModal">
+  <div class="box">
+    <button class="close-x" onclick="document.getElementById('custModal').classList.remove('open')">✕</button>
+    <h3 id="custModalTitle">Customer Login</h3>
+    <p class="sub">Account bana kar balance add karo, order balance se katega aur Order History yahin milegi.</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn small" id="custTabLogin" onclick="custAuthMode('login')">Login</button>
+      <button class="btn ghost small" id="custTabRegister" onclick="custAuthMode('register')">Register</button>
+    </div>
+    <label>Username</label>
+    <input class="fld" id="custUsername" placeholder="username (abc, number, _)">
+    <div id="custRegisterFields" class="hidden">
+      <label>Email</label>
+      <input class="fld" id="custEmail" type="email" placeholder="apki@email.com">
+      <label>WhatsApp Number</label>
+      <input class="fld" id="custPhone" placeholder="03XX XXXXXXX">
+    </div>
+    <label>Password</label>
+    <input class="fld" id="custPassword" type="password" placeholder="Password (kam az kam 6 characters)">
+    <div id="custMsg" style="min-height:20px;font-size:14px;margin:8px 0"></div>
+    <button class="btn" style="width:100%" id="custSubmitBtn" onclick="custSubmit()">Login Karo</button>
   </div>
 </div>
 
@@ -1104,7 +1154,8 @@ function placeOrder() {
   if (!link) { alert('Link likhna zaroori hai — kis profile/video par chahiye?'); return; }
   const lc = linkCheck(currentSvc, link);
   if (!lc.ok) { alert(lc.msg); return; }
-  if (!name || !phone) { alert('Apna naam aur WhatsApp number likho.'); return; }
+  if (!window.custToken && (!name || !phone)) { alert('Apna naam aur WhatsApp number likho.'); return; }
+  if (window.custToken) { custPlaceOrder(calc, link, commentsText); return; }
   const order = {
     service: currentSvc.name,
     serviceId: currentSvc.id,
@@ -1855,6 +1906,7 @@ async function checkBalance() {
 
 <script>
 function submitFundRequest(){
+  if (window.custToken) { custAddFunds(); return; }
   var name=document.getElementById('fundName').value.trim();
   var phone=document.getElementById('fundPhone').value.trim();
   var amount=Number(document.getElementById('fundAmount').value);
@@ -1897,6 +1949,142 @@ function fundDecision(id,decision){
     var b=document.getElementById('saadMyBalanceBox');if(b)b.textContent='Mera Balance: Rs '+Number(d.balance||0).toLocaleString('en-PK');
   }).catch(function(e){alert(e.message||'Nahi hua — dobara try karo.');});
 }
+</script>
+
+<script>
+// ---------- Customer login system ----------
+window.custToken = null;
+window.custUser = null;
+let custMode = 'login';
+try { window.custToken = localStorage.getItem('cust_token') || null; } catch (e) {}
+function custApi(body) {
+  return fetch('/api/customer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(window.custToken ? { 'Authorization': 'Bearer ' + window.custToken } : {}) },
+    body: JSON.stringify(body)
+  }).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Server se rabta nahi hua.'); return d; });
+}
+function openCustAuth() { document.getElementById('custModal').classList.add('open'); custAuthMode('login'); }
+function custAuthMode(mode) {
+  custMode = mode;
+  document.getElementById('custRegisterFields').classList.toggle('hidden', mode !== 'register');
+  document.getElementById('custModalTitle').textContent = mode === 'register' ? 'Customer Register' : 'Customer Login';
+  document.getElementById('custSubmitBtn').textContent = mode === 'register' ? 'Account Banao' : 'Login Karo';
+  document.getElementById('custTabLogin').className = 'btn small' + (mode === 'login' ? '' : ' ghost');
+  document.getElementById('custTabRegister').className = 'btn small' + (mode === 'register' ? '' : ' ghost');
+  document.getElementById('custMsg').textContent = '';
+}
+function custSubmit() {
+  const msg = document.getElementById('custMsg');
+  const body = custMode === 'register'
+    ? { action: 'register', username: document.getElementById('custUsername').value.trim(), email: document.getElementById('custEmail').value.trim(), phone: document.getElementById('custPhone').value.trim(), password: document.getElementById('custPassword').value }
+    : { action: 'login', username: document.getElementById('custUsername').value.trim(), password: document.getElementById('custPassword').value };
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Thoda intezaar...';
+  custApi(body).then(d => {
+    window.custToken = d.token;
+    try { localStorage.setItem('cust_token', d.token); } catch (e) {}
+    document.getElementById('custModal').classList.remove('open');
+    refreshCustomer();
+    alert('Assalam o Alaikum ' + d.user.username + '! Login ho gaya. Balance: Rs ' + Number(d.user.balance).toLocaleString('en-PK'));
+  }).catch(e => { msg.style.color = '#dc2626'; msg.textContent = e.message; });
+}
+function custLogout() {
+  window.custToken = null; window.custUser = null;
+  try { localStorage.removeItem('cust_token'); } catch (e) {}
+  renderCustomer(null, [], []);
+}
+function statusMeaningTxt(s) {
+  if (s === 'Pending') return 'order mil gaya hai lekin kaam abhi shuru nahi hua';
+  if (s === 'In Progress') return 'kaam shuru ho gaya hai aur delivery jaari hai';
+  if (s === 'Completed') return 'order mukammal deliver ho gaya hai';
+  return '';
+}
+function renderCustomer(user, orders, funds) {
+  window.custUser = user;
+  const logged = !!user;
+  document.getElementById('customerSec').classList.toggle('hidden', !logged);
+  document.getElementById('custAuthBtn').classList.toggle('hidden', logged);
+  document.getElementById('custLogoutBtn').classList.toggle('hidden', !logged);
+  const badge = document.getElementById('custBalanceBadge');
+  badge.classList.toggle('hidden', !logged);
+  if (!logged) return;
+  badge.textContent = user.username + ' • Rs ' + Number(user.balance).toLocaleString('en-PK');
+  document.getElementById('custWelcome').textContent = 'Assalam o Alaikum ' + user.username + ' — tumhara balance Rs ' + Number(user.balance).toLocaleString('en-PK') + ' hai.';
+  document.getElementById('custDashBalance').textContent = 'Rs ' + Number(user.balance).toLocaleString('en-PK');
+  document.getElementById('custDashSpent').textContent = 'Rs ' + orders.reduce((s, o) => s + (Number(o.total) || 0), 0).toLocaleString('en-PK');
+  document.getElementById('custDashOrders').textContent = orders.length.toLocaleString('en-PK');
+  document.getElementById('custOrdersBox').innerHTML = orders.length ? orders.map(o =>
+    '<div class="status-box"><b>Order ID:</b> ' + escHtml(o.id) +
+    '<br><b>Tareekh:</b> ' + escHtml(String(o.createdAt || '').slice(0, 10)) +
+    '<br><b>Service:</b> ' + displayServiceName(o) +
+    '<br><b>Link:</b> ' + escHtml(o.link || '-') +
+    '<br><b>Quantity:</b> ' + Number(o.qty || 0).toLocaleString('en-PK') + ' • <b>Charge:</b> Rs ' + Number(o.total || 0).toLocaleString('en-PK') +
+    '<br><b>Status:</b> ' + escHtml(o.status) + (statusMeaningTxt(o.status) ? ' — ' + statusMeaningTxt(o.status) : '') +
+    '<br><b>Remaining:</b> ' + (typeof o.remains === 'number' ? o.remains.toLocaleString('en-PK') : '-') + '</div>').join('')
+    : '<p class="note">Abhi koi order nahi. New Order se pehla order lagao.</p>';
+  document.getElementById('custFundsBox').innerHTML = funds.length ? funds.map(f =>
+    '<div class="status-box"><b>Rs ' + Number(f.amount || 0).toLocaleString('en-PK') + '</b> — ' + escHtml(f.method || 'JazzCash') +
+    ' • TID: ' + escHtml(f.tid) + '<br>Status: <b>' + escHtml(f.status) + '</b>' +
+    (f.status === 'Pending' ? ' — Admin approve karega to balance add ho jayega.' : '') + '</div>').join('')
+    : '<p class="note">Abhi koi request nahi.</p>';
+  const fn = document.getElementById('fundName'); if (fn && !fn.value) fn.value = user.username;
+  const fp = document.getElementById('fundPhone'); if (fp && !fp.value) fp.value = user.phone || '';
+}
+function refreshCustomer() {
+  if (!window.custToken) { renderCustomer(null, [], []); return; }
+  custApi({ action: 'me' }).then(d => renderCustomer(d.user, d.orders || [], d.funds || []))
+    .catch(() => { window.custToken = null; try { localStorage.removeItem('cust_token'); } catch (e) {} renderCustomer(null, [], []); });
+}
+function custAddFunds() {
+  var amount = Number(document.getElementById('fundAmount').value);
+  var tid = document.getElementById('fundTid').value.trim();
+  var method = document.getElementById('fundMethod').value;
+  var msg = document.getElementById('fundMsg');
+  if (!tid || !amount || amount <= 0) { msg.style.color = '#dc2626'; msg.textContent = 'Amount aur TID dono likho.'; return; }
+  var btn = document.getElementById('fundSubmitBtn'); btn.disabled = true; btn.textContent = 'Bhej raha hai...';
+  custApi({ action: 'addFunds', amount: amount, tid: tid, method: method }).then(() => {
+    btn.disabled = false; btn.textContent = 'Balance Add Karo';
+    msg.style.color = '#16a34a'; msg.textContent = 'Request mil gayi! Admin approve karega to tumhara balance add ho jayega.';
+    refreshCustomer();
+  }).catch(e => { btn.disabled = false; btn.textContent = 'Balance Add Karo'; msg.style.color = '#dc2626'; msg.textContent = e.message; });
+}
+function custPlaceOrder(calc, link, commentsText) {
+  custApi({ action: 'placeOrder', serviceId: currentSvc.id, serviceName: currentSvc.name, link: link, qty: calc.qty, comments: commentsText })
+    .then(d => {
+      closeOrder();
+      refreshCustomer();
+      alert('Order lag gaya ✅ Order ID: ' + d.orderId + '\nCharge: Rs ' + Number(d.charge).toLocaleString('en-PK') + '\nBaqi balance: Rs ' + Number(d.balance).toLocaleString('en-PK') + '\nStatus Mera Account mein dekho.');
+      document.getElementById('customerSec').scrollIntoView({ behavior: 'smooth' });
+    }).catch(e => alert(e.message));
+}
+// ---------- Admin: customers list ----------
+function loadCustomers() {
+  var box = document.getElementById('customersBox');
+  box.innerHTML = 'Load ho raha hai...';
+  adminApi({ action: 'customers' }).then(function (d) {
+    var list = d.customers || [];
+    if (!list.length) { box.innerHTML = '<p class="note">Abhi koi customer register nahi hua.</p>'; return; }
+    box.innerHTML = list.map(function (u) {
+      return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px">' +
+        '<b>' + escHtml(u.username) + '</b> — ' + escHtml(u.email) + (u.phone ? ' • ' + escHtml(u.phone) : '') +
+        '<br>Balance: <b>Rs ' + Number(u.balance).toLocaleString('en-PK') + '</b>' +
+        '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn small" onclick="custBalanceAdjust(\'' + u.username + '\',1)">+ Balance Add</button>' +
+        '<button class="btn ghost small" onclick="custBalanceAdjust(\'' + u.username + '\',-1)">− Balance Kam</button></div></div>';
+    }).join('');
+  }).catch(function (e) { box.innerHTML = 'Customers load nahi hue.'; });
+}
+function custBalanceAdjust(username, sign) {
+  var amt = prompt(username + ' ka balance kitna ' + (sign > 0 ? 'add' : 'kam') + ' karna hai? (Rs)');
+  if (amt === null) return;
+  var delta = Math.round(Number(amt)) * sign;
+  if (!delta) { alert('Sahi amount likho.'); return; }
+  adminApi({ action: 'customerBalance', username: username, delta: delta }).then(function (d) {
+    alert(username + ' ka naya balance: Rs ' + Number(d.balance).toLocaleString('en-PK'));
+    loadCustomers();
+  }).catch(function (e) { alert(adminApiErr(e)); });
+}
+refreshCustomer();
 </script>
 </body>
 </html>
