@@ -228,37 +228,6 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </div>
 
-  <section id="services" class="pub" style="padding-top:10px">
-    <div class="sec-head">
-      <h2 class="sec-h">Services</h2>
-      <p class="sec-p"><span id="svcCountTxt">250 services</span> — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
-    </div>
-  <div class="plat-row" id="filters">
-    <button class="plat-btn all on" data-p="all" title="All Services">ALL</button>
-    <button class="plat-btn" data-p="ig" title="Instagram" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">◎</button>
-    <button class="plat-btn" data-p="tt" title="TikTok" style="background:#000">♪</button>
-    <button class="plat-btn" data-p="yt" title="YouTube" style="background:#ff0000">▶</button>
-    <button class="plat-btn" data-p="fb" title="Facebook" style="background:#1877f2">f</button>
-    <button class="plat-btn" data-p="tg" title="Telegram" style="background:#229ed9">✈</button>
-    <button class="plat-btn" data-p="tw" title="X" style="background:#000">𝕏</button>
-    <button class="plat-btn" data-p="wa" title="WhatsApp" style="background:#25d366">☎</button>
-  </div>
-  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
-  <div class="grid" id="svcGrid"></div>
-  </section>
-
-  <section id="how" class="pub">
-    <div class="sec-head">
-      <h2 class="sec-h">Kaise Kaam Karta Hai</h2>
-      <p class="sec-p">3 asaan steps — 2 minute mein order complete.</p>
-    </div>
-    <div class="steps">
-      <div class="step"><span class="num">1</span><h4>Service chuno aur order karo</h4><p>Platform aur service select karo, quantity aur link likho — total price khud nikal aayegi.</p></div>
-      <div class="step"><span class="num">2</span><h4>JazzCash se pay karo</h4><p><span class="payJazzNumber">0300 0851638</span> (<span class="payJazzName">Muneer Ahmad</span>) par payment bhejo aur screenshot WhatsApp 0300 0851638 par send karo.</p></div>
-      <div class="step"><span class="num">3</span><h4>Order start — live track karo</h4><p>Payment confirm hote hi order provider ko bhej diya jata hai. Apni Order ID se status live dekho.</p></div>
-    </div>
-  </section>
-
   <section id="neworder" class="pub">
     <h2 class="sec-h">New Order</h2>
     <p class="sec-p">Category chuno, service select karo, phir link aur quantity de kar order lagao.</p>
@@ -309,6 +278,37 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <button class="btn" onclick="trackOrder()">Track Order</button>
     </div>
     <div id="trackResult"></div>
+  </section>
+
+  <section id="services" class="pub" style="padding-top:10px">
+    <div class="sec-head">
+      <h2 class="sec-h">Services</h2>
+      <p class="sec-p"><span id="svcCountTxt">250 services</span> — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
+    </div>
+  <div class="plat-row" id="filters">
+    <button class="plat-btn all on" data-p="all" title="All Services">ALL</button>
+    <button class="plat-btn" data-p="ig" title="Instagram" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">◎</button>
+    <button class="plat-btn" data-p="tt" title="TikTok" style="background:#000">♪</button>
+    <button class="plat-btn" data-p="yt" title="YouTube" style="background:#ff0000">▶</button>
+    <button class="plat-btn" data-p="fb" title="Facebook" style="background:#1877f2">f</button>
+    <button class="plat-btn" data-p="tg" title="Telegram" style="background:#229ed9">✈</button>
+    <button class="plat-btn" data-p="tw" title="X" style="background:#000">𝕏</button>
+    <button class="plat-btn" data-p="wa" title="WhatsApp" style="background:#25d366">☎</button>
+  </div>
+  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+  <div class="grid" id="svcGrid"></div>
+  </section>
+
+  <section id="how" class="pub">
+    <div class="sec-head">
+      <h2 class="sec-h">Kaise Kaam Karta Hai</h2>
+      <p class="sec-p">3 asaan steps — 2 minute mein order complete.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><h4>Service chuno aur order karo</h4><p>Platform aur service select karo, quantity aur link likho — total price khud nikal aayegi.</p></div>
+      <div class="step"><span class="num">2</span><h4>JazzCash se pay karo</h4><p><span class="payJazzNumber">0300 0851638</span> (<span class="payJazzName">Muneer Ahmad</span>) par payment bhejo aur screenshot WhatsApp 0300 0851638 par send karo.</p></div>
+      <div class="step"><span class="num">3</span><h4>Order start — live track karo</h4><p>Payment confirm hote hi order provider ko bhej diya jata hai. Apni Order ID se status live dekho.</p></div>
+    </div>
   </section>
 
   <section class="pub">
