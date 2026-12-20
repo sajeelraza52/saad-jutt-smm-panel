@@ -1647,9 +1647,8 @@ async function checkSaadProviderBalance() {
     if (data.balance === undefined || data.balance === null) { box.textContent = 'Balance nahi mila: ' + (data.error || 'provider ne jawab nahi diya'); return; }
     const bal = parseFloat(data.balance);
     const cur = String(data.currency || '').toUpperCase();
-    if (cur === 'PKR' || cur === 'RS') box.textContent = 'Main Provider Balance: Rs ' + Math.round(bal).toLocaleString('en-PK');
-    else if (cur === 'USD') box.textContent = 'Main Provider Balance: $' + bal.toFixed(2) + ' (lagbhag Rs ' + Math.round(bal * USD_TO_PKR).toLocaleString('en-PK') + ', 1 USD = Rs ' + USD_TO_PKR + ')';
-    else box.textContent = 'Main Provider Balance: ' + data.balance + (cur ? ' ' + cur : '');
+    const pkr = (cur === 'PKR' || cur === 'RS') ? bal : bal * USD_TO_PKR;
+    box.textContent = 'Main Provider Balance: Rs ' + Math.round(pkr).toLocaleString('en-PK');
   } catch (e) { box.textContent = 'Balance nahi mila — provider API check karo.'; }
 }
 function applyMargin() {
