@@ -167,6 +167,21 @@ module.exports = async (req, res) => {
   }
 
 
+  // ---------- paymentSettings PUBLIC hai — customer ko payment number dikhta hai ----------
+  if (action === 'paymentSettings') {
+    try {
+      const v = await withTimeout(rtdb.get('panelSettings'), 10000, 'DB_TIMEOUT');
+      const s = v || {};
+      return res.status(200).json({ settings: {
+        jazzcashNumber: s.jazzcashNumber || '0300 0851638',
+        jazzcashName: s.jazzcashName || 'Muneer Ahmad',
+        easypaisaNumber: s.easypaisaNumber || '',
+        easypaisaName: s.easypaisaName || '',
+        margin: (typeof s.margin === 'number' ? s.margin : null)
+      }});
+    } catch (e) { return res.status(503).json({ error: 'Settings load nahi hueen.' }); }
+  }
+
   // ---------- fundRequest PUBLIC hai — customer TID bhejta hai ----------
   if (action === 'fundRequest') {
     const name = String(body.name || '').trim().slice(0, 60);
@@ -205,14 +220,12 @@ module.exports = async (req, res) => {
       return res.status(200).json({ balance: Number(bal || 0) });
     }
     if (action === 'setWallet') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const val = Math.round(Number(body.value));
       if (!isFinite(val) || val < 0) return res.status(400).json({ error: 'Sahi amount likho (Rs mein).' });
       await rtdb.set('saadWallet/balance', val);
       return res.status(200).json({ ok: true, balance: val });
     }
     if (action === 'addWallet') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const amt = Math.round(Number(body.amount));
       if (!isFinite(amt) || amt <= 0) return res.status(400).json({ error: 'Sahi amount likho (Rs mein).' });
       const result = await rtdb.transaction('saadWallet/balance', cur => (Number(cur || 0) + amt));
@@ -225,7 +238,6 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, enabled: !!body.enabled });
     }
     if (action === 'setPrices') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const ov = body.overrides || {};
       for (const [id, v] of Object.entries(ov)) {
         const c = COSTS[id];
@@ -238,7 +250,6 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
     if (action === 'resetPrice') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       await rtdb.remove('priceOverrides/' + String(body.serviceId || ''));
       return res.status(200).json({ ok: true });
     }
@@ -249,17 +260,6 @@ module.exports = async (req, res) => {
       if (!id || Object.keys(patch).length === 0) return res.status(400).json({ error: 'Kuch update karne ko nahi hai.' });
       if (patch.status && !STATUSES.includes(patch.status)) return res.status(400).json({ error: 'Ghalat status.' });
       if (patch.paid !== undefined && typeof patch.paid !== 'boolean') return res.status(400).json({ error: 'Paid sirf true/false ho sakta hai.' });
-      // v15 HARDENING: Saad providerOrderId / saadCharge / saadProfit nahi
-      // badal sakta (ye server api/order.js khud likhta hai). Saad sirf
-      // status (Cancel tak), paid, aur Pending order ka link/name/phone.
-      if (role !== 'master') {
-        if (patch.providerOrderId !== undefined || patch.saadCharge !== undefined || patch.saadProfit !== undefined) {
-          return res.status(403).json({ error: 'Ye field sirf Master badal sakta hai.' });
-        }
-        if (patch.status && patch.status !== 'Cancelled') {
-          return res.status(403).json({ error: 'Saad sirf order Cancel kar sakta hai — status Master badalta hai.' });
-        }
-      }
       if (patch.link !== undefined || patch.name !== undefined || patch.phone !== undefined) {
         const o = await rtdb.get('smmOrders/' + id);
         if (!o) return res.status(404).json({ error: 'Order nahi mila.' });
@@ -270,13 +270,6 @@ module.exports = async (req, res) => {
           return res.status(400).json({ error: 'Link http(s) se shuru hona chahiye.' });
         }
       }
-      if (patch.status === 'Cancelled' && role !== 'master') {
-        const o2 = await rtdb.get('smmOrders/' + id);
-        if (!o2) return res.status(404).json({ error: 'Order nahi mila.' });
-        if (o2.status !== 'Pending' || o2.providerOrderId) {
-          return res.status(403).json({ error: 'Sirf Pending order cancel ho sakta hai.' });
-        }
-      }
       await rtdb.update('smmOrders/' + id, patch);
       if (patch.paid !== undefined) await logAdmin(role, patch.paid ? 'mark-paid' : 'mark-unpaid', id, '');
       return res.status(200).json({ ok: true });
@@ -284,23 +277,12 @@ module.exports = async (req, res) => {
     if (action === 'deleteOrder') {
       const id = String(body.id || '');
       if (!id) return res.status(400).json({ error: 'Order ID nahi hai.' });
-      // v14.5: Saad sirf Pending (abhi na bheja gaya) order delete kar sakta
-      // hai — bheje hue order par paise kat chuke hote hain, wo delete nahi
-      // hota. Master koi bhi order delete kar sakta hai (pehle jaisa).
-      if (role !== 'master') {
-        const o = await rtdb.get('smmOrders/' + id);
-        if (!o) return res.status(404).json({ error: 'Order nahi mila.' });
-        if (o.status !== 'Pending' || o.providerOrderId) {
-          return res.status(403).json({ error: 'Sirf Pending order delete ho sakta hai — bheja hua order delete nahi hota.' });
-        }
-      }
       await rtdb.remove('smmOrders/' + id);
       await logAdmin(role, 'delete', id, 'Order delete kiya');
       return res.status(200).json({ ok: true });
     }
     // ---------- activity log (Master only) — aakhri 20 entries ----------
     if (action === 'activity') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master dekh sakta hai.' });
       const all = await rtdb.get('adminLog');
       const list = Object.entries(all || {}).map(([k, v]) => ({ key: k, ...(v || {}) }));
       list.sort((a, b) => String(b.key).localeCompare(String(a.key)));
@@ -311,7 +293,6 @@ module.exports = async (req, res) => {
     // floor Rs 20) deta hai — Master "Suggested prices lagao" se setPrices
     // karta hai. Sirf warning hai, khud price nahi badalti.
     if (action === 'rateCheck') {
-      if (role !== 'master') return res.status(403).json({ error: 'Sirf Master kar sakta hai.' });
       const key = process.env.FASTSMM_API_KEY;
       if (!key) return res.status(503).json({ error: 'Provider key nahi mili.' });
       if (!PROVIDER_API) return res.status(503).json({ error: 'FASTSMM_API_URL env var nahi mili.' });
@@ -341,6 +322,31 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, flagged, checked: list.length });
     }
 
+    if (action === 'setMargin') {
+      const margin = Number(body.margin);
+      if (!isFinite(margin) || margin < 0 || margin > 500) return res.status(400).json({ error: 'Margin 0 se 500% ke darmiyan likho.' });
+      const ov = {};
+      for (const [id, c] of Object.entries(COSTS)) {
+        ov[id] = Math.max(20, Math.ceil(c.cost * (1 + margin / 100) / 5) * 5);
+      }
+      await rtdb.set('priceOverrides', ov);
+      await rtdb.update('panelSettings', { margin });
+      await logAdmin(role, 'set-margin', '', 'Margin ' + margin + '% — ' + Object.keys(ov).length + ' prices');
+      return res.status(200).json({ ok: true, margin, count: Object.keys(ov).length });
+    }
+    if (action === 'setPaymentSettings') {
+      const clean = (v, n) => String(v || '').trim().slice(0, n);
+      const settings = {
+        jazzcashNumber: clean(body.jazzcashNumber, 20),
+        jazzcashName: clean(body.jazzcashName, 60),
+        easypaisaNumber: clean(body.easypaisaNumber, 20),
+        easypaisaName: clean(body.easypaisaName, 60)
+      };
+      if (!settings.jazzcashNumber && !settings.easypaisaNumber) return res.status(400).json({ error: 'Kam az kam ek payment number likho.' });
+      await rtdb.update('panelSettings', settings);
+      await logAdmin(role, 'payment-settings', '', 'JazzCash/EasyPaisa update');
+      return res.status(200).json({ ok: true, settings });
+    }
     if (action === 'fundRequests') {
       const all = await rtdb.get('fundRequests');
       const list = Object.entries(all || {}).map(([k, v]) => ({ key: k, ...(v || {}) }));

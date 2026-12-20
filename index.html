@@ -150,8 +150,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 <div style="background:#141419;color:#fff;border:1px solid #333;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
 <h2 style="margin:0 0 8px">Add Fund</h2>
 <p style="color:#c9c9d4;line-height:1.7">Pehle JazzCash par payment bhejo, phir neeche apni details aur TID likho — balance add ho jayega.</p>
-<div style="font-size:26px;font-weight:bold;color:#fbbf24;margin:12px 0 2px">0300 0851638</div>
-<div style="color:#c9c9d4;margin-bottom:16px">JazzCash — Muneer Ahmad</div>
+<div class="payJazzNumber" style="font-size:26px;font-weight:bold;color:#fbbf24;margin:12px 0 2px">0300 0851638</div>
+<div style="color:#c9c9d4;margin-bottom:6px">JazzCash — <span class="payJazzName">Muneer Ahmad</span></div>
+<div class="payEasyWrap" style="display:none;color:#c9c9d4;margin-bottom:16px">EasyPaisa: <b class="payEasyNumber"></b> — <span class="payEasyName"></span></div>
 <input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
 <input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
 <input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
@@ -233,7 +234,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
     <div class="steps">
       <div class="step"><span class="num">1</span><h4>Service chuno aur order karo</h4><p>Platform aur service select karo, quantity aur link likho — total price khud nikal aayegi.</p></div>
-      <div class="step"><span class="num">2</span><h4>JazzCash se pay karo</h4><p>0300 0851638 (Muneer Ahmad) par payment bhejo aur screenshot WhatsApp 0300 0851638 par send karo.</p></div>
+      <div class="step"><span class="num">2</span><h4>JazzCash se pay karo</h4><p><span class="payJazzNumber">0300 0851638</span> (<span class="payJazzName">Muneer Ahmad</span>) par payment bhejo aur screenshot WhatsApp 0300 0851638 par send karo.</p></div>
       <div class="step"><span class="num">3</span><h4>Order start — live track karo</h4><p>Payment confirm hote hi order provider ko bhej diya jata hai. Apni Order ID se status live dekho.</p></div>
     </div>
   </section>
@@ -291,7 +292,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <span style="font-weight:800">Payment Methods:</span>
       <span class="pm jc">JazzCash</span>
       
-      <span style="color:var(--muted);font-size:13.5px">JazzCash: 0300 0851638 (Muneer Ahmad)</span>
+      <span style="color:var(--muted);font-size:13.5px">JazzCash: <span class="payJazzNumber">0300 0851638</span> (<span class="payJazzName">Muneer Ahmad</span>)<span class="payEasyWrap" style="display:none"> • EasyPaisa: <span class="payEasyNumber"></span> (<span class="payEasyName"></span>)</span></span>
     </div>
   </section>
 
@@ -316,7 +317,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Prices — Sell Price (Rs / 1,000)</b>
-      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Sirf Master badal sakta hai. Price cost se upar honi chahiye — warna faida nahi hoga. Save karte hi site par nayi price lag jayegi.</p>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Price cost se upar honi chahiye — warna faida nahi hoga. Save karte hi site par nayi price lag jayegi.</p>
       <div id="priceEditor"></div>
       <button class="btn small" style="margin-top:10px" onclick="savePrices()">Save Prices</button>
     </div>
@@ -339,11 +340,42 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   </section>
 
   <section id="saadAdminSec" class="hidden">
-    <h2 class="sec-h">Saad Admin — C G Graphic</h2>
-    <p class="sec-p">Apne orders aur balance yahan dekho. Order bhejne ke liye "Provider ko Bhejo" dabao — paise tumhare balance se katenge.</p>
+    <h2 class="sec-h">Main Admin — Saad Jutt (C G Graphic)</h2>
+    <p class="sec-p">Tum panel ke main admin ho — orders, prices, margin, provider balance aur payment numbers sab yahan se control karo.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
       <button class="btn small" onclick="loadFundRequests()">Fund Add Requests</button><button class="btn ghost small" onclick="lockSaadAdmin()">🔒 Lock</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Main Provider Balance:</b>
+      <button class="btn small" onclick="checkSaadProviderBalance()">Balance Dekho</button>
+      <span id="saadProviderBalanceBox" style="font-size:14px;color:var(--muted)">Button dabao — provider ka balance yahan show hoga.</span>
+    </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Margin % — sab services par ek saath</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Margin likho, sab prices cost + margin% se set ho jayengi. Baad mein kisi ek service ki price neeche se alag bhi badal sakte ho.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input id="saadMarginInput" type="number" min="0" max="500" placeholder="Margin % (jaise 60)" style="width:170px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <button class="btn small" onclick="applyMargin()">Margin Lagao</button>
+        <span id="saadMarginBox" style="font-size:14px;color:var(--muted)"></span>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Prices — har service ki price edit karo (Rs / 1,000)</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Price cost se upar rakho — warna faida nahi hoga. Save karte hi site par nayi price lag jayegi.</p>
+      <div id="saadPriceEditor"></div>
+      <button class="btn small" style="margin-top:10px" onclick="savePrices('saadPriceInput_')">Save Prices</button>
+    </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Payment Numbers — JazzCash / EasyPaisa</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Number aur naam yahan badlo — save karte hi poori site par (Add Fund, payment strip) naya number show hoga.</p>
+      <div style="display:grid;gap:10px;max-width:420px">
+        <input id="paySetJazzNumber" placeholder="JazzCash number" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <input id="paySetJazzName" placeholder="JazzCash naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <input id="paySetEasyNumber" placeholder="EasyPaisa number (khaali = band)" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <input id="paySetEasyName" placeholder="EasyPaisa naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <button class="btn small" onclick="savePaymentSettings()">Payment Numbers Save Karo</button>
+      </div>
     </div>
     <div id="fundReqBox" style="margin-bottom:16px"></div><div class="admin-list" id="saadAdminList"></div>
   </section>
@@ -354,7 +386,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <details><summary>Order kab shuru hoga?</summary><p>Payment confirm hote hi order shuru ho jata hai — aam tor par 0–6 ghante mein start, 24–48 ghante mein complete.</p></details>
       <details><summary>Kya followers gir sakte hain?</summary><p>Haan — sach ye hai ke khareede hue followers/likes mein se kuch gir bhi sakte hain, aur platforms fake engagement hata bhi dete hain. Isi liye bari quantity ek saath lene se behtar hai thoda thoda lena.</p></details>
       <details><summary>Instagram followers order karne se pehle kya karna hai?</summary><p>Apne Instagram account ki Settings mein jaa kar <b>"Flag for Review"</b> ka option OFF kar do — warna followers drop ho jayenge aur refill bhi nahi milega. Ye provider ki taraf se warning hai.</p></details>
-      <details><summary>Payment kaise karni hai?</summary><p>JazzCash 0300 0851638 (Muneer Ahmad) par bhejo, phir screenshot WhatsApp 0300 0851638 par send karo — apni Order ID zaroor likhna.</p></details>
+      <details><summary>Payment kaise karni hai?</summary><p>JazzCash <span class="payJazzNumber">0300 0851638</span> (<span class="payJazzName">Muneer Ahmad</span>) par bhejo, phir screenshot WhatsApp 0300 0851638 par send karo — apni Order ID zaroor likhna.</p></details>
       <details><summary>Refund milega?</summary><p>Agar order shuru nahi hua to full refund. Shuru hone ke baad jo hissa complete ho gaya uska refund nahi — baaki ka mil jayega.</p></details>
     </div>
   </section>
@@ -371,7 +403,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
         <h4>Contact</h4>
         <p>WhatsApp: <a href="https://wa.me/923000851638" target="_blank">0300 0851638</a><br>
         Email: <a href="mailto:sjut9753@gmail.com">sjut9753@gmail.com</a><br>
-        JazzCash: 0300 0851638 (Muneer Ahmad)</p>
+        JazzCash: <span class="payJazzNumber">0300 0851638</span> (<span class="payJazzName">Muneer Ahmad</span>)<span class="payEasyWrap" style="display:none"><br>EasyPaisa: <span class="payEasyNumber"></span> (<span class="payEasyName"></span>)</span></p>
       </div>
       <div class="fcol">
         <h4>Quick Links</h4>
@@ -407,8 +439,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <div class="pay">
         <div>Order ID: <b id="payOid"></b></div>
         <div style="margin-top:10px">JazzCash par bhejo:</div>
-        <div class="num">0300 0851638</div>
-        <div>Muneer Ahmad — <b id="payAmt"></b></div>
+        <div class="num payJazzNumber">0300 0851638</div>
+        <div><span class="payJazzName">Muneer Ahmad</span> — <b id="payAmt"></b></div>
+        <div class="payEasyWrap" style="display:none;margin-top:6px">EasyPaisa: <b class="payEasyNumber"></b> (<span class="payEasyName"></span>)</div>
         <div style="margin-top:10px">Phir screenshot WhatsApp par bhejo:</div>
         <a class="btn" style="margin-top:10px" id="waBtn" target="_blank">WhatsApp par Screenshot Bhejo →</a>
       </div>
@@ -1102,6 +1135,8 @@ function openSaadSec() {
   closeAdminLogin();
   setView('saad');
   refreshSaadMyBoxes();
+  renderPriceEditor('saadPriceEditor','saadPriceInput_');
+  loadPaymentSettings();
   startWalletListener();
   loadSaadAdmin();
   refreshAllStatuses(true);
@@ -1364,29 +1399,31 @@ function refreshAdminLists() {
   if (document.getElementById('saadMyBalanceBox')) refreshSaadMyBoxes();
 }
 // ---------- Price Adjustment (Master only) ----------
-function renderPriceEditor() {
-  const box = document.getElementById('priceEditor');
+function renderPriceEditor(boxId, prefix) {
+  const box = document.getElementById(boxId || 'priceEditor');
+  prefix = prefix || 'priceInput_';
   if (!box) return;
   box.innerHTML = SERVICES.map(s =>
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)">' +
     '<span style="flex:1;min-width:160px;font-size:14px">' + s.name + ' <span style="color:var(--muted)">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span></span>' +
-    '<input id="priceInput_' + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">' +
+    '<input id="' + prefix + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">' +
     '<button class="btn ghost small" onclick="resetPrice(\'' + s.id + '\')">Reset</button></div>').join('');
 }
-function savePrices() {
+function savePrices(prefix) {
+  prefix = prefix || 'priceInput_';
   const ov = {};
   for (const s of SERVICES) {
-    const el = document.getElementById('priceInput_' + s.id);
+    const el = document.getElementById(prefix + s.id);
     const v = Math.round(parseFloat(el.value) || 0);
     if (v <= 0) { alert(s.name + ': sahi price likho.'); return; }
     if (v <= s.cost) { alert(s.name + ': price Rs ' + v + ' cost (Rs ' + Math.round(s.cost) + ') se kam/brabar hai — faida nahi hoga. Price upar rakho.'); return; }
     if (v !== DEFAULT_PRICES[s.id]) ov[s.id] = v;
   }
-  const done = () => { loadPrices(() => { renderServices('all'); renderPriceEditor(); alert('Prices save ho gayin.'); }); };
+  const done = () => { loadPrices(() => { renderServices('all'); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); alert('Prices save ho gayin.'); }); };
   adminApi({ action: 'setPrices', overrides: ov }).then(done).catch(e => alert(adminApiErr(e)));
 }
 function resetPrice(id) {
-  const done = () => loadPrices(() => { renderServices('all'); renderPriceEditor(); });
+  const done = () => loadPrices(() => { renderServices('all'); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); });
   adminApi({ action: 'resetPrice', serviceId: id }).then(done).catch(e => alert(adminApiErr(e)));
 }
 // ---------- Admin stats + delete ----------
@@ -1602,6 +1639,59 @@ setInterval(() => {
   const sad = document.getElementById('saadAdminSec');
   if ((adm && !adm.classList.contains('hidden')) || (sad && !sad.classList.contains('hidden'))) refreshAdminLists();
 }, 45000);
+async function checkSaadProviderBalance() {
+  const box = document.getElementById('saadProviderBalanceBox');
+  box.textContent = 'Check kar rahe hain...';
+  try {
+    const data = await authedApi({ action: 'balance' });
+    if (data.balance === undefined || data.balance === null) { box.textContent = 'Balance nahi mila: ' + (data.error || 'provider ne jawab nahi diya'); return; }
+    const bal = parseFloat(data.balance);
+    const cur = String(data.currency || '').toUpperCase();
+    if (cur === 'PKR' || cur === 'RS') box.textContent = 'Main Provider Balance: Rs ' + Math.round(bal).toLocaleString('en-PK');
+    else if (cur === 'USD') box.textContent = 'Main Provider Balance: $' + bal.toFixed(2) + ' (lagbhag Rs ' + Math.round(bal * USD_TO_PKR).toLocaleString('en-PK') + ', 1 USD = Rs ' + USD_TO_PKR + ')';
+    else box.textContent = 'Main Provider Balance: ' + data.balance + (cur ? ' ' + cur : '');
+  } catch (e) { box.textContent = 'Balance nahi mila — provider API check karo.'; }
+}
+function applyMargin() {
+  const m = parseFloat(document.getElementById('saadMarginInput').value);
+  if (!isFinite(m) || m < 0 || m > 500) { alert('Margin 0 se 500% ke darmiyan likho.'); return; }
+  if (!confirm('Sab services ki prices cost + ' + m + '% margin se set kar dun? Purani prices badal jayengi.')) return;
+  adminApi({ action: 'setMargin', margin: m }).then(d => {
+    document.getElementById('saadMarginBox').textContent = 'Margin ' + d.margin + '% lag gaya — ' + d.count + ' prices update.';
+    loadPrices(() => { renderServices('all'); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); });
+  }).catch(e => alert(adminApiErr(e)));
+}
+function applyPaymentSettings(s) {
+  if (!s) return;
+  document.querySelectorAll('.payJazzNumber').forEach(el => el.textContent = s.jazzcashNumber || '');
+  document.querySelectorAll('.payJazzName').forEach(el => el.textContent = s.jazzcashName || '');
+  document.querySelectorAll('.payEasyNumber').forEach(el => el.textContent = s.easypaisaNumber || '');
+  document.querySelectorAll('.payEasyName').forEach(el => el.textContent = s.easypaisaName || '');
+  document.querySelectorAll('.payEasyWrap').forEach(el => el.style.display = s.easypaisaNumber ? '' : 'none');
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('paySetJazzNumber', s.jazzcashNumber); set('paySetJazzName', s.jazzcashName);
+  set('paySetEasyNumber', s.easypaisaNumber); set('paySetEasyName', s.easypaisaName);
+  if (typeof s.margin === 'number') {
+    const mi = document.getElementById('saadMarginInput'); if (mi && !mi.value) mi.value = s.margin;
+    const mb = document.getElementById('saadMarginBox'); if (mb) mb.textContent = 'Abhi margin: ' + s.margin + '%';
+  }
+}
+function loadPaymentSettings() {
+  fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'paymentSettings' }) })
+    .then(r => r.json()).then(d => applyPaymentSettings(d.settings)).catch(() => {});
+}
+function savePaymentSettings() {
+  const body = {
+    action: 'setPaymentSettings',
+    jazzcashNumber: document.getElementById('paySetJazzNumber').value.trim(),
+    jazzcashName: document.getElementById('paySetJazzName').value.trim(),
+    easypaisaNumber: document.getElementById('paySetEasyNumber').value.trim(),
+    easypaisaName: document.getElementById('paySetEasyName').value.trim()
+  };
+  adminApi(body).then(d => { applyPaymentSettings(d.settings); alert('Payment numbers save ho gaye — site par show ho rahe hain.'); })
+    .catch(e => alert(adminApiErr(e)));
+}
+loadPaymentSettings();
 async function checkBalance() {
   const box = document.getElementById('balanceBox');
   box.textContent = 'Check kar rahe hain...';
