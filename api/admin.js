@@ -16,6 +16,7 @@
 //   barh gaya ho to suggested price (cost x 1.6, Rs 5 ke step) deta hai.
 // - Provider URL v15.2 se env var FASTSMM_API_URL se aati hai (Vercel mein
 //   set, 2026-12-02) — public repo mein provider ka naam nahi raha.
+const crypto = require('crypto');
 const lib = require('../lib/admin.js');
 const rtdb = require('../lib/rtdb.js');
 const COSTS = require('../lib/costs.js');
@@ -527,6 +528,36 @@ module.exports = async (req, res) => {
       if (!result.committed) return res.status(400).json({ error: 'Balance itna kam nahi ho sakta — customer ka balance Rs ' + Number(cust.balance || 0) + ' hai.' });
       await logAdmin(role, 'customer-balance', uname, (delta > 0 ? '+' : '') + 'Rs ' + delta + ' — naya balance Rs ' + result.value);
       return res.status(200).json({ ok: true, username: uname, balance: Number(result.value || 0) });
+    }
+    if (action === 'resetRequests') {
+      // Forgot-password codes — sirf Admin session ko, code server decrypt
+      // karke deta hai (RTDB mein hash + encrypted hai, plain nahi).
+      const all = await rtdb.get('passwordResets').catch(() => null);
+      const now = Date.now();
+      const list = Object.values(all || {})
+        .filter(r => r && !r.used && r.expiresAt && r.expiresAt > now)
+        .map(r => ({
+          username: r.username, email: r.email || '', phone: r.phone || '',
+          code: lib.decryptResetCode(r.codeEnc),
+          createdAt: r.createdAt || '', expiresAt: r.expiresAt,
+          attempts: Number(r.attempts || 0)
+        }))
+        .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      return res.status(200).json({ requests: list });
+    }
+    if (action === 'customerResetPassword') {
+      // Saad direct naya password set kar sake (customer WhatsApp par bole to).
+      const uname = String(body.username || '').trim().toLowerCase();
+      const newPassword = String(body.newPassword || '');
+      if (!/^[a-z0-9_]{3,20}$/.test(uname)) return res.status(400).json({ error: 'Sahi username likho.' });
+      if (newPassword.length < 6) return res.status(400).json({ error: 'Naya password kam az kam 6 characters ka rakho.' });
+      const cust = await rtdb.get('customers/' + uname);
+      if (!cust) return res.status(404).json({ error: 'Customer nahi mila.' });
+      const salt = crypto.randomBytes(16).toString('hex');
+      await rtdb.update('customers/' + uname, { salt, passHash: lib.hashCustomerPassword(newPassword, salt) });
+      await rtdb.remove('passwordResets/' + uname).catch(() => null);
+      await logAdmin(role, 'customer-password-reset', uname, 'Admin ne password reset kiya');
+      return res.status(200).json({ ok: true, username: uname });
     }
     return res.status(400).json({ error: 'Unknown action: ' + action });
   } catch (e) {

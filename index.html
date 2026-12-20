@@ -498,10 +498,18 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Customers — registered users</b>
-      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Har customer ka balance yahan se add ya kam kar sakte ho. Add Funds approve karne par customer ka balance khud badh jata hai.</p>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Har customer ka balance yahan se add ya kam kar sakte ho, aur password bhi reset kar sakte ho. Add Funds approve karne par customer ka balance khud badh jata hai.</p>
+      <input id="custSearchInput" placeholder="Search — naam / username, Gmail, ya number..." oninput="renderCustomers()" style="width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink);box-sizing:border-box">
       <button class="btn small" onclick="loadCustomers()">Customers Dekho</button>
       <div id="customersBox" style="margin-top:10px"></div>
     </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Password Reset Requests</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Customer "Password bhool gaye?" se code mangwaye to yahan code dikhega — WhatsApp par customer ko code de do. Code 15 minute valid hai, ek dafa chalta hai.</p>
+      <button class="btn small" onclick="loadResetRequests()">Reset Requests Dekho</button>
+      <div id="resetReqBox" style="margin-top:10px"></div>
+    </div>
+    <input id="saadOrderSearch" placeholder="Orders Search — Order ID, username, service, number, link..." oninput="loadSaadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink);box-sizing:border-box">
     <div id="fundReqBox" style="margin-bottom:16px"></div><div class="admin-list" id="saadAdminList"></div>
   </section>
 
@@ -596,6 +604,21 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <input class="fld" id="custPassword" type="password" placeholder="Password (kam az kam 6 characters)">
     <div id="custMsg" style="min-height:20px;font-size:14px;margin:8px 0"></div>
     <button class="btn" style="width:100%" id="custSubmitBtn" onclick="custSubmit()">Login Karo</button>
+    <button class="btn ghost small" style="width:100%;margin-top:10px" id="custForgotLink" onclick="custForgotToggle()">Password bhool gaye?</button>
+    <div id="custForgotBox" class="hidden" style="margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Password Reset</b>
+      <p style="margin:6px 0 10px;font-size:13px;color:var(--muted)">1) Apna username ya email likh kar code mangwao.<br>2) Helpline WhatsApp <b>0300 0851638</b> par message karke code lo (code 15 minute valid hai).<br>3) Code aur naya password likh kar reset karo.</p>
+      <label>Username ya Email</label>
+      <input class="fld" id="custForgotId" placeholder="username ya apki@email.com">
+      <button class="btn small" style="width:100%;margin-top:8px" onclick="custForgotRequest()">Code Mangwao</button>
+      <a class="btn ghost small" style="width:100%;margin-top:8px;text-align:center;box-sizing:border-box" href="https://wa.me/923000851638?text=Assalam%20o%20Alaikum%2C%20mera%20password%20bhool%20gaya%20hai%2C%20reset%20code%20chahiye.%20Mera%20username%3A%20" target="_blank">WhatsApp Helpline — 0300 0851638</a>
+      <label style="margin-top:12px;display:block">Reset Code (6 digit)</label>
+      <input class="fld" id="custForgotCode" inputmode="numeric" maxlength="6" placeholder="123456">
+      <label>Naya Password</label>
+      <input class="fld" id="custForgotNewPass" type="password" placeholder="Naya password (kam az kam 6 characters)">
+      <div id="custForgotMsg" style="min-height:20px;font-size:14px;margin:8px 0"></div>
+      <button class="btn" style="width:100%" onclick="custForgotReset()">Password Reset Karo</button>
+    </div>
   </div>
 </div>
 
@@ -1581,7 +1604,9 @@ function loadSaadAdmin() {
     setV('dashSpent','Rs '+Math.round(spent).toLocaleString('en-PK'));
     setV('dashToday','Rs '+Math.round(todaySpent).toLocaleString('en-PK'));
     setV('dashOrders',list.length.toLocaleString('en-PK'));
-    document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o => {
+    const oq = (document.getElementById('saadOrderSearch') ? document.getElementById('saadOrderSearch').value : '').trim().toLowerCase();
+    const shown = oq ? list.filter(o => [o.id, o.service, o.name, o.customer, o.phone, o.link, o.status].join(' ').toLowerCase().includes(oq)) : list;
+    document.getElementById('saadAdminList').innerHTML = shown.length ? shown.map(o => {
       const svc = SERVICES.find(s => s.id === o.serviceId);
       const refillable = svc && /refill/i.test(svc.note || '') && !/no refill/i.test(svc.note || '');
       const paidBadge = o.paid ? '<span style="color:var(--green);font-weight:700">✓ Paid</span>' : '<span style="color:var(--red);font-weight:700">✕ Unpaid</span>';
@@ -1591,7 +1616,7 @@ function loadSaadAdmin() {
       (o.providerOrderId ? '<div style="margin-top:8px">✓ Bhej diya — ' + statusPill(o) + ' <span style="font-size:13px;color:var(--muted)">Order #' + o.providerOrderId + '</span></div>' + (refillable && (o.status === 'Completed' || o.status === 'Partial') ? '<button class="btn ghost small" style="margin-top:8px" onclick="refillOrder(\'' + o.id + '\')">↻ Refill</button>' : '') + '<button class="btn ghost small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', ' + (!o.paid) + ')">' + (o.paid ? '↩ Unpaid karo' : '✓ Paid karo') + '</button>'
         : (o.status === 'Pending' ? statusPill(o) + '<br>' + (o.paid ? '<button class="btn small" style="margin-top:8px" onclick="sendToProvider(\'' + o.id + '\')">Provider ko Bhejo →</button>' : '<button class="btn small" style="margin-top:8px" onclick="markPaid(\'' + o.id + '\', true)">💰 Payment mili ✓</button>') + '<br><button class="btn ghost small" style="margin-top:8px" onclick="editOrderLink(\'' + o.id + '\')">✏️ Link</button> <button class="btn ghost small" style="margin-top:8px;color:var(--red)" onclick="deleteOrder(\'' + o.id + '\', true)">🗑 Delete</button>' : '<div style="margin-top:8px">' + statusPill(o) + '</div>')) + videoBtn(o) + remainsBtn(o) +
       '</div></div></div>'; }).join('') :
-      '<p class="note">Abhi koi order nahi hai.</p>';
+      (oq ? '<p class="note">Search se kuch nahi mila.</p>' : '<p class="note">Abhi koi order nahi hai.</p>');
   });
 }
 // Dono admin lists ek saath refresh (order bhejne ke baad Master + Saad dono update).
@@ -2029,6 +2054,41 @@ function custAuthMode(mode) {
   document.getElementById('custTabLogin').className = 'btn small' + (mode === 'login' ? '' : ' ghost');
   document.getElementById('custTabRegister').className = 'btn small' + (mode === 'register' ? '' : ' ghost');
   document.getElementById('custMsg').textContent = '';
+  document.getElementById('custForgotLink').classList.toggle('hidden', mode !== 'login');
+  if (mode !== 'login') document.getElementById('custForgotBox').classList.add('hidden');
+}
+function custForgotToggle() {
+  const box = document.getElementById('custForgotBox');
+  box.classList.toggle('hidden');
+  const idInput = document.getElementById('custForgotId');
+  if (!box.classList.contains('hidden') && !idInput.value) {
+    idInput.value = document.getElementById('custUsername').value.trim();
+  }
+}
+function custForgotRequest() {
+  const msg = document.getElementById('custForgotMsg');
+  const id = document.getElementById('custForgotId').value.trim();
+  if (!id) { msg.style.color = '#dc2626'; msg.textContent = 'Pehle apna username ya email likho.'; return; }
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Code mangwa raha hai...';
+  custApi({ action: 'forgotRequest', username: id }).then(d => {
+    msg.style.color = '#16a34a'; msg.textContent = d.message || 'Code Admin ke paas chala gaya hai — WhatsApp helpline par rabta karo.';
+  }).catch(e => { msg.style.color = '#dc2626'; msg.textContent = e.message; });
+}
+function custForgotReset() {
+  const msg = document.getElementById('custForgotMsg');
+  const id = document.getElementById('custForgotId').value.trim();
+  const code = document.getElementById('custForgotCode').value.trim();
+  const newPassword = document.getElementById('custForgotNewPass').value;
+  if (!id || !code || !newPassword) { msg.style.color = '#dc2626'; msg.textContent = 'Username/email, code aur naya password — teeno likho.'; return; }
+  msg.style.color = 'var(--muted)'; msg.textContent = 'Reset ho raha hai...';
+  custApi({ action: 'forgotReset', username: id, code: code, newPassword: newPassword }).then(d => {
+    window.custToken = d.token;
+    try { localStorage.setItem('cust_token', d.token); } catch (e) {}
+    document.getElementById('custModal').classList.remove('open');
+    document.getElementById('custForgotBox').classList.add('hidden');
+    refreshCustomer();
+    alert('Password reset ho gaya ✅ Login kar diya hai, ' + d.user.username + '.');
+  }).catch(e => { msg.style.color = '#dc2626'; msg.textContent = e.message; });
 }
 function custSubmit() {
   const msg = document.getElementById('custMsg');
@@ -2149,22 +2209,73 @@ function custPlaceOrder(calc, link, commentsText) {
       document.getElementById('customerSec').scrollIntoView({ behavior: 'smooth' });
     }).catch(e => alert(e.message));
 }
-// ---------- Admin: customers list ----------
+// ---------- Admin: customers list + search ----------
+window._customersList = null;
 function loadCustomers() {
   var box = document.getElementById('customersBox');
   box.innerHTML = 'Load ho raha hai...';
   adminApi({ action: 'customers' }).then(function (d) {
-    var list = d.customers || [];
-    if (!list.length) { box.innerHTML = '<p class="note">Abhi koi customer register nahi hua.</p>'; return; }
-    box.innerHTML = list.map(function (u) {
-      return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px">' +
-        '<b>' + escHtml(u.username) + '</b> — ' + escHtml(u.email) + (u.phone ? ' • ' + escHtml(u.phone) : '') +
-        '<br>Balance: <b>Rs ' + Number(u.balance).toLocaleString('en-PK') + '</b>' +
-        '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
-        '<button class="btn small" onclick="custBalanceAdjust(\'' + u.username + '\',1)">+ Balance Add</button>' +
-        '<button class="btn ghost small" onclick="custBalanceAdjust(\'' + u.username + '\',-1)">− Balance Kam</button></div></div>';
-    }).join('');
+    window._customersList = d.customers || [];
+    renderCustomers();
   }).catch(function (e) { box.innerHTML = 'Customers load nahi hue.'; });
+}
+function renderCustomers() {
+  var box = document.getElementById('customersBox');
+  if (!box) return;
+  var list = window._customersList;
+  if (!list) { box.innerHTML = '<p class="note">"Customers Dekho" dabao — phir search bhi chalega.</p>'; return; }
+  if (!list.length) { box.innerHTML = '<p class="note">Abhi koi customer register nahi hua.</p>'; return; }
+  var q = (document.getElementById('custSearchInput') ? document.getElementById('custSearchInput').value : '').trim().toLowerCase();
+  var qDigits = q.replace(/\D/g, '');
+  var shown = q ? list.filter(function (u) {
+    var hay = (u.username + ' ' + u.email + ' ' + (u.phone || '')).toLowerCase();
+    var phoneDigits = String(u.phone || '').replace(/\D/g, '');
+    return hay.includes(q) || (qDigits && phoneDigits.includes(qDigits));
+  }) : list;
+  if (!shown.length) { box.innerHTML = '<p class="note">Search se koi customer nahi mila.</p>'; return; }
+  box.innerHTML = '<p class="note">' + shown.length + ' customer' + (q ? ' (search)' : '') + '</p>' + shown.map(function (u) {
+    return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px">' +
+      '<b>' + escHtml(u.username) + '</b> — ' + escHtml(u.email) + (u.phone ? ' • ' + escHtml(u.phone) : '') +
+      '<br>Balance: <b>Rs ' + Number(u.balance).toLocaleString('en-PK') + '</b>' +
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn small" onclick="custBalanceAdjust(\'' + u.username + '\',1)">+ Balance Add</button>' +
+      '<button class="btn ghost small" onclick="custBalanceAdjust(\'' + u.username + '\',-1)">− Balance Kam</button>' +
+      '<button class="btn ghost small" onclick="custPasswordReset(\'' + u.username + '\')">🔑 Password Reset</button></div></div>';
+  }).join('');
+}
+function custPasswordReset(username) {
+  var pw = prompt(username + ' ka naya password likho (kam az kam 6 characters). Ye password customer ko WhatsApp par bata dena.');
+  if (pw === null) return;
+  if (pw.length < 6) { alert('Password kam az kam 6 characters ka rakho.'); return; }
+  if (!confirm(username + ' ka password reset kar dun? Purana password band ho jayega.')) return;
+  adminApi({ action: 'customerResetPassword', username: username, newPassword: pw }).then(function () {
+    alert(username + ' ka password reset ho gaya ✅ Naya password customer ko bata do.');
+  }).catch(function (e) { alert(adminApiErr(e)); });
+}
+// ---------- Admin: password reset requests (forgot codes) ----------
+function loadResetRequests() {
+  var box = document.getElementById('resetReqBox');
+  box.innerHTML = 'Load ho raha hai...';
+  adminApi({ action: 'resetRequests' }).then(function (d) {
+    var list = d.requests || [];
+    if (!list.length) { box.innerHTML = '<p class="note">Abhi koi password reset request nahi hai.</p>'; return; }
+    box.innerHTML = list.map(function (r) {
+      var mins = Math.max(0, Math.round((r.expiresAt - Date.now()) / 60000));
+      var wa = '';
+      var digits = String(r.phone || '').replace(/\D/g, '');
+      if (digits) {
+        if (digits.charAt(0) === '0') digits = '92' + digits.slice(1);
+        wa = '<div style="margin-top:8px"><a class="btn small" target="_blank" href="https://wa.me/' + digits + '?text=' +
+          encodeURIComponent('Assalam o Alaikum, SM Digital Service password reset code: ' + r.code + ' (15 minute valid hai)') +
+          '">WhatsApp par code bhejo</a></div>';
+      }
+      return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px">' +
+        '<b>' + escHtml(r.username) + '</b>' + (r.email ? ' — ' + escHtml(r.email) : '') + (r.phone ? ' • ' + escHtml(r.phone) : '') +
+        '<br>Reset Code: <b style="font-size:20px;letter-spacing:3px">' + escHtml(r.code || '—') + '</b>' +
+        '<br><span style="color:var(--muted);font-size:13px">Waqt: ' + escHtml(String(r.createdAt || '').replace('T', ' ').slice(0, 16)) +
+        ' • ' + mins + ' minute baqi' + (r.attempts ? ' • ghalat koshish: ' + r.attempts : '') + '</span>' + wa + '</div>';
+    }).join('');
+  }).catch(function (e) { box.innerHTML = 'Reset requests load nahi hueen.'; });
 }
 function custBalanceAdjust(username, sign) {
   var amt = prompt(username + ' ka balance kitna ' + (sign > 0 ? 'add' : 'kam') + ' karna hai? (Rs)');

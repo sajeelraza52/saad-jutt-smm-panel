@@ -99,6 +99,90 @@ module.exports = async (req, res) => {
     }
 
 
+    // ---- Forgot password: code banta hai, Admin (Saad) ko dikhta hai ----
+    // Panel khud WhatsApp nahi bhej sakta — customer helpline par rabta
+    // karke Saad se code leta hai, phir yahin code + naya password likhta hai.
+    if (action === 'forgotRequest') {
+      const ip = clientIp(req);
+      if (blocked(ip)) return res.status(429).json({ error: 'Bohat dafa try kiya — 15 minute baad try karo.' });
+      const id = String(body.username || '').trim().toLowerCase();
+      let username = id;
+      if (id.includes('@')) username = await rtdb.get('customerEmails/' + emailKey(id));
+      const user = (username && /^[a-z0-9_]{3,20}$/.test(username))
+        ? await rtdb.get('customers/' + username) : null;
+      if (user) {
+        const now = Date.now();
+        const existing = await rtdb.get('passwordResets/' + username).catch(() => null);
+        // Taaza code (1 minute se kam purana) dobara mat badlo — Saad ne
+        // jo code diya hai wahi chale, spam se code change na ho.
+        const fresh = existing && !existing.used && existing.expiresAt > now &&
+          existing.createdAtMs && (now - existing.createdAtMs) < 60 * 1000;
+        if (!fresh) {
+          const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+          await rtdb.set('passwordResets/' + username, {
+            username, email: user.email || '', phone: user.phone || '',
+            codeHash: lib.resetCodeHash(username, code),
+            codeEnc: lib.encryptResetCode(code),
+            createdAt: new Date(now).toISOString(), createdAtMs: now,
+            expiresAt: now + 15 * 60 * 1000, attempts: 0, used: false
+          });
+        }
+      } else {
+        failed(ip); // account na mile to bhi jawab waisa hi (enumeration rok)
+      }
+      // Jawab hamesha ek jaisa — account hai ya nahi, ye nahi batata.
+      return res.status(200).json({
+        ok: true,
+        message: 'Agar ye account hai to reset code Admin ke paas chala gaya hai. Helpline WhatsApp 0300 0851638 par message karke apna username batao aur code lo — code sirf 15 minute valid hai.'
+      });
+    }
+
+    if (action === 'forgotReset') {
+      const ip = clientIp(req);
+      if (blocked(ip)) return res.status(429).json({ error: 'Bohat dafa ghalat try kiya — 15 minute baad try karo.' });
+      const id = String(body.username || '').trim().toLowerCase();
+      const code = String(body.code || '').trim();
+      const newPassword = String(body.newPassword || '');
+      if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: '6 digit ka code likho jo Admin ne diya hai.' });
+      if (newPassword.length < 6) return res.status(400).json({ error: 'Naya password kam az kam 6 characters ka rakho.' });
+      let username = id;
+      if (id.includes('@')) username = await rtdb.get('customerEmails/' + emailKey(id));
+      if (!username || !/^[a-z0-9_]{3,20}$/.test(username)) {
+        failed(ip);
+        return res.status(400).json({ error: 'Code expire ho gaya ya request nahi mili — dobara code mangwao.' });
+      }
+      const reqRec = await rtdb.get('passwordResets/' + username).catch(() => null);
+      if (!reqRec || reqRec.used || !reqRec.expiresAt || reqRec.expiresAt <= Date.now()) {
+        if (reqRec) await rtdb.remove('passwordResets/' + username).catch(() => null);
+        failed(ip);
+        return res.status(400).json({ error: 'Code expire ho gaya ya request nahi mili — dobara code mangwao.' });
+      }
+      if (Number(reqRec.attempts || 0) >= 5) {
+        await rtdb.remove('passwordResets/' + username).catch(() => null);
+        failed(ip);
+        return res.status(429).json({ error: 'Bohat dafa ghalat code likha — code band ho gaya. Dobara code mangwao.' });
+      }
+      const a = Buffer.from(lib.resetCodeHash(username, code));
+      const b = Buffer.from(String(reqRec.codeHash || ''));
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        const tries = Number(reqRec.attempts || 0) + 1;
+        await rtdb.update('passwordResets/' + username, { attempts: tries }).catch(() => null);
+        failed(ip);
+        return res.status(401).json({ error: 'Ghalat code — ' + Math.max(0, 5 - tries) + ' koshish baqi hai.' });
+      }
+      const user = await rtdb.get('customers/' + username);
+      if (!user) return res.status(404).json({ error: 'Account nahi mila.' });
+      const salt = crypto.randomBytes(16).toString('hex');
+      await rtdb.update('customers/' + username, { salt, passHash: hashPass(newPassword, salt) });
+      await rtdb.remove('passwordResets/' + username).catch(() => null); // code ek dafa hi chalta hai
+      attempts.delete(ip);
+      const fresh = { ...user, salt };
+      return res.status(200).json({
+        ok: true, message: 'Password reset ho gaya — login kar diya hai.',
+        token: lib.createToken({ role: 'customer', user: username }), user: publicUser(fresh)
+      });
+    }
+
     if (action === 'api') {
       const key = String(body.key || '');
       if (!key) return res.status(401).json({ error: 'API key likho.' });
