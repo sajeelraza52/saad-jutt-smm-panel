@@ -8,8 +8,13 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script>try{if(localStorage.getItem('sm_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <style>
-:root{--bg:#f4f8ff;--card:#ffffff;--card2:#eaf2ff;--gold:#2563eb;--gold2:#1d4ed8;--gold-soft:rgba(37,99,235,.12);--ink:#0f2040;--muted:#5b6b85;--line:#d7e3f5;--green:#22c55e;--red:#ef4444}
+:root{--bg:#f4f8ff;--card:#ffffff;--card2:#eaf2ff;--gold:#2563eb;--gold2:#1d4ed8;--gold-soft:rgba(37,99,235,.12);--ink:#0f2040;--muted:#5b6b85;--line:#d7e3f5;--green:#22c55e;--red:#ef4444;--header:rgba(255,255,255,.95)}
+html[data-theme="dark"]{--bg:#0b1220;--card:#131c30;--card2:#182540;--gold:#3b82f6;--gold2:#60a5fa;--gold-soft:rgba(59,130,246,.18);--ink:#eef3ff;--muted:#a7b4cc;--line:#26365a;--header:rgba(11,18,32,.95)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#16213a!important;color:#eef3ff!important;border-color:#2a3a5f!important}
+html[data-theme="dark"] .svc-dd-item:hover{background:#182540}
+.theme-btn{background:var(--card);border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none;line-height:1}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
@@ -17,7 +22,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
 a{color:inherit}
 section[id]{scroll-margin-top:76px}
-header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:40}
+header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;background:var(--header);backdrop-filter:blur(8px);z-index:40}
 .head-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
 .mark{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center}
@@ -93,7 +98,7 @@ section{padding:40px 0}
 .faq summary{cursor:pointer;font-weight:700;font-size:15px}
 .faq p{color:var(--muted);font-size:14px;margin-top:8px}
 .track{display:flex;gap:10px;flex-wrap:wrap}
-.track input,.fld{flex:1;min-width:200px;background:#ffffff;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit}
+.track input,.fld{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit}
 .fld{width:100%;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .status-box{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
@@ -117,9 +122,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:24px}
 .box h3{font-size:21px;margin-bottom:4px}
 .box .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
-.total{display:flex;justify-content:space-between;background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:800;font-size:18px;margin:4px 0 16px}
+.total{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:800;font-size:18px;margin:4px 0 16px}
 .total span:last-child{color:var(--gold2)}
-.pay{background:#ffffff;border:1px dashed var(--gold);border-radius:12px;padding:16px;font-size:14px;margin-top:14px}
+.pay{background:var(--card);border:1px dashed var(--gold);border-radius:12px;padding:16px;font-size:14px;margin-top:14px}
 .pay b{color:var(--gold2)}
 .pay .num{font-size:20px;font-weight:900;letter-spacing:1px}
 .oid{font-size:13px;color:var(--muted);margin-top:10px}
@@ -129,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 .admin-list{display:grid;gap:12px}
 .ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
 .ord .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ord select{background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.ord select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
 .hidden{display:none}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
 @media (max-width:720px){
@@ -154,30 +159,30 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 @media (prefers-reduced-motion: reduce){.splash{display:none}}
 /* New Order Pak-style service dropdown */
 .svc-dd{position:relative;flex:1;min-width:280px;text-align:left}
-.svc-dd-btn{width:100%;padding:13px 40px 13px 14px;border:2px solid var(--gold);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.svc-dd-btn{width:100%;padding:13px 40px 13px 14px;border:2px solid var(--gold);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .svc-dd-btn:after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:16px}
-.svc-dd-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(15,32,64,.18);max-height:340px;overflow:auto}
+.svc-dd-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(15,32,64,.18);max-height:340px;overflow:auto}
 .svc-dd-item{padding:11px 14px;font-size:14px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line);line-height:1.45}
 .svc-dd-item:last-child{border-bottom:none}
-.svc-dd-item:hover{background:#eaf2ff}
+.svc-dd-item:hover{background:var(--card2)}
 .svc-dd-item.sel{background:linear-gradient(135deg,#16a34a,#2563eb);color:#fff;font-weight:700}
 .no-field{display:flex;flex-direction:column;gap:6px;text-align:left}
 .no-field label{font-size:13px;font-weight:800;color:var(--gold2);letter-spacing:.4px}
-.no-field select{padding:13px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;min-width:190px}
+.no-field select{padding:13px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;min-width:190px}
 
 /* Side drawer */
 .drawer-overlay{position:fixed;inset:0;background:rgba(15,32,64,.45);z-index:9990;opacity:0;pointer-events:none;transition:opacity .25s}
 .drawer-overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:#fff;z-index:9991;transform:translateX(-105%);transition:transform .25s;overflow-y:auto;padding:18px;box-shadow:4px 0 24px rgba(15,32,64,.18)}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:var(--card);z-index:9991;transform:translateX(-105%);transition:transform .25s;overflow-y:auto;padding:18px;box-shadow:4px 0 24px rgba(15,32,64,.18)}
 .drawer.open{transform:none}
-.drawer-logo{text-align:center;font-weight:900;color:#1d4ed8;font-size:22px;line-height:1.15;margin:6px 0 16px}
-.drawer-logo small{display:block;font-size:11px;letter-spacing:3px;color:#5b6b85}
-.drawer-user{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#f4f8ff}
-.drawer-bal{background:#eaf2ff;border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:800;color:#1d4ed8}
-.drawer-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none}
-.drawer-item:hover{border-color:#2563eb;background:#f4f8ff}
-.drawer-item .di{width:30px;height:30px;border-radius:9px;background:#eaf2ff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
-.hamb{background:#fff;border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:20px;cursor:pointer;color:#1d4ed8;flex:none}
+.drawer-logo{text-align:center;font-weight:900;color:var(--gold2);font-size:22px;line-height:1.15;margin:6px 0 16px}
+.drawer-logo small{display:block;font-size:11px;letter-spacing:3px;color:var(--muted)}
+.drawer-user{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:var(--bg)}
+.drawer-bal{background:var(--card2);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:800;color:var(--gold2)}
+.drawer-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none}
+.drawer-item:hover{border-color:#2563eb;background:var(--bg)}
+.drawer-item .di{width:30px;height:30px;border-radius:9px;background:var(--card2);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.hamb{background:var(--card);border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:20px;cursor:pointer;color:var(--gold2);flex:none}
 
 .wa-float{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:9980}
 </style>
@@ -185,24 +190,24 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
 
 <div id="addFundModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px;overflow:auto">
-<div style="background:#ffffff;color:#0f2040;border:1px solid #d7e3f5;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
+<div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
 <h2 style="margin:0 0 8px">Add Fund</h2>
-<p style="color:#c9c9d4;line-height:1.7">Pehle JazzCash par payment bhejo, phir neeche apni details aur TID likho — balance add ho jayega.</p>
-<div class="payJazzNumber" style="font-size:26px;font-weight:bold;color:#fbbf24;margin:12px 0 2px">0300 0851638</div>
-<div style="color:#c9c9d4;margin-bottom:6px">JazzCash — <span class="payJazzName">Muneer Ahmad</span></div>
-<div class="payEasyWrap" style="display:none;color:#c9c9d4;margin-bottom:16px">EasyPaisa: <b class="payEasyNumber"></b> — <span class="payEasyName"></span></div>
-<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
-<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
-<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
-<select id="fundMethod" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040"><option>JazzCash</option><option>EasyPaisa</option></select>
-<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
+<p style="color:var(--muted);line-height:1.7">Pehle JazzCash par payment bhejo, phir neeche apni details aur TID likho — balance add ho jayega.</p>
+<div class="payJazzNumber" style="font-size:26px;font-weight:bold;color:var(--gold2);margin:12px 0 2px">0300 0851638</div>
+<div style="color:var(--muted);margin-bottom:6px">JazzCash — <span class="payJazzName">Muneer Ahmad</span></div>
+<div class="payEasyWrap" style="display:none;color:var(--muted);margin-bottom:16px">EasyPaisa: <b class="payEasyNumber"></b> — <span class="payEasyName"></span></div>
+<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:var(--card);color:var(--ink)">
+<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:var(--card);color:var(--ink)">
+<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:var(--card);color:var(--ink)">
+<select id="fundMethod" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:var(--card);color:var(--ink)"><option>JazzCash</option><option>EasyPaisa</option></select>
+<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:var(--card);color:var(--ink)">
 <div id="fundMsg" style="min-height:20px;font-size:14px;margin-bottom:10px"></div>
 <button id="fundSubmitBtn" onclick="submitFundRequest()" style="width:100%;background:#22c55e;color:#fff;border:none;font-weight:bold;padding:15px;border-radius:999px;cursor:pointer;font-size:16px">Balance Add Karo</button>
 <br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:14px;background:none;border:1px solid #2563eb;color:#2563eb;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
 </div></div>
 <div class="splash" id="splash" onclick="this.style.display='none'">
   <div class="splash-in">
-    <div class="splash-team">SM DIGITAL<br>TEAM</div>
+    <div class="splash-team">SM DIGITAL<br>SERVICES</div>
     <div class="splash-rule"></div>
     <div class="splash-sub">SMM PANEL</div>
   </div>
@@ -222,8 +227,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <a href="#faq">FAQ</a>
     </nav>
     <div class="head-right">
-      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><span class="badge hidden" id="custBalanceBadge" style="background:#eaf2ff;color:#1d4ed8;border-color:#2563eb"></span><button class="btn small" id="custAuthBtn" onclick="openCustAuth()">Login / Register</button><button class="btn ghost small hidden" id="custLogoutBtn" onclick="custLogout()">Logout</button><button class="btn small" id="addFundBtn" onclick="document.getElementById('addFundModal').style.display='flex'">Add Fund</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
-      <span id="saadPendingBadge" class="badge" style="display:none;background:var(--red);color:#fff"></span>
+      <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Light / Night Mode" title="Light / Night Mode">🌙</button>
+      <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><span class="badge hidden" id="custBalanceBadge" style="background:var(--card2);color:var(--gold2);border-color:#2563eb"></span><button class="btn small" id="custAuthBtn" onclick="openCustAuth()">Login / Register</button><button class="btn ghost small hidden" id="custLogoutBtn" onclick="custLogout()">Logout</button><button class="btn small" id="addFundBtn" onclick="document.getElementById('addFundModal').style.display='flex'">Add Fund</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
+      <span id="saadPendingBadge" class="badge" onclick="goFundRequests()" title="Pending requests dekho" style="display:none;background:var(--red);color:#fff;cursor:pointer"></span>
       <span class="badge demo" id="modeBadge">DEMO MODE</span>
     </div>
   </div>
@@ -246,7 +252,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <button class="drawer-item" onclick="drawerGo('massorders')"><span class="di">▦</span>Mass Orders</button>
   <button class="drawer-item" onclick="drawerGo('refillsec')"><span class="di">♻</span>Refill</button>
   <button class="drawer-item" onclick="drawerGo('customerSec')"><span class="di">⇄</span>Transactions</button>
-  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:14px">Helpline (WhatsApp): <a href="https://wa.me/923000851638" target="_blank" style="color:#1d4ed8;font-weight:700">0300 0851638</a></p>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:14px">Helpline (WhatsApp): <a href="https://wa.me/923000851638" target="_blank" style="color:var(--gold2);font-weight:700">0300 0851638</a></p>
 </aside>
 
 <div class="wrap">
@@ -310,7 +316,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <section id="massorders" class="pub">
     <h2 class="sec-h">Mass Orders</h2>
     <p class="sec-p">Ek saath kai orders lagao — har line mein: Service ID | Link | Quantity. Login zaroori hai, charge balance se katega.</p>
-    <textarea id="massText" rows="6" placeholder="6508 | https://tiktok.com/@username | 1000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"></textarea>
+    <textarea id="massText" rows="6" placeholder="6508 | https://tiktok.com/@username | 1000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)"></textarea>
     <div style="margin-top:10px"><button class="btn" onclick="placeMassOrders()">Mass Orders Lagao</button></div>
     <div id="massResult" style="margin-top:12px"></div>
   </section>
@@ -351,7 +357,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="plat-btn" data-p="tw" title="X" style="background:#000">𝕏</button>
     <button class="plat-btn" data-p="wa" title="WhatsApp" style="background:#25d366">☎</button>
   </div>
-  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
   <div class="grid" id="svcGrid"></div>
   </section>
 
@@ -411,7 +417,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadBalanceBox" style="font-size:15px">Saad Balance: Rs 0</b>
-      <input id="saadAddAmt" type="number" min="1" placeholder="Amount (Rs)" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+      <input id="saadAddAmt" type="number" min="1" placeholder="Amount (Rs)" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
       <button class="btn small" onclick="addSaadBalance()">+ Add Balance</button>
       <button class="btn ghost small" onclick="setSaadBalance()">Set</button>
     </div>
@@ -440,7 +446,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">📋 Activity — kis ne kya kiya</b>
       <div id="activityBox" style="margin-top:8px;font-size:13px;color:var(--muted)">—</div>
     </div>
-    <input id="adminSearch" placeholder="Search — Order ID, service, naam, number, link..." oninput="loadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+    <input id="adminSearch" placeholder="Search — Order ID, service, naam, number, link..." oninput="loadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
     <div class="admin-list" id="adminList"></div>
   </section>
 
@@ -452,6 +458,14 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <div class="dash-card"><div class="lbl"><span class="ico">🪙</span>Amount Spent</div><div class="val" id="dashSpent">Rs 0</div></div>
       <div class="dash-card"><div class="lbl"><span class="ico">📅</span>Today's Spend</div><div class="val" id="dashToday">Rs 0</div></div>
       <div class="dash-card"><div class="lbl"><span class="ico">📦</span>Panel Orders</div><div class="val" id="dashOrders">0</div></div>
+    </div>
+    <div id="fundReqWrap" style="margin-bottom:16px;padding:12px;border:2px solid var(--gold);border-radius:10px;background:var(--card);scroll-margin-top:80px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <b style="font-size:16px">💰 Fund Add Requests</b>
+        <button class="btn small" onclick="loadFundRequests()">↻ Refresh</button>
+      </div>
+      <p style="margin:4px 0 6px;font-size:13px;color:var(--muted)">Customer ki payment request yahan sab se upar dikhegi — Approve karne par balance add ho jayega.</p>
+      <div id="fundReqBox" style="margin-bottom:4px"><p class="note">Requests load ho rahi hain...</p></div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
@@ -474,7 +488,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">Margin % — sab services par ek saath</b>
       <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Margin likho, sab prices cost + margin% se set ho jayengi. Baad mein kisi ek service ki price neeche se alag bhi badal sakte ho.</p>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input id="saadMarginInput" type="number" min="0" max="500" placeholder="Margin % (jaise 60)" style="width:170px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+        <input id="saadMarginInput" type="number" min="0" max="500" placeholder="Margin % (jaise 60)" style="width:170px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
         <button class="btn small" onclick="applyMargin()">Margin Lagao</button>
         <span id="saadMarginBox" style="font-size:14px;color:var(--muted)"></span>
       </div>
@@ -489,17 +503,17 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">Payment Numbers — JazzCash / EasyPaisa</b>
       <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Number aur naam yahan badlo — save karte hi poori site par (Add Fund, payment strip) naya number show hoga.</p>
       <div style="display:grid;gap:10px;max-width:420px">
-        <input id="paySetJazzNumber" placeholder="JazzCash number" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
-        <input id="paySetJazzName" placeholder="JazzCash naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
-        <input id="paySetEasyNumber" placeholder="EasyPaisa number (khaali = band)" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
-        <input id="paySetEasyName" placeholder="EasyPaisa naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+        <input id="paySetJazzNumber" placeholder="JazzCash number" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
+        <input id="paySetJazzName" placeholder="JazzCash naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
+        <input id="paySetEasyNumber" placeholder="EasyPaisa number (khaali = band)" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
+        <input id="paySetEasyName" placeholder="EasyPaisa naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">
         <button class="btn small" onclick="savePaymentSettings()">Payment Numbers Save Karo</button>
       </div>
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Customers — registered users</b>
       <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Har customer ka balance yahan se add ya kam kar sakte ho, aur password bhi reset kar sakte ho. Add Funds approve karne par customer ka balance khud badh jata hai.</p>
-      <input id="custSearchInput" placeholder="Search — naam / username, Gmail, ya number..." oninput="renderCustomers()" style="width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink);box-sizing:border-box">
+      <input id="custSearchInput" placeholder="Search — naam / username, Gmail, ya number..." oninput="renderCustomers()" style="width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);box-sizing:border-box">
       <button class="btn small" onclick="loadCustomers()">Customers Dekho</button>
       <div id="customersBox" style="margin-top:10px"></div>
     </div>
@@ -509,8 +523,8 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <button class="btn small" onclick="loadResetRequests()">Reset Requests Dekho</button>
       <div id="resetReqBox" style="margin-top:10px"></div>
     </div>
-    <input id="saadOrderSearch" placeholder="Orders Search — Order ID, username, service, number, link..." oninput="loadSaadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink);box-sizing:border-box">
-    <div id="fundReqBox" style="margin-bottom:16px"></div><div class="admin-list" id="saadAdminList"></div>
+    <input id="saadOrderSearch" placeholder="Orders Search — Order ID, username, service, number, link..." oninput="loadSaadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);box-sizing:border-box">
+    <div class="admin-list" id="saadAdminList"></div>
   </section>
 
   <section id="faq" class="pub">
@@ -1391,6 +1405,7 @@ function openSaadSec() {
   loadPaymentSettings();
   startWalletListener();
   loadSaadAdmin();
+  if (typeof loadFundRequests === 'function') loadFundRequests();
   refreshAllStatuses(true);
 }
 function lockSaadAdmin() {
@@ -1667,9 +1682,9 @@ function renderPriceEditor(boxId, prefix) {
   if (!box) return;
   box.innerHTML = SERVICES.map(s =>
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)">' +
-    '<input id="' + namePrefix + s.id + '" type="text" maxlength="160" value="' + escHtml(s.name) + '" placeholder="Service ka naam" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink);font-size:14px">' +
+    '<input id="' + namePrefix + s.id + '" type="text" maxlength="160" value="' + escHtml(s.name) + '" placeholder="Service ka naam" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px">' +
     '<span style="color:var(--muted);font-size:13px">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span>' +
-    '<input id="' + prefix + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">' +
+    '<input id="' + prefix + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)">' +
     '<button class="btn ghost small" onclick="resetName(\'' + s.id + '\')">Name Reset</button>' +
     '<button class="btn ghost small" onclick="resetPrice(\'' + s.id + '\')">Price Reset</button></div>').join('');
 }
@@ -2290,5 +2305,11 @@ function custBalanceAdjust(username, sign) {
 refreshCustomer();
 </script>
 <a class="wa-float" href="https://wa.me/923000851638" target="_blank" aria-label="WhatsApp Helpline">✆</a>
+<script>
+function applyThemeIcon(){var d=document.documentElement.getAttribute('data-theme')==='dark';var b=document.getElementById('themeToggleBtn');if(b){b.textContent=d?'☀️':'🌙';b.title=d?'Light Mode':'Night Mode';}}
+function toggleTheme(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){document.documentElement.removeAttribute('data-theme');try{localStorage.setItem('sm_theme','light');}catch(e){}}else{document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('sm_theme','dark');}catch(e){}}applyThemeIcon();}
+applyThemeIcon();
+function goFundRequests(){var sec=document.getElementById('saadAdminSec');if(sec.classList.contains('hidden')){showSaadAdmin();}var box=document.getElementById('fundReqWrap');if(box){setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(typeof loadFundRequests==='function')loadFundRequests();}
+</script>
 </body>
 </html>
