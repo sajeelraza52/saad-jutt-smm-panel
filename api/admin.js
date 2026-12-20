@@ -83,6 +83,37 @@ function withTimeout(promise, ms, msg) {
   ]);
 }
 
+
+// ---------- Services Sync (Pak SMM Portal) ----------
+// Provider ki services list server-side laa kar RTDB syncedServices mein
+// save hoti hai; public panel wahan se parhta hai. Key kabhi client ko
+// nahi jati. Rate ki currency balance action se confirm hoti hai —
+// guess nahi karte: currency na mile to sync ruk jata hai.
+const USD_PKR = 280; // balance display wala hi rate
+function platFor(text) {
+  const t = String(text || '').toLowerCase();
+  if (t.includes('instagram')) return ['ig', 'Instagram'];
+  if (t.includes('tiktok')) return ['tt', 'TikTok'];
+  if (t.includes('youtube')) return ['yt', 'YouTube'];
+  if (t.includes('facebook')) return ['fb', 'Facebook'];
+  if (t.includes('whatsapp')) return ['wa', 'WhatsApp'];
+  if (t.includes('telegram')) return ['tg', 'Telegram'];
+  if (t.includes('snapchat')) return ['sc', 'Snapchat'];
+  if (t.includes('kick')) return ['ki', 'Kick'];
+  if (t.includes('twitter') || t.includes(' x ')) return ['tw', 'Twitter / X'];
+  if (t.includes('linkedin')) return ['li', 'LinkedIn'];
+  return ['other', 'Other'];
+}
+async function providerCall(params) {
+  const r = await fetch(PROVIDER_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(params)
+  });
+  const text = await r.text();
+  try { return JSON.parse(text); } catch (e) { return null; }
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -182,6 +213,16 @@ module.exports = async (req, res) => {
     } catch (e) { return res.status(503).json({ error: 'Settings load nahi hueen.' }); }
   }
 
+
+  // ---------- syncedServices PUBLIC hai — panel ki services list ----------
+  if (action === 'syncedServices') {
+    try {
+      const v = await withTimeout(rtdb.get('syncedServices'), 10000, 'DB_TIMEOUT');
+      if (!v || !Array.isArray(v.list) || !v.list.length) return res.status(200).json({ services: [], at: null });
+      return res.status(200).json({ services: v.list, at: v.at || null, currency: v.currency || null, margin: v.margin ?? null });
+    } catch (e) { return res.status(503).json({ error: 'Services load nahi hueen.' }); }
+  }
+
   // ---------- fundRequest PUBLIC hai — customer TID bhejta hai ----------
   if (action === 'fundRequest') {
     const name = String(body.name || '').trim().slice(0, 60);
@@ -239,8 +280,17 @@ module.exports = async (req, res) => {
     }
     if (action === 'setPrices') {
       const ov = body.overrides || {};
+      let syncedCosts = null;
       for (const [id, v] of Object.entries(ov)) {
-        const c = COSTS[id];
+        let c = COSTS[id];
+        if (!c) {
+          if (!syncedCosts) {
+            const sv = await rtdb.get('syncedServices').catch(() => null);
+            syncedCosts = {};
+            for (const s of ((sv && sv.list) || [])) syncedCosts[s.id] = { cost: s.cost, price: s.price };
+          }
+          c = syncedCosts[id];
+        }
         if (!c) return res.status(400).json({ error: 'Unknown service: ' + id });
         const price = Math.round(Number(v));
         if (!isFinite(price) || price <= 0) return res.status(400).json({ error: 'Sahi price likho.' });
@@ -322,12 +372,56 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, flagged, checked: list.length });
     }
 
+    if (action === 'syncServices') {
+      const key = process.env.FASTSMM_API_KEY;
+      if (!key) return res.status(503).json({ error: 'Provider key nahi mili — Vercel env vars check karo.' });
+      if (!PROVIDER_API) return res.status(503).json({ error: 'Provider API URL nahi mili — Vercel env vars check karo.' });
+      const bal = await providerCall({ key, action: 'balance' });
+      const currency = bal && bal.currency ? String(bal.currency).toUpperCase() : '';
+      if (!currency) return res.status(502).json({ error: 'Provider balance/currency nahi mili — API key ya URL ghalat ho sakti hai. Sync nahi hua.' });
+      if (currency !== 'PKR' && currency !== 'USD') return res.status(502).json({ error: 'Provider currency ' + currency + ' hai — PKR/USD ke ilawa sync nahi hota. Sync nahi hua.' });
+      const list = await providerCall({ key, action: 'services' });
+      if (!Array.isArray(list) || !list.length) return res.status(502).json({ error: 'Provider se services nahi mileen — sync nahi hua.' });
+      const settings = await rtdb.get('panelSettings').catch(() => null);
+      const margin = (settings && typeof settings.margin === 'number') ? settings.margin : 60;
+      const services = [];
+      for (const s of list) {
+        const fsId = parseInt(s && s.service, 10);
+        const rate = parseFloat(s && s.rate);
+        if (!fsId || !isFinite(rate) || rate < 0) continue;
+        const cost = currency === 'PKR' ? rate : rate * USD_PKR;
+        const price = Math.max(20, Math.ceil(cost * (1 + margin / 100) / 5) * 5);
+        const category = String(s.category || '').slice(0, 80);
+        const name = String(s.name || ('Service ' + fsId)).slice(0, 160);
+        const [plat, platName] = platFor(category + ' ' + name);
+        services.push({
+          id: 'pk-' + fsId, plat, platName: plat === 'other' && category ? category : platName,
+          name, category, price, cost: Math.round(cost * 100) / 100, fsId,
+          min: parseInt(s.min, 10) || 10, max: parseInt(s.max, 10) || 100000,
+          note: category, refill: !!s.refill, cancel: !!s.cancel
+        });
+      }
+      if (!services.length) return res.status(502).json({ error: 'Provider services samajh nahi ayeen — sync nahi hua.' });
+      const at = new Date().toISOString();
+      await rtdb.set('syncedServices', { at, currency, margin, list: services });
+      await rtdb.set('priceOverrides', {});
+      avgTimesCache = null;
+      await logAdmin(role, 'sync-services', '', services.length + ' services, currency ' + currency + ', margin ' + margin + '%');
+      return res.status(200).json({ ok: true, count: services.length, currency, margin, at });
+    }
     if (action === 'setMargin') {
       const margin = Number(body.margin);
       if (!isFinite(margin) || margin < 0 || margin > 500) return res.status(400).json({ error: 'Margin 0 se 500% ke darmiyan likho.' });
       const ov = {};
-      for (const [id, c] of Object.entries(COSTS)) {
-        ov[id] = Math.max(20, Math.ceil(c.cost * (1 + margin / 100) / 5) * 5);
+      const svMargin = await rtdb.get('syncedServices').catch(() => null);
+      if (svMargin && Array.isArray(svMargin.list) && svMargin.list.length) {
+        for (const s of svMargin.list) {
+          ov[s.id] = Math.max(20, Math.ceil(s.cost * (1 + margin / 100) / 5) * 5);
+        }
+      } else {
+        for (const [id, c] of Object.entries(COSTS)) {
+          ov[id] = Math.max(20, Math.ceil(c.cost * (1 + margin / 100) / 5) * 5);
+        }
       }
       await rtdb.set('priceOverrides', ov);
       await rtdb.update('panelSettings', { margin });

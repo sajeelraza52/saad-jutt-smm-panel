@@ -208,7 +208,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <section id="services" class="pub" style="padding-top:10px">
     <div class="sec-head">
       <h2 class="sec-h">Services</h2>
-      <p class="sec-p">250 services — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
+      <p class="sec-p"><span id="svcCountTxt">250 services</span> — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
     </div>
   <div class="filters" id="filters">
     <button class="chip on" data-p="all">All Services</button>
@@ -350,6 +350,14 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">Main Provider Balance:</b>
       <button class="btn small" onclick="checkSaadProviderBalance()">Balance Dekho</button>
       <span id="saadProviderBalanceBox" style="font-size:14px;color:var(--muted)">Button dabao — provider ka balance yahan show hoga.</span>
+    </div>
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
+      <b style="font-size:15px">Services Sync — Pak SMM Portal</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Button dabane par Pak SMM ki saari services panel par aa jayengi, prices tumhare margin se set hongi. Purani services hat jayengi.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn small" id="syncServicesBtn" onclick="syncServices()">Services Sync Karo</button>
+        <span id="syncServicesBox" style="font-size:14px;color:var(--muted)"></span>
+      </div>
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Margin % — sab services par ek saath</b>
@@ -564,7 +572,7 @@ function avgLine(o) {
 
 // ---------- services — v11: FULL provider catalog (2026-11-28), prices = cost x 1.6, floor Rs 20 ----------
 // price = tumhari selling price per 1,000 | cost = provider cost per 1,000 | fsId = provider Service ID (API/manual order ke liye)
-const SERVICES = [
+let SERVICES = [
   {id:'ig-fol', plat:'ig', platName:'Instagram', name:'Instagram Followers', price:1400, cost:1051.20, fsId:10458, min:100, max:100000, note:'Refill 30 Days'},
   {id:'ig-like', plat:'ig', platName:'Instagram', name:'Instagram Likes', price:250, cost:155.34, fsId:9015, min:100, max:1000000, note:'Refill Lifetime'},
   {id:'ig-view', plat:'ig', platName:'Instagram', name:'Instagram Reel Views', price:20, cost:0.34, fsId:9588, min:100, max:1000000, note:'Non Drop'},
@@ -820,8 +828,9 @@ const SERVICES = [
 // Price Adjustment (v9): Master Admin se sell price badli ja sakti hai.
 // Overrides Firebase node priceOverrides/{serviceId} mein hain (Rs per 1,000).
 // Pehle defaults restore, phir overrides lagao (taake Reset kaam kare).
-const DEFAULT_PRICES = {};
-SERVICES.forEach(s => DEFAULT_PRICES[s.id] = s.price);
+let DEFAULT_PRICES = {};
+function rebuildDefaultPrices() { DEFAULT_PRICES = {}; SERVICES.forEach(s => DEFAULT_PRICES[s.id] = s.price); }
+rebuildDefaultPrices();
 function loadPrices(cb) {
   const apply = (ov) => {
     ov = ov || {};
@@ -851,8 +860,31 @@ function renderServices(filter) {
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('') || '<p class="note">Is search se koi service nahi mili.</p>';
 }
 function fillNewOrderServices(){const c=document.getElementById('noCategory').value;document.getElementById('noService').innerHTML=SERVICES.filter(s=>c==='all'||s.plat===c).map(s=>'<option value="'+s.id+'">'+s.platName+' — '+s.name+' — Rs '+s.price+'/1000</option>').join('');}
+function loadSyncedServices(cb) {
+  fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncedServices' }) })
+    .then(r => r.json()).then(d => {
+      if (d && Array.isArray(d.services) && d.services.length) {
+        SERVICES = d.services;
+        rebuildDefaultPrices();
+        const ct = document.getElementById('svcCountTxt');
+        if (ct) ct.textContent = SERVICES.length + ' services';
+      }
+      cb && cb();
+    }).catch(() => cb && cb());
+}
+function syncServices() {
+  if (!confirm('Pak SMM ki services sync kar dun? Panel ki purani services hat jayengi aur prices margin se set hongi.')) return;
+  const btn = document.getElementById('syncServicesBtn');
+  const box = document.getElementById('syncServicesBox');
+  btn.disabled = true; box.textContent = 'Sync ho raha hai...';
+  adminApi({ action: 'syncServices' }).then(d => {
+    btn.disabled = false;
+    box.textContent = '✅ ' + d.count + ' services sync ho gayin (currency: ' + d.currency + ', margin: ' + d.margin + '%). Page refresh karke nayi services dekho.';
+    loadSyncedServices(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); }));
+  }).catch(e => { btn.disabled = false; box.textContent = adminApiErr(e); });
+}
 fillNewOrderServices();
-loadPrices(() => renderServices('all'));
+loadSyncedServices(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); }));
 loadAvgTimes(() => { const on = document.querySelector('#filters .chip.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
 
 document.querySelectorAll('#filters .chip').forEach(chip => {
