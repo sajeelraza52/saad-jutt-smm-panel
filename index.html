@@ -238,9 +238,21 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </section>
 
+  <section id="neworder" class="pub">
+    <h2 class="sec-h">New Order</h2>
+    <p class="sec-p">Category chuno, service select karo, phir link aur quantity de kar order lagao.</p>
+    <div class="track">
+      <select id="noCategory" onchange="fillNewOrderServices()" style="padding:12px;border-radius:8px;background:#101014;color:var(--ink);border:1px solid var(--line)">
+        <option value="all">Sab Categories</option><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="yt">YouTube</option><option value="fb">Facebook</option><option value="wa">WhatsApp</option><option value="tg">Telegram</option>
+      </select>
+      <select id="noService" style="padding:12px;border-radius:8px;background:#101014;color:var(--ink);border:1px solid var(--line);max-width:100%"></select>
+      <button class="btn" onclick="openOrder(document.getElementById('noService').value)">Order Karo →</button>
+    </div>
+  </section>
+
   <section id="track" class="pub">
-    <h2 class="sec-h">Apna Order Track Karein</h2>
-    <p class="sec-p">Order karne ke baad mili Order ID yahan likho.</p>
+    <h2 class="sec-h">Order History</h2>
+    <p class="sec-p">Order ID aur WhatsApp number likho — order ki poori detail yahan show hogi.<br><b>Pending</b> = order mil gaya hai lekin kaam abhi shuru nahi hua<br><b>In Progress</b> = kaam shuru ho gaya hai aur delivery jaari hai<br><b>Completed</b> = order mukammal deliver ho gaya hai</p>
     <div class="track">
       <input id="trackId" placeholder="Order ID likho">
       <input id="trackPhone" placeholder="Apna WhatsApp number (jis se order kiya tha)" inputmode="tel">
@@ -805,6 +817,8 @@ function renderServices(filter) {
     '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + (avgText(s.fsId) ? '<br>' + avgText(s.fsId) : '') + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('') || '<p class="note">Is search se koi service nahi mili.</p>';
 }
+function fillNewOrderServices(){const c=document.getElementById('noCategory').value;document.getElementById('noService').innerHTML=SERVICES.filter(s=>c==='all'||s.plat===c).map(s=>'<option value="'+s.id+'">'+s.platName+' — '+s.name+' — Rs '+s.price+'/1000</option>').join('');}
+fillNewOrderServices();
 loadPrices(() => renderServices('all'));
 loadAvgTimes(() => { const on = document.querySelector('#filters .chip.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
 
@@ -974,10 +988,14 @@ function trackOrder() {
     if (!o) { box.innerHTML = '<div class="status-box">Order <b>' + id + '</b> nahi mila. ID dobara check karo.</div>'; return; }
     const norm = p => String(p || '').replace(/[\s-+]/g, '').replace(/^92/, '0');
     if (norm(o.phone) !== norm(phone)) { box.innerHTML = '<div class="status-box">Ye number is order se match nahi karta. Wahi number likho jis se order kiya tha.</div>'; return; }
-    box.innerHTML = '<div class="status-box"><b>' + o.id + '</b> — ' + o.service + ' x' + o.qty.toLocaleString() +
-      '<br>Status: <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span> • Total: Rs ' + o.total.toLocaleString() +
-      '<br><span style="color:var(--muted)">Link: ' + shortLink(o) + '</span>' + videoBtn(o) + avgLine(o) + remainsLine(o) +
-      (o.providerOrderId ? '<br>Provider Order: #' + o.providerOrderId : '') + '</div>';
+    const meaning = o.status==='Pending' ? 'order mil gaya hai lekin kaam abhi shuru nahi hua' : (o.status==='In Progress'||o.status==='Processing') ? 'kaam shuru ho gaya hai aur delivery jaari hai' : o.status==='Completed' ? 'order mukammal deliver ho gaya hai' : '';
+    box.innerHTML = '<div class="status-box"><b>Order ID:</b> ' + o.id +
+      '<br><b>Tareekh:</b> ' + String(o.at||o.createdAt||'').slice(0,10) +
+      '<br><b>Service:</b> ' + o.service +
+      '<br><b>Link:</b> ' + shortLink(o) +
+      '<br><b>Quantity:</b> ' + o.qty.toLocaleString() + ' • <b>Charge:</b> Rs ' + o.total.toLocaleString() +
+      '<br><b>Status:</b> <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span>' + (meaning ? ' — ' + meaning : '') +
+      videoBtn(o) + avgLine(o) + remainsLine(o) + '</div>';
   });
 }
 
