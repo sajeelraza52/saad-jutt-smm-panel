@@ -8,12 +8,13 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script>try{if(localStorage.getItem('sm_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+<script>try{if(localStorage.getItem('sm_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}window.CUR_RATES={PKR:1,USD:280,INR:3.3,AFN:4,BDT:2.3};window.CUR_SYM={PKR:'Rs',USD:'$',INR:'₹',AFN:'؋',BDT:'৳'};window.curCode='PKR';try{var _c=localStorage.getItem('sm_currency');if(_c&&window.CUR_RATES[_c])window.curCode=_c;}catch(e){}window.fmtCur=function(pkr){var r=window.CUR_RATES[window.curCode]||1;var v=Number(pkr||0)/r;var dec=(window.curCode==='PKR')?(Number.isInteger(v)?0:2):(Math.abs(v)>=100?0:2);return window.CUR_SYM[window.curCode]+' '+v.toLocaleString('en-PK',{minimumFractionDigits:dec,maximumFractionDigits:dec});};</script>
 <style>
 :root{--bg:#f4f8ff;--card:#ffffff;--card2:#eaf2ff;--gold:#2563eb;--gold2:#1d4ed8;--gold-soft:rgba(37,99,235,.12);--ink:#0f2040;--muted:#5b6b85;--line:#d7e3f5;--green:#22c55e;--red:#ef4444;--header:rgba(255,255,255,.95)}
 html[data-theme="dark"]{--bg:#0b1220;--card:#131c30;--card2:#182540;--gold:#3b82f6;--gold2:#60a5fa;--gold-soft:rgba(59,130,246,.18);--ink:#eef3ff;--muted:#a7b4cc;--line:#26365a;--header:rgba(11,18,32,.95)}
 html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#16213a!important;color:#eef3ff!important;border-color:#2a3a5f!important}
 html[data-theme="dark"] .svc-dd-item:hover{background:#182540}
+.cur-select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 8px;font-weight:700;font-size:13px;cursor:pointer}
 .theme-btn{background:var(--card);border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:19px;cursor:pointer;flex:none;line-height:1}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -227,6 +228,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <a href="#faq">FAQ</a>
     </nav>
     <div class="head-right">
+      <select class="cur-select" id="currencySelect" onchange="setCurrency(this.value)" aria-label="Currency" title="Currency"><option value="USD">USD</option><option value="INR">INR</option><option value="PKR">PKR</option><option value="AFN">AFN</option><option value="BDT">BDT</option></select>
       <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Light / Night Mode" title="Light / Night Mode">🌙</button>
       <button class="btn ghost small hidden" id="backToSiteBtn" onclick="goPublic()">&larr; Site</button><span class="badge hidden" id="custBalanceBadge" style="background:var(--card2);color:var(--gold2);border-color:#2563eb"></span><button class="btn small" id="custAuthBtn" onclick="openCustAuth()">Login / Register</button><button class="btn ghost small hidden" id="custLogoutBtn" onclick="custLogout()">Logout</button><button class="btn small" id="addFundBtn" onclick="document.getElementById('addFundModal').style.display='flex'">Add Fund</button><button class="btn ghost small" id="saadAdminHdrBtn" onclick="showSaadAdmin()">Saad Admin</button>
       <span id="saadPendingBadge" class="badge" onclick="goFundRequests()" title="Pending requests dekho" style="display:none;background:var(--red);color:#fff;cursor:pointer"></span>
@@ -1051,18 +1053,17 @@ function renderServices(filter) {
   grid.innerHTML = SERVICES.filter(s => (filter === 'all' || s.plat === filter) && (!q || ((s.name + ' ' + s.platName).toLowerCase().includes(q)))).map(s =>
     '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
     '<h3>' + escHtml(s.name) + '</h3>' +
-    '<div class="price">Rs ' + s.price + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
+    '<div class="price">' + fmtCur(s.price) + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
     '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + (avgText(s.fsId) ? '<br>' + avgText(s.fsId) : '') + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('') || '<p class="note">Is search se koi service nahi mili.</p>';
 }
 let noServiceSel = '';
 function svcOptionText(s) {
-  const price = (Math.round(s.price * 100) / 100).toLocaleString('en-PK', { minimumFractionDigits: Number.isInteger(s.price) ? 0 : 2, maximumFractionDigits: 2 });
   const details = [];
   if (s.note && s.note !== s.category) details.push(s.note);
   if (s.max) details.push('Max ' + Number(s.max).toLocaleString('en-PK'));
   if (s.refill) details.push('Refill');
-  return s.fsId + ' - ' + s.name + (details.length ? ' | ' + details.join(' | ') : '') + ' Rs' + price + (s.pack ? '/pack' : '/1000');
+  return s.fsId + ' - ' + s.name + (details.length ? ' | ' + details.join(' | ') : '') + ' ' + fmtCur(s.price) + (s.pack ? '/pack' : '/1000');
 }
 function fillNewOrderServices() {
   const c = document.getElementById('noCategory').value;
@@ -1138,10 +1139,10 @@ function openOrder(id) {
   document.getElementById('mLink').placeholder = LINK_PLACEHOLDERS[currentSvc.plat] || 'https://...';
   document.getElementById('mLinkHint').textContent = linkHintFor(currentSvc);
   document.getElementById('mSub').textContent = currentSvc.pack
-    ? 'Rs ' + currentSvc.price + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = ' + (currentSvc.packN || 12) + ' emoji comments'
+    ? fmtCur(currentSvc.price) + ' per pack • Service ID: ' + currentSvc.fsId + ' • 1 pack = ' + (currentSvc.packN || 12) + ' emoji comments'
     : currentSvc.custom
-    ? 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Apne comments likho — har line ek comment'
-    : 'Rs ' + currentSvc.price + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
+    ? fmtCur(currentSvc.price) + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Apne comments likho — har line ek comment'
+    : fmtCur(currentSvc.price) + ' per 1,000 • Service ID: ' + currentSvc.fsId + ' • Min ' + currentSvc.min + ' • Max ' + currentSvc.max;
   if (avgText(currentSvc.fsId)) document.getElementById('mSub').textContent += ' • ' + avgText(currentSvc.fsId);
   const q = document.getElementById('mQty');
   const qLabel = document.getElementById('mQtyLabel');
@@ -1158,19 +1159,19 @@ function calcTotal() {
   if (currentSvc.custom) {
     const lines = document.getElementById('mComments').value.split('\n').map(s => s.trim()).filter(Boolean);
     const total = Math.round(lines.length / 1000 * currentSvc.price);
-    document.getElementById('mTotal').textContent = 'Rs ' + total.toLocaleString();
+    document.getElementById('mTotal').textContent = fmtCur(total);
     document.getElementById('mCommentsCount').textContent = lines.length + ' comments likhe — kam se kam ' + currentSvc.min + ' chahiye.';
     return { qty: lines.length, total, lines };
   }
   if (currentSvc.pack) {
-    document.getElementById('mTotal').textContent = 'Rs ' + currentSvc.price.toLocaleString();
+    document.getElementById('mTotal').textContent = fmtCur(currentSvc.price);
     return { qty: currentSvc.pack, total: currentSvc.price };
   }
   let qty = parseInt(document.getElementById('mQty').value) || 0;
   if (qty < currentSvc.min) qty = currentSvc.min;
   if (qty > currentSvc.max) qty = currentSvc.max;
   const total = Math.round(qty / 1000 * currentSvc.price);
-  document.getElementById('mTotal').textContent = 'Rs ' + total.toLocaleString();
+  document.getElementById('mTotal').textContent = fmtCur(total);
   return { qty, total };
 }
 let _oidSeq = 0; // ek hi millisecond mein bhi ID unique rahe (counter)
@@ -2139,10 +2140,10 @@ function renderCustomer(user, orders, funds) {
   const badge = document.getElementById('custBalanceBadge');
   badge.classList.toggle('hidden', !logged);
   if (!logged) return;
-  badge.textContent = user.username + ' • Rs ' + Number(user.balance).toLocaleString('en-PK');
+  badge.textContent = user.username + ' • ' + fmtCur(user.balance);
   document.getElementById('custWelcome').textContent = 'Assalam o Alaikum ' + user.username + ' — tumhara balance Rs ' + Number(user.balance).toLocaleString('en-PK') + ' hai.';
-  document.getElementById('custDashBalance').textContent = 'Rs ' + Number(user.balance).toLocaleString('en-PK');
-  document.getElementById('custDashSpent').textContent = 'Rs ' + orders.reduce((s, o) => s + (Number(o.total) || 0), 0).toLocaleString('en-PK');
+  document.getElementById('custDashBalance').textContent = fmtCur(user.balance);
+  document.getElementById('custDashSpent').textContent = fmtCur(orders.reduce((s, o) => s + (Number(o.total) || 0), 0));
   document.getElementById('custDashOrders').textContent = orders.length.toLocaleString('en-PK');
   document.getElementById('custOrdersBox').innerHTML = orders.length ? orders.map(o =>
     '<div class="status-box"><b>Order ID:</b> ' + escHtml(o.id) +
@@ -2168,7 +2169,7 @@ function drawerGo(id){closeDrawer();if(id==='customerSec'&&!window.custToken){op
 function updateDrawerUser(){
   var u=window.custUser;
   document.getElementById('drawerUsername').textContent=u?u.username:'Welcome';
-  document.getElementById('drawerBalance').innerHTML='AVAILABLE BALANCE&nbsp; Rs '+(u?Number(u.balance).toLocaleString('en-PK'):'0');
+  document.getElementById('drawerBalance').innerHTML='AVAILABLE BALANCE&nbsp; '+fmtCur(u?u.balance:0);
   document.getElementById('drawerDashBtn').textContent=u?'◎ Dashboard':'Login / Register';
 }
 function requestRefill(){
@@ -2309,6 +2310,15 @@ refreshCustomer();
 function applyThemeIcon(){var d=document.documentElement.getAttribute('data-theme')==='dark';var b=document.getElementById('themeToggleBtn');if(b){b.textContent=d?'☀️':'🌙';b.title=d?'Light Mode':'Night Mode';}}
 function toggleTheme(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){document.documentElement.removeAttribute('data-theme');try{localStorage.setItem('sm_theme','light');}catch(e){}}else{document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('sm_theme','dark');}catch(e){}}applyThemeIcon();}
 applyThemeIcon();
+function setCurrency(code){if(!window.CUR_RATES[code])return;window.curCode=code;try{localStorage.setItem('sm_currency',code);}catch(e){}
+var sel=document.getElementById('currencySelect');if(sel)sel.value=code;
+if(typeof renderServices==='function')renderServices(typeof currentSvcFilter==='function'?currentSvcFilter():'all');
+if(typeof fillNewOrderServices==='function')fillNewOrderServices();
+if(typeof calcTotal==='function'&&window.currentSvc)calcTotal();
+var u=window.custUser;if(u){var b=document.getElementById('custBalanceBadge');if(b)b.textContent=u.username+' • '+fmtCur(u.balance);
+var d=document.getElementById('custDashBalance');if(d)d.textContent=fmtCur(u.balance);}
+if(typeof updateDrawerUser==='function')updateDrawerUser();}
+(function(){var sel=document.getElementById('currencySelect');if(sel)sel.value=window.curCode;})();
 function goFundRequests(){var sec=document.getElementById('saadAdminSec');if(sec.classList.contains('hidden')){showSaadAdmin();}var box=document.getElementById('fundReqWrap');if(box){setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'start'});},80);}if(typeof loadFundRequests==='function')loadFundRequests();}
 </script>
 </body>
