@@ -291,7 +291,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
           <input type="hidden" id="noService" value="">
         </div>
       </div>
-      <button class="btn" onclick="openOrder(document.getElementById('noService').value)">Order Karo →</button>
+      <button class="btn" id="noOrderBtn" onclick="openOrder(document.getElementById('noService').value)">Order Karo →</button>
+    </div>
+    <div id="noWaNote" class="hidden" style="margin-top:14px;padding:14px 16px;border:2px solid var(--green);border-radius:14px;background:var(--card)">
+      <b>Professional Website — Sajeel Mods</b><br>
+      <span style="color:var(--muted);font-size:14px">Ye service order se nahi milti — website banwani hai to seedha Sajeel Mods se WhatsApp par rabta karo, price aur details wahi tay hongi.</span><br>
+      <a class="btn" style="background:linear-gradient(135deg,#22c55e,#16a34a);margin-top:10px" href="https://wa.me/923061601587?text=Assalamualaikum%2C%20mujhe%20professional%20website%20banwani%20hai" target="_blank" rel="noopener">WhatsApp Karo → 0306 1601587</a>
     </div>
   </section>
 
@@ -1044,13 +1049,24 @@ function loadPrices(cb) {
 }
 
 const grid = document.getElementById('svcGrid');
+// Service 6500 (Professional Website Booking) order wali service nahi —
+// Sajeel Mods ka direct WhatsApp contact hai. Sync dobara ho to bhi yahi rahe.
+const WA_SVC_FS_ID = 6500;
+const WA_SVC_LINK = 'https://wa.me/923061601587?text=' + encodeURIComponent('Assalamualaikum, mujhe professional website banwani hai');
+function isWaSvc(s) { return !!s && (Number(s.fsId) === WA_SVC_FS_ID || s.id === 'pk-' + WA_SVC_FS_ID); }
 function currentSvcFilter() {
   const on = document.querySelector('#filters .plat-btn.on');
   return on ? on.dataset.p : 'all';
 }
 function renderServices(filter) {
   const q = (document.getElementById('svcSearch') ? document.getElementById('svcSearch').value : '').trim().toLowerCase();
-  grid.innerHTML = SERVICES.filter(s => (filter === 'all' || s.plat === filter) && (!q || ((s.name + ' ' + s.platName).toLowerCase().includes(q)))).map(s =>
+  grid.innerHTML = SERVICES.filter(s => (filter === 'all' || s.plat === filter) && (!q || ((s.name + ' ' + s.platName + (isWaSvc(s) ? ' website sajeel mods whatsapp' : '')).toLowerCase().includes(q)))).map(s => isWaSvc(s) ?
+    '<div class="card" style="border:2px solid var(--green)"><span class="plat wa">Sajeel Mods</span>' +
+    '<h3>Professional Website — Sajeel Mods</h3>' +
+    '<div class="price" style="color:var(--green);font-size:22px">WhatsApp par rabta karo</div>' +
+    '<div class="range">Apni dukaan / business ki professional website banwani hai? Order ki jagah seedha Sajeel Mods se WhatsApp par baat karo — price aur details wahi tay hongi.<br>WhatsApp: 0306 1601587</div>' +
+    '<a class="btn" style="background:linear-gradient(135deg,#22c55e,#16a34a)" href="' + WA_SVC_LINK + '" target="_blank" rel="noopener">WhatsApp Karo →</a></div>'
+    :
     '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
     '<h3>' + escHtml(s.name) + '</h3>' +
     '<div class="price">' + fmtCur(s.price) + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
@@ -1059,6 +1075,7 @@ function renderServices(filter) {
 }
 let noServiceSel = '';
 function svcOptionText(s) {
+  if (isWaSvc(s)) return s.fsId + ' - Professional Website — Sajeel Mods | WhatsApp par rabta karo';
   const details = [];
   if (s.note && s.note !== s.category) details.push(s.note);
   if (s.max) details.push('Max ' + Number(s.max).toLocaleString('en-PK'));
@@ -1072,6 +1089,15 @@ function fillNewOrderServices() {
   document.getElementById('noService').value = noServiceSel;
   const sel = list.find(s => s.id === noServiceSel);
   document.getElementById('noServiceBtn').textContent = sel ? svcOptionText(sel) : 'Is category mein koi service nahi';
+  const waNote = document.getElementById('noWaNote');
+  const noBtn = document.getElementById('noOrderBtn');
+  if (isWaSvc(sel)) {
+    if (waNote) waNote.classList.remove('hidden');
+    if (noBtn) { noBtn.textContent = 'WhatsApp Karo →'; noBtn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)'; }
+  } else {
+    if (waNote) waNote.classList.add('hidden');
+    if (noBtn) { noBtn.textContent = 'Order Karo →'; noBtn.style.background = ''; }
+  }
   document.getElementById('noServiceList').innerHTML = list.length ? list.map(s =>
     '<div class="svc-dd-item' + (s.id === noServiceSel ? ' sel' : '') + '" onclick="selectNoService(\'' + s.id + '\')">' + escHtml(svcOptionText(s)) + '</div>').join('')
     : '<div class="svc-dd-item">Is category mein koi service nahi</div>';
@@ -1133,6 +1159,7 @@ document.querySelectorAll('#filters .plat-btn').forEach(chip => {
 let currentSvc = null;
 function openOrder(id) {
   currentSvc = SERVICES.find(s => s.id === id);
+  if (isWaSvc(currentSvc)) { window.open(WA_SVC_LINK, '_blank'); return; }
   document.getElementById('payBox').classList.add('hidden');
   document.getElementById('mTitle').textContent = currentSvc.name;
   const LINK_PLACEHOLDERS = { tt: 'https://tiktok.com/@username', ig: 'https://instagram.com/username', yt: 'https://youtube.com/watch?v=...', fb: 'https://facebook.com/username', wa: 'https://whatsapp.com/channel/...', tg: 'https://t.me/username', sc: 'https://snapchat.com/add/username', tw: 'https://x.com/username', ki: 'https://kick.com/username', li: 'https://linkedin.com/in/username' };
@@ -1235,6 +1262,7 @@ function getAllOrders(cb) {
 }
 
 function placeOrder() {
+  if (isWaSvc(currentSvc)) { window.open(WA_SVC_LINK, '_blank'); return; }
   const calc = calcTotal();
   let commentsText = '';
   if (currentSvc.custom) {
@@ -1683,6 +1711,7 @@ function renderPriceEditor(boxId, prefix) {
   const namePrefix = prefix.replace('priceInput_', 'nameInput_');
   if (!box) return;
   box.innerHTML = SERVICES.map(s =>
+    (isWaSvc(s) ? '<div style="padding:8px 10px;margin:8px 0;border:2px solid var(--green);border-radius:10px;font-size:13px">💬 <b>Ye WhatsApp contact service hai</b> (Service ID ' + s.fsId + ') — panel par order ki jagah customer seedha Sajeel Mods ke WhatsApp 0306 1601587 par jata hai. Neeche naam/price badalne se panel wala card nahi badlega.</div>' : '') +
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)">' +
     '<input id="' + namePrefix + s.id + '" type="text" maxlength="160" value="' + escHtml(s.name) + '" placeholder="Service ka naam" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px">' +
     '<span style="color:var(--muted);font-size:13px">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span>' +
@@ -2190,6 +2219,7 @@ async function placeMassOrders(){
     if(parts.length<3){out.push('Line '+(i+1)+': format ghalat — Service ID | Link | Quantity');continue;}
     var svc=SERVICES.find(function(s){return String(s.fsId)===parts[0]||s.id===parts[0];});
     if(!svc){out.push('Line '+(i+1)+': service '+parts[0]+' nahi mili');continue;}
+    if(isWaSvc(svc)){out.push('Line '+(i+1)+': Professional Website order se nahi milti — Sajeel Mods se WhatsApp par rabta karo: 0306 1601587');continue;}
     try{
       var d=await custApi({action:'placeOrder',serviceId:svc.id,serviceName:svc.name,link:parts[1],qty:Number(parts[2])});
       out.push('✅ '+svc.name+' — Order ID: '+d.orderId+' — Rs '+Number(d.charge).toLocaleString('en-PK'));
