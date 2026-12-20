@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Saad Jutt SMM Panel</title>
-<meta name="description" content="Saad Jutt SMM Panel — C G Graphic: TikTok, Instagram, YouTube, Facebook, WhatsApp services. JazzCash payment, fast delivery, order tracking.">
+<title>SM Digital Service</title>
+<meta name="description" content="SM Digital Service — C G Graphic: TikTok, Instagram, YouTube, Facebook, WhatsApp services. JazzCash payment, fast delivery, order tracking.">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <style>
-:root{--bg:#0b0b0e;--card:#16161b;--card2:#1c1c22;--gold:#d4a017;--gold2:#f5c542;--gold-soft:rgba(212,160,23,.14);--ink:#f2efe8;--muted:#9a958a;--line:#2a2a30;--green:#22c55e;--red:#ef4444}
+:root{--bg:#f4f8ff;--card:#ffffff;--card2:#eaf2ff;--gold:#2563eb;--gold2:#1d4ed8;--gold-soft:rgba(37,99,235,.12);--ink:#0f2040;--muted:#5b6b85;--line:#d7e3f5;--green:#22c55e;--red:#ef4444}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
@@ -83,7 +83,7 @@ section{padding:40px 0}
 .faq summary{cursor:pointer;font-weight:700;font-size:15px}
 .faq p{color:var(--muted);font-size:14px;margin-top:8px}
 .track{display:flex;gap:10px;flex-wrap:wrap}
-.track input,.fld{flex:1;min-width:200px;background:#101014;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit}
+.track input,.fld{flex:1;min-width:200px;background:#ffffff;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:15px;font-family:inherit}
 .fld{width:100%;margin-bottom:12px}
 label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
 .status-box{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
@@ -107,9 +107,9 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:24px}
 .box h3{font-size:21px;margin-bottom:4px}
 .box .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
-.total{display:flex;justify-content:space-between;background:#101014;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:800;font-size:18px;margin:4px 0 16px}
+.total{display:flex;justify-content:space-between;background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-weight:800;font-size:18px;margin:4px 0 16px}
 .total span:last-child{color:var(--gold2)}
-.pay{background:#101014;border:1px dashed var(--gold);border-radius:12px;padding:16px;font-size:14px;margin-top:14px}
+.pay{background:#ffffff;border:1px dashed var(--gold);border-radius:12px;padding:16px;font-size:14px;margin-top:14px}
 .pay b{color:var(--gold2)}
 .pay .num{font-size:20px;font-weight:900;letter-spacing:1px}
 .oid{font-size:13px;color:var(--muted);margin-top:10px}
@@ -119,7 +119,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 .admin-list{display:grid;gap:12px}
 .ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px}
 .ord .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ord select{background:#101014;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
+.ord select{background:#ffffff;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}
 .hidden{display:none}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
 @media (max-width:720px){
@@ -147,23 +147,23 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
 
 <div id="addFundModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px;overflow:auto">
-<div style="background:#141419;color:#fff;border:1px solid #333;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
+<div style="background:#ffffff;color:#fff;border:1px solid #333;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
 <h2 style="margin:0 0 8px">Add Fund</h2>
 <p style="color:#c9c9d4;line-height:1.7">Pehle JazzCash par payment bhejo, phir neeche apni details aur TID likho — balance add ho jayega.</p>
 <div class="payJazzNumber" style="font-size:26px;font-weight:bold;color:#fbbf24;margin:12px 0 2px">0300 0851638</div>
 <div style="color:#c9c9d4;margin-bottom:6px">JazzCash — <span class="payJazzName">Muneer Ahmad</span></div>
 <div class="payEasyWrap" style="display:none;color:#c9c9d4;margin-bottom:16px">EasyPaisa: <b class="payEasyNumber"></b> — <span class="payEasyName"></span></div>
-<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
-<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
-<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
-<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#0e0e12;color:#fff">
+<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
+<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
+<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
+<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
 <div id="fundMsg" style="min-height:20px;font-size:14px;margin-bottom:10px"></div>
 <button id="fundSubmitBtn" onclick="submitFundRequest()" style="width:100%;background:#22c55e;color:#fff;border:none;font-weight:bold;padding:15px;border-radius:999px;cursor:pointer;font-size:16px">Balance Add Karo</button>
 <br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:14px;background:none;border:1px solid #555;color:#fff;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
 </div></div>
 <div class="splash" id="splash" onclick="this.style.display='none'">
   <div class="splash-in">
-    <div class="splash-team">SAAD JUTT<br>TEAM</div>
+    <div class="splash-team">SM DIGITAL<br>TEAM</div>
     <div class="splash-rule"></div>
     <div class="splash-sub">SMM PANEL</div>
   </div>
@@ -173,7 +173,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <div class="wrap head-in">
     <a class="brand" href="#">
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#111"/></svg></span>
-      <span class="wordmark"><span class="w1">SAAD JUTT</span><span class="w2">SMM PANEL</span></span>
+      <span class="wordmark"><span class="w1">SM DIGITAL</span><span class="w2">SMM PANEL</span></span>
     </a>
     <nav class="nav" id="mainNav">
       <a href="#services">Services</a>
@@ -193,7 +193,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <div class="hero pub">
     <span class="eyebrow">INSTAGRAM &bull; TIKTOK &bull; YOUTUBE &bull; FACEBOOK &bull; WHATSAPP &bull; TELEGRAM &bull; SNAPCHAT &bull; KICK &bull; X &bull; LINKEDIN</span>
     <h1>Followers, Likes &amp; Views.<br><span>Ek jagah, behtareen keemat.</span></h1>
-    <p>Saad Jutt SMM Panel — apne social accounts grow karo. Order karo, JazzCash se pay karo, aur live track karo. Seedha provider rates, koi chhupa charge nahi.</p>
+    <p>SM Digital Service — apne social accounts grow karo. Order karo, JazzCash se pay karo, aur live track karo. Seedha provider rates, koi chhupa charge nahi.</p>
     <div class="hero-cta">
       <a class="btn" href="#services">Services Dekho &rarr;</a>
       <a class="btn ghost" href="#track">Order Track Karo</a>
@@ -223,7 +223,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <button class="chip" data-p="tw">Twitter / X</button>
     <button class="chip" data-p="li">LinkedIn</button>
   </div>
-  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+  <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
   <div class="grid" id="svcGrid"></div>
   </section>
 
@@ -243,10 +243,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <h2 class="sec-h">New Order</h2>
     <p class="sec-p">Category chuno, service select karo, phir link aur quantity de kar order lagao.</p>
     <div class="track">
-      <select id="noCategory" onchange="fillNewOrderServices()" style="padding:12px;border-radius:8px;background:#101014;color:var(--ink);border:1px solid var(--line)">
+      <select id="noCategory" onchange="fillNewOrderServices()" style="padding:12px;border-radius:8px;background:#ffffff;color:var(--ink);border:1px solid var(--line)">
         <option value="all">Sab Categories</option><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="yt">YouTube</option><option value="fb">Facebook</option><option value="wa">WhatsApp</option><option value="tg">Telegram</option>
       </select>
-      <select id="noService" style="padding:12px;border-radius:8px;background:#101014;color:var(--ink);border:1px solid var(--line);max-width:100%"></select>
+      <select id="noService" style="padding:12px;border-radius:8px;background:#ffffff;color:var(--ink);border:1px solid var(--line);max-width:100%"></select>
       <button class="btn" onclick="openOrder(document.getElementById('noService').value)">Order Karo →</button>
     </div>
   </section>
@@ -264,7 +264,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
   <section class="pub">
     <div class="sec-head">
-      <h2 class="sec-h">Saad Jutt SMM Panel Kyun?</h2>
+      <h2 class="sec-h">SM Digital Service Kyun?</h2>
       <p class="sec-p">Seedhi baat — jo kehte hain, wahi karte hain.</p>
     </div>
     <div class="why">
@@ -306,7 +306,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadBalanceBox" style="font-size:15px">Saad Balance: Rs 0</b>
-      <input id="saadAddAmt" type="number" min="1" placeholder="Amount (Rs)" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+      <input id="saadAddAmt" type="number" min="1" placeholder="Amount (Rs)" style="width:130px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
       <button class="btn small" onclick="addSaadBalance()">+ Add Balance</button>
       <button class="btn ghost small" onclick="setSaadBalance()">Set</button>
     </div>
@@ -335,12 +335,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">📋 Activity — kis ne kya kiya</b>
       <div id="activityBox" style="margin-top:8px;font-size:13px;color:var(--muted)">—</div>
     </div>
-    <input id="adminSearch" placeholder="Search — Order ID, service, naam, number, link..." oninput="loadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+    <input id="adminSearch" placeholder="Search — Order ID, service, naam, number, link..." oninput="loadAdmin()" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
     <div class="admin-list" id="adminList"></div>
   </section>
 
   <section id="saadAdminSec" class="hidden">
-    <h2 class="sec-h">Main Admin — Saad Jutt (C G Graphic)</h2>
+    <h2 class="sec-h">Main Admin — SM Digital (C G Graphic)</h2>
     <p class="sec-p">Tum panel ke main admin ho — orders, prices, margin, provider balance aur payment numbers sab yahan se control karo.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
@@ -363,7 +363,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">Margin % — sab services par ek saath</b>
       <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Margin likho, sab prices cost + margin% se set ho jayengi. Baad mein kisi ek service ki price neeche se alag bhi badal sakte ho.</p>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <input id="saadMarginInput" type="number" min="0" max="500" placeholder="Margin % (jaise 60)" style="width:170px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <input id="saadMarginInput" type="number" min="0" max="500" placeholder="Margin % (jaise 60)" style="width:170px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
         <button class="btn small" onclick="applyMargin()">Margin Lagao</button>
         <span id="saadMarginBox" style="font-size:14px;color:var(--muted)"></span>
       </div>
@@ -378,10 +378,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <b style="font-size:15px">Payment Numbers — JazzCash / EasyPaisa</b>
       <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Number aur naam yahan badlo — save karte hi poori site par (Add Fund, payment strip) naya number show hoga.</p>
       <div style="display:grid;gap:10px;max-width:420px">
-        <input id="paySetJazzNumber" placeholder="JazzCash number" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
-        <input id="paySetJazzName" placeholder="JazzCash naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
-        <input id="paySetEasyNumber" placeholder="EasyPaisa number (khaali = band)" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
-        <input id="paySetEasyName" placeholder="EasyPaisa naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">
+        <input id="paySetJazzNumber" placeholder="JazzCash number" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+        <input id="paySetJazzName" placeholder="JazzCash naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+        <input id="paySetEasyNumber" placeholder="EasyPaisa number (khaali = band)" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
+        <input id="paySetEasyName" placeholder="EasyPaisa naam" style="padding:10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
         <button class="btn small" onclick="savePaymentSettings()">Payment Numbers Save Karo</button>
       </div>
     </div>
@@ -404,7 +404,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <div class="wrap">
     <div class="foot-in">
       <div class="fcol">
-        <h4>SAAD JUTT <span style="color:var(--gold2)">SMM PANEL</span></h4>
+        <h4>SM DIGITAL <span style="color:var(--gold2)">SMM PANEL</span></h4>
         <p>Instagram, TikTok, YouTube, Facebook, WhatsApp, Telegram, Snapchat, Kick, X aur LinkedIn ke liye SMM services — ek jagah, behtareen keemat.</p>
       </div>
       <div class="fcol">
@@ -418,7 +418,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
         <p><a href="#services">Services</a><br><a href="#how">Kaise Kaam Karta Hai</a><br><a href="#track">Track Order</a><br><a href="#faq">FAQ</a></p>
       </div>
     </div>
-    <div class="foot-bottom">&copy; 2026 Saad Jutt SMM Panel — All rights reserved.</div>
+    <div class="foot-bottom">&copy; 2026 SM Digital Service — All rights reserved.</div>
   </div>
 </footer>
 
@@ -1438,7 +1438,7 @@ function renderPriceEditor(boxId, prefix) {
   box.innerHTML = SERVICES.map(s =>
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)">' +
     '<span style="flex:1;min-width:160px;font-size:14px">' + s.name + ' <span style="color:var(--muted)">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span></span>' +
-    '<input id="' + prefix + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#101014;color:var(--ink)">' +
+    '<input id="' + prefix + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">' +
     '<button class="btn ghost small" onclick="resetPrice(\'' + s.id + '\')">Reset</button></div>').join('');
 }
 function savePrices(prefix) {
