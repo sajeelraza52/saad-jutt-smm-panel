@@ -323,10 +323,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <button class="btn ghost small" id="saadAdminToggleBtn" onclick="toggleSaadAdmin()">Band Karo</button>
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
-      <b style="font-size:15px">Prices — Sell Price (Rs / 1,000)</b>
-      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Price cost se upar honi chahiye — warna faida nahi hoga. Save karte hi site par nayi price lag jayegi.</p>
+      <b style="font-size:15px">Services — Naam aur Price Edit (Rs / 1,000)</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Price cost se upar honi chahiye — warna faida nahi hoga. Naam ya price badal kar Save karo — site par foran naya naam/price show hoga. Name Reset se original naam wapas aa jayega.</p>
       <div id="priceEditor"></div>
-      <button class="btn small" style="margin-top:10px" onclick="savePrices()">Save Prices</button>
+      <button class="btn small" style="margin-top:10px" onclick="savePrices()">Save Naam + Prices</button>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
       <b id="adminStats" style="font-size:14px">—</b>
@@ -382,10 +382,10 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       </div>
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
-      <b style="font-size:15px">Prices — har service ki price edit karo (Rs / 1,000)</b>
-      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Price cost se upar rakho — warna faida nahi hoga. Save karte hi site par nayi price lag jayegi.</p>
+      <b style="font-size:15px">Services — har service ka naam aur price edit karo (Rs / 1,000)</b>
+      <p style="margin:4px 0 10px;font-size:13px;color:var(--muted)">Price cost se upar rakho — warna faida nahi hoga. Naam ya price badal kar Save karo — site par foran naya naam/price show hoga. Name Reset se original naam wapas aa jayega.</p>
       <div id="saadPriceEditor"></div>
-      <button class="btn small" style="margin-top:10px" onclick="savePrices('saadPriceInput_')">Save Prices</button>
+      <button class="btn small" style="margin-top:10px" onclick="savePrices('saadPriceInput_')">Save Naam + Prices</button>
     </div>
     <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:10px">
       <b style="font-size:15px">Payment Numbers — JazzCash / EasyPaisa</b>
@@ -844,6 +844,24 @@ let SERVICES = [
 let DEFAULT_PRICES = {};
 function rebuildDefaultPrices() { DEFAULT_PRICES = {}; SERVICES.forEach(s => DEFAULT_PRICES[s.id] = s.price); }
 rebuildDefaultPrices();
+// Service Name Edit: Saad Admin se har service ka naam badla ja sakta hai.
+// Overrides Firebase node nameOverrides/{serviceId} mein alag rehte hain —
+// services sync dobara ho to bhi edited naam nahi mitte.
+let DEFAULT_NAMES = {};
+let NAME_OVERRIDES = {};
+function rebuildDefaultNames() { DEFAULT_NAMES = {}; SERVICES.forEach(s => DEFAULT_NAMES[s.id] = s.name); }
+rebuildDefaultNames();
+function escHtml(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function applyNames() { SERVICES.forEach(s => { s.name = (typeof NAME_OVERRIDES[s.id] === 'string' && NAME_OVERRIDES[s.id].trim()) ? NAME_OVERRIDES[s.id] : DEFAULT_NAMES[s.id]; }); }
+function loadNames(cb) {
+  fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'serviceNames' }) })
+    .then(r => r.json()).then(d => { NAME_OVERRIDES = (d && d.names) || {}; applyNames(); cb && cb(); })
+    .catch(() => { applyNames(); cb && cb(); });
+}
+function displayServiceName(o) {
+  const svc = SERVICES.find(s => s.id === o.serviceId) || SERVICES.find(s => String(s.fsId) === String(o.fsId));
+  return escHtml(svc ? svc.name : (o.service || ''));
+}
 function loadPrices(cb) {
   const apply = (ov) => {
     ov = ov || {};
@@ -867,18 +885,20 @@ function renderServices(filter) {
   const q = (document.getElementById('svcSearch') ? document.getElementById('svcSearch').value : '').trim().toLowerCase();
   grid.innerHTML = SERVICES.filter(s => (filter === 'all' || s.plat === filter) && (!q || ((s.name + ' ' + s.platName).toLowerCase().includes(q)))).map(s =>
     '<div class="card"><span class="plat ' + s.plat + '">' + s.platName + '</span>' +
-    '<h3>' + s.name + '</h3>' +
+    '<h3>' + escHtml(s.name) + '</h3>' +
     '<div class="price">Rs ' + s.price + ' <small>/ ' + (s.pack ? 'pack' : '1,000') + '</small></div>' +
     '<div class="range">Service ID: ' + s.fsId + ' • ' + s.note + (s.pack ? '' : '<br>Min: ' + s.min.toLocaleString() + ' • Max: ' + s.max.toLocaleString()) + (avgText(s.fsId) ? '<br>' + avgText(s.fsId) : '') + '</div>' +
     '<button class="btn" onclick="openOrder(\'' + s.id + '\')">Order Karo →</button></div>').join('') || '<p class="note">Is search se koi service nahi mili.</p>';
 }
-function fillNewOrderServices(){const c=document.getElementById('noCategory').value;document.getElementById('noService').innerHTML=SERVICES.filter(s=>c==='all'||s.plat===c).map(s=>'<option value="'+s.id+'">'+s.platName+' — '+s.name+' — Rs '+s.price+'/1000</option>').join('');}
+function fillNewOrderServices(){const c=document.getElementById('noCategory').value;document.getElementById('noService').innerHTML=SERVICES.filter(s=>c==='all'||s.plat===c).map(s=>'<option value="'+s.id+'">'+escHtml(s.platName)+' — '+escHtml(s.name)+' — Rs '+s.price+'/1000</option>').join('');}
 function loadSyncedServices(cb) {
   fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'syncedServices' }) })
     .then(r => r.json()).then(d => {
       if (d && Array.isArray(d.services) && d.services.length) {
         SERVICES = d.services;
         rebuildDefaultPrices();
+        rebuildDefaultNames();
+        applyNames();
         const ct = document.getElementById('svcCountTxt');
         if (ct) ct.textContent = SERVICES.length + ' services';
       }
@@ -893,11 +913,11 @@ function syncServices() {
   adminApi({ action: 'syncServices' }).then(d => {
     btn.disabled = false;
     box.textContent = '✅ ' + d.count + ' services sync ho gayin (currency: ' + d.currency + ', margin: ' + d.margin + '%). Page refresh karke nayi services dekho.';
-    loadSyncedServices(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); }));
+    loadSyncedServices(() => loadNames(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); })));
   }).catch(e => { btn.disabled = false; box.textContent = adminApiErr(e); });
 }
 fillNewOrderServices();
-loadSyncedServices(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); }));
+loadSyncedServices(() => loadNames(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); })));
 loadAvgTimes(() => { const on = document.querySelector('#filters .plat-btn.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
 
 document.querySelectorAll('#filters .plat-btn').forEach(chip => {
@@ -1069,7 +1089,7 @@ function trackOrder() {
     const meaning = o.status==='Pending' ? 'order mil gaya hai lekin kaam abhi shuru nahi hua' : (o.status==='In Progress'||o.status==='Processing') ? 'kaam shuru ho gaya hai aur delivery jaari hai' : o.status==='Completed' ? 'order mukammal deliver ho gaya hai' : '';
     box.innerHTML = '<div class="status-box"><b>Order ID:</b> ' + o.id +
       '<br><b>Tareekh:</b> ' + String(o.at||o.createdAt||'').slice(0,10) +
-      '<br><b>Service:</b> ' + o.service +
+      '<br><b>Service:</b> ' + displayServiceName(o) +
       '<br><b>Link:</b> ' + shortLink(o) +
       '<br><b>Quantity:</b> ' + o.qty.toLocaleString() + ' • <b>Charge:</b> Rs ' + o.total.toLocaleString() +
       '<br><b>Status:</b> <span class="st ' + o.status.replace(' ', '') + '">' + o.status + '</span>' + (meaning ? ' — ' + meaning : '') +
@@ -1454,29 +1474,49 @@ function refreshAdminLists() {
 function renderPriceEditor(boxId, prefix) {
   const box = document.getElementById(boxId || 'priceEditor');
   prefix = prefix || 'priceInput_';
+  const namePrefix = prefix.replace('priceInput_', 'nameInput_');
   if (!box) return;
   box.innerHTML = SERVICES.map(s =>
-    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)">' +
-    '<span style="flex:1;min-width:160px;font-size:14px">' + s.name + ' <span style="color:var(--muted)">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span></span>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)">' +
+    '<input id="' + namePrefix + s.id + '" type="text" maxlength="160" value="' + escHtml(s.name) + '" placeholder="Service ka naam" style="flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink);font-size:14px">' +
+    '<span style="color:var(--muted);font-size:13px">(cost Rs ' + Math.round(s.cost).toLocaleString('en-PK') + ')</span>' +
     '<input id="' + prefix + s.id + '" type="number" min="1" value="' + s.price + '" style="width:110px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">' +
-    '<button class="btn ghost small" onclick="resetPrice(\'' + s.id + '\')">Reset</button></div>').join('');
+    '<button class="btn ghost small" onclick="resetName(\'' + s.id + '\')">Name Reset</button>' +
+    '<button class="btn ghost small" onclick="resetPrice(\'' + s.id + '\')">Price Reset</button></div>').join('');
+}
+function refreshAfterEdit(msg) {
+  loadNames(() => loadPrices(() => {
+    renderServices(currentSvcFilter()); fillNewOrderServices();
+    renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_');
+    if (msg) alert(msg);
+  }));
 }
 function savePrices(prefix) {
   prefix = prefix || 'priceInput_';
+  const namePrefix = prefix.replace('priceInput_', 'nameInput_');
   const ov = {};
+  const names = {};
   for (const s of SERVICES) {
     const el = document.getElementById(prefix + s.id);
     const v = Math.round(parseFloat(el.value) || 0);
     if (v <= 0) { alert(s.name + ': sahi price likho.'); return; }
     if (v <= s.cost) { alert(s.name + ': price Rs ' + v + ' cost (Rs ' + Math.round(s.cost) + ') se kam/brabar hai — faida nahi hoga. Price upar rakho.'); return; }
     if (v !== DEFAULT_PRICES[s.id]) ov[s.id] = v;
+    const nameEl = document.getElementById(namePrefix + s.id);
+    const nm = nameEl ? nameEl.value.trim().slice(0, 160) : '';
+    if (!nm) { alert('Service ka naam khaali nahi ho sakta.'); return; }
+    if (nm !== DEFAULT_NAMES[s.id]) names[s.id] = nm;
   }
-  const done = () => { loadPrices(() => { renderServices('all'); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); alert('Prices save ho gayin.'); }); };
-  adminApi({ action: 'setPrices', overrides: ov }).then(done).catch(e => alert(adminApiErr(e)));
+  adminApi({ action: 'setNames', overrides: names })
+    .then(() => adminApi({ action: 'setPrices', overrides: ov }))
+    .then(() => refreshAfterEdit('Naam aur prices save ho gayin — site par naya naam show ho raha hai.'))
+    .catch(e => alert(adminApiErr(e)));
 }
 function resetPrice(id) {
-  const done = () => loadPrices(() => { renderServices('all'); renderPriceEditor(); renderPriceEditor('saadPriceEditor','saadPriceInput_'); });
-  adminApi({ action: 'resetPrice', serviceId: id }).then(done).catch(e => alert(adminApiErr(e)));
+  adminApi({ action: 'resetPrice', serviceId: id }).then(() => refreshAfterEdit()).catch(e => alert(adminApiErr(e)));
+}
+function resetName(id) {
+  adminApi({ action: 'resetName', serviceId: id }).then(() => refreshAfterEdit('Original naam wapas aa gaya.')).catch(e => alert(adminApiErr(e)));
 }
 // ---------- Admin stats + delete ----------
 function renderAdminStats(list) {

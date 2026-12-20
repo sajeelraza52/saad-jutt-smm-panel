@@ -214,6 +214,19 @@ module.exports = async (req, res) => {
   }
 
 
+  // ---------- serviceNames PUBLIC hai — Saad ke edited service naam ----------
+  // nameOverrides alag node mein hai, services sync par saaf nahi hota.
+  if (action === 'serviceNames') {
+    try {
+      const v = await withTimeout(rtdb.get('nameOverrides'), 10000, 'DB_TIMEOUT');
+      const names = {};
+      for (const [id, name] of Object.entries(v || {})) {
+        if (typeof name === 'string' && name.trim()) names[id] = name.slice(0, 160);
+      }
+      return res.status(200).json({ names });
+    } catch (e) { return res.status(503).json({ error: 'Service naam load nahi hue.' }); }
+  }
+
   // ---------- syncedServices PUBLIC hai — panel ki services list ----------
   if (action === 'syncedServices') {
     try {
@@ -301,6 +314,27 @@ module.exports = async (req, res) => {
     }
     if (action === 'resetPrice') {
       await rtdb.remove('priceOverrides/' + String(body.serviceId || ''));
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'setNames') {
+      if (role !== 'master' && role !== 'saad') return res.status(403).json({ error: 'Sirf Admin kar sakta hai.' });
+      const ov = body.overrides || {};
+      const clean = {};
+      for (const [id, v] of Object.entries(ov)) {
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return res.status(400).json({ error: 'Ghalat service ID: ' + id });
+        const name = String(v || '').trim().slice(0, 160);
+        if (!name) return res.status(400).json({ error: 'Service ka naam khaali nahi ho sakta.' });
+        clean[id] = name;
+      }
+      await rtdb.set('nameOverrides', clean);
+      await logAdmin(role, 'set-names', '', Object.keys(clean).length + ' service naam edit');
+      return res.status(200).json({ ok: true, count: Object.keys(clean).length });
+    }
+    if (action === 'resetName') {
+      if (role !== 'master' && role !== 'saad') return res.status(403).json({ error: 'Sirf Admin kar sakta hai.' });
+      const sid = String(body.serviceId || '');
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(sid)) return res.status(400).json({ error: 'Ghalat service ID.' });
+      await rtdb.remove('nameOverrides/' + sid);
       return res.status(200).json({ ok: true });
     }
     if (action === 'updateOrder') {
@@ -405,6 +439,7 @@ module.exports = async (req, res) => {
       const at = new Date().toISOString();
       await rtdb.set('syncedServices', { at, currency, margin, list: services });
       await rtdb.set('priceOverrides', {});
+      // nameOverrides jaan boojh kar saaf nahi kiya — Saad ke edited naam sync ke baad bhi rehte hain.
       avgTimesCache = null;
       await logAdmin(role, 'sync-services', '', services.length + ' services, currency ' + currency + ', margin ' + margin + '%');
       return res.status(200).json({ ok: true, count: services.length, currency, margin, at });
