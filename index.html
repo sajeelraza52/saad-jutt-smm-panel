@@ -13,11 +13,11 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.6}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 320px at 50% -80px,rgba(212,160,23,.12),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(700px 320px at 50% -80px,rgba(37,99,235,.12),transparent 70%)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px;position:relative;z-index:1}
 a{color:inherit}
 section[id]{scroll-margin-top:76px}
-header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;background:rgba(11,11,14,.94);backdrop-filter:blur(8px);z-index:40}
+header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);z-index:40}
 .head-in{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
 .mark{width:40px;height:40px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center}
@@ -31,7 +31,7 @@ header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;
 .head-right{display:flex;align-items:center;gap:10px}
 .badge{font-size:11px;font-weight:700;letter-spacing:1px;padding:5px 10px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2)}
 .badge.demo{border-color:#555;color:var(--muted)}
-.btn{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:none;cursor:pointer;text-decoration:none}
+.btn{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;padding:11px 22px;border-radius:999px;font-weight:700;font-size:14px;border:none;cursor:pointer;text-decoration:none}
 .btn:hover{filter:brightness(1.1)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{border-color:var(--gold)}
@@ -57,7 +57,7 @@ header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;
 .plat-btn.all{background:var(--gold);font-size:12px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:24px 0 20px}
 .chip{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
-.chip.on{background:var(--gold);border-color:var(--gold);color:#111}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;padding-bottom:8px}
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column}
 .card:hover{border-color:var(--gold);transform:translateY(-2px);transition:transform .15s,border-color .15s}
@@ -157,19 +157,19 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
 
 <div id="addFundModal" style="display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px;overflow:auto">
-<div style="background:#ffffff;color:#fff;border:1px solid #333;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
+<div style="background:#ffffff;color:#0f2040;border:1px solid #d7e3f5;border-radius:18px;max-width:420px;width:100%;padding:26px;text-align:center;font-family:Arial,sans-serif">
 <h2 style="margin:0 0 8px">Add Fund</h2>
 <p style="color:#c9c9d4;line-height:1.7">Pehle JazzCash par payment bhejo, phir neeche apni details aur TID likho — balance add ho jayega.</p>
 <div class="payJazzNumber" style="font-size:26px;font-weight:bold;color:#fbbf24;margin:12px 0 2px">0300 0851638</div>
 <div style="color:#c9c9d4;margin-bottom:6px">JazzCash — <span class="payJazzName">Muneer Ahmad</span></div>
 <div class="payEasyWrap" style="display:none;color:#c9c9d4;margin-bottom:16px">EasyPaisa: <b class="payEasyNumber"></b> — <span class="payEasyName"></span></div>
-<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
-<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
-<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
-<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#fff">
+<input id="fundName" placeholder="Apna naam" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
+<input id="fundPhone" placeholder="WhatsApp number" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
+<input id="fundAmount" type="number" placeholder="Amount (Rs)" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
+<input id="fundTid" placeholder="JazzCash TID likho" style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:12px;border:1px solid #444;border-radius:10px;background:#ffffff;color:#0f2040">
 <div id="fundMsg" style="min-height:20px;font-size:14px;margin-bottom:10px"></div>
 <button id="fundSubmitBtn" onclick="submitFundRequest()" style="width:100%;background:#22c55e;color:#fff;border:none;font-weight:bold;padding:15px;border-radius:999px;cursor:pointer;font-size:16px">Balance Add Karo</button>
-<br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:14px;background:none;border:1px solid #555;color:#fff;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
+<br><button onclick="document.getElementById('addFundModal').style.display='none'" style="margin-top:14px;background:none;border:1px solid #2563eb;color:#2563eb;padding:10px 22px;border-radius:999px;cursor:pointer">Band karo</button>
 </div></div>
 <div class="splash" id="splash" onclick="this.style.display='none'">
   <div class="splash-in">
@@ -182,7 +182,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 <header>
   <div class="wrap head-in">
     <a class="brand" href="#">
-      <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#111"/></svg></span>
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></span>
       <span class="wordmark"><span class="w1">SM DIGITAL</span><span class="w2">SMM PANEL</span></span>
     </a>
     <nav class="nav" id="mainNav">
@@ -1754,7 +1754,7 @@ async function checkBalance() {
   } catch (e) { box.textContent = (e && e.message && (e.message.indexOf('AUTH|') === 0 || e.message.indexOf('BUSY|') === 0)) ? e.message.slice(5) : 'Server se rabta nahi hua — /api/order check karo (Vercel deploy + env var).'; }
 }
 </script>
-<div id="toast" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1c1c22;border:1px solid var(--gold);color:var(--ink);padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1d4ed8;border:1px solid var(--gold);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
 
 <script>
 function submitFundRequest(){
