@@ -98,11 +98,46 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, token: lib.createToken({ role: 'customer', user: user.username }), user: publicUser(user) });
     }
 
+
+    if (action === 'api') {
+      const key = String(body.key || '');
+      if (!key) return res.status(401).json({ error: 'API key likho.' });
+      const keyHash = crypto.createHash('sha256').update(key).digest('hex');
+      const uname = await rtdb.get('customerApiKeys/' + keyHash);
+      if (!uname) return res.status(401).json({ error: 'Ghalat API key.' });
+      const u = await rtdb.get('customers/' + uname);
+      if (!u) return res.status(401).json({ error: 'Account nahi mila.' });
+      const doWhat = String(body.do || 'balance');
+      if (doWhat === 'balance') return res.status(200).json({ ok: true, balance: Number(u.balance || 0), currency: 'PKR' });
+      if (doWhat === 'services') {
+        const sv = await rtdb.get('syncedServices').catch(() => null);
+        const list = (sv && Array.isArray(sv.list)) ? sv.list.map(s => ({ service: s.fsId, name: s.name, category: s.category || s.platName || '', rate: s.price, min: s.min, max: s.max })) : [];
+        return res.status(200).json({ ok: true, services: list });
+      }
+      if (doWhat === 'status') {
+        const oid = String(body.order || '');
+        const o = oid ? await rtdb.get('smmOrders/' + oid).catch(() => null) : null;
+        if (!o || o.customer !== uname) return res.status(404).json({ error: 'Order nahi mila.' });
+        return res.status(200).json({ ok: true, order: o.id, status: o.status, charge: o.total, quantity: o.qty, remains: (typeof o.remains === 'number' ? o.remains : null) });
+      }
+      return res.status(400).json({ error: 'do mein balance, services ya status likho.' });
+    }
+
     // ---- baaki actions: customer login zaroori ----
     const username = authCustomer(req);
     if (!username) return res.status(401).json({ error: 'Pehle login karo.' });
     const me = await rtdb.get('customers/' + username);
     if (!me) return res.status(401).json({ error: 'Account nahi mila — dobara login karo.' });
+
+
+    if (action === 'genApiKey') {
+      const apiKey = 'sm_' + crypto.randomBytes(24).toString('hex');
+      const keyHash = crypto.createHash('sha256').update(apiKey).digest('hex');
+      if (me.apiKeyHash) await rtdb.remove('customerApiKeys/' + me.apiKeyHash).catch(() => null);
+      await rtdb.set('customerApiKeys/' + keyHash, username);
+      await rtdb.set('customers/' + username + '/apiKeyHash', keyHash);
+      return res.status(200).json({ ok: true, apiKey });
+    }
 
     if (action === 'me') {
       const allOrders = await rtdb.get('smmOrders').catch(() => null);

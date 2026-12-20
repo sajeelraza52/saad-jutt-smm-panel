@@ -164,6 +164,20 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 .no-field{display:flex;flex-direction:column;gap:6px;text-align:left}
 .no-field label{font-size:13px;font-weight:800;color:var(--gold2);letter-spacing:.4px}
 .no-field select{padding:13px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;min-width:190px}
+
+/* Side drawer */
+.drawer-overlay{position:fixed;inset:0;background:rgba(15,32,64,.45);z-index:9990;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:#fff;z-index:9991;transform:translateX(-105%);transition:transform .25s;overflow-y:auto;padding:18px;box-shadow:4px 0 24px rgba(15,32,64,.18)}
+.drawer.open{transform:none}
+.drawer-logo{text-align:center;font-weight:900;color:#1d4ed8;font-size:22px;line-height:1.15;margin:6px 0 16px}
+.drawer-logo small{display:block;font-size:11px;letter-spacing:3px;color:#5b6b85}
+.drawer-user{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;background:#f4f8ff}
+.drawer-bal{background:#eaf2ff;border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:800;color:#1d4ed8}
+.drawer-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none}
+.drawer-item:hover{border-color:#2563eb;background:#f4f8ff}
+.drawer-item .di{width:30px;height:30px;border-radius:9px;background:#eaf2ff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.hamb{background:#fff;border:1px solid var(--line);border-radius:10px;width:42px;height:42px;font-size:20px;cursor:pointer;color:#1d4ed8;flex:none}
 </style>
 </head>
 
@@ -194,6 +208,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
 
 <header>
   <div class="wrap head-in">
+    <button class="hamb" onclick="openDrawer()" aria-label="Menu">☰</button>
     <a class="brand" href="#">
       <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="#fff"/></svg></span>
       <span class="wordmark"><span class="w1">SM DIGITAL</span><span class="w2">SMM PANEL</span></span>
@@ -211,6 +226,26 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     </div>
   </div>
 </header>
+
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="sideDrawer">
+  <div class="drawer-logo">SM DIGITAL<small>SMM PANEL</small></div>
+  <div class="drawer-user" id="drawerUserBox">
+    <b id="drawerUsername">Welcome</b>
+    <div style="color:var(--muted);font-size:13px">SM Digital Service</div>
+    <div class="drawer-bal" id="drawerBalance">AVAILABLE BALANCE&nbsp; Rs 0</div>
+    <button class="btn" style="width:100%" id="drawerDashBtn" onclick="drawerGo('customerSec')">◎ Dashboard</button>
+  </div>
+  <button class="drawer-item" onclick="drawerGo('neworder')"><span class="di">H</span>New Order</button>
+  <button class="drawer-item" onclick="drawerGo('services')"><span class="di">➤</span>Services</button>
+  <button class="drawer-item" onclick="drawerGo('track')"><span class="di">◉</span>Orders History</button>
+  <button class="drawer-item" onclick="closeDrawer();document.getElementById('addFundModal').style.display='flex'"><span class="di">▣</span>Add Funds</button>
+  <button class="drawer-item" onclick="drawerGo('massorders')"><span class="di">▦</span>Mass Orders</button>
+  <button class="drawer-item" onclick="drawerGo('apisec')"><span class="di">⚿</span>API</button>
+  <button class="drawer-item" onclick="drawerGo('refillsec')"><span class="di">♻</span>Refill</button>
+  <button class="drawer-item" onclick="drawerGo('customerSec')"><span class="di">⇄</span>Transactions</button>
+</aside>
 
 <div class="wrap">
   <div class="hero pub">
@@ -267,6 +302,32 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
     <div id="custOrdersBox"><p class="note">Abhi koi order nahi.</p></div>
     <h3 style="margin:18px 0 8px">Add Funds Requests</h3>
     <div id="custFundsBox"><p class="note">Abhi koi request nahi.</p></div>
+  </section>
+
+
+  <section id="massorders" class="pub">
+    <h2 class="sec-h">Mass Orders</h2>
+    <p class="sec-p">Ek saath kai orders lagao — har line mein: Service ID | Link | Quantity. Login zaroori hai, charge balance se katega.</p>
+    <textarea id="massText" rows="6" placeholder="6508 | https://tiktok.com/@username | 1000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"></textarea>
+    <div style="margin-top:10px"><button class="btn" onclick="placeMassOrders()">Mass Orders Lagao</button></div>
+    <div id="massResult" style="margin-top:12px"></div>
+  </section>
+
+  <section id="refillsec" class="pub">
+    <h2 class="sec-h">Refill</h2>
+    <p class="sec-p">Order ID likho — refill wali service ho to Admin ko WhatsApp par request jayegi.</p>
+    <div class="track">
+      <input id="refillOrderId" placeholder="Order ID likho">
+      <button class="btn" onclick="requestRefill()">Refill Request Karo</button>
+    </div>
+  </section>
+
+  <section id="apisec" class="pub">
+    <h2 class="sec-h">API</h2>
+    <p class="sec-p">Apni API key banao aur apne system se balance, services aur order status check karo. Key kisi ko mat do — key wala tumhara balance dekh sakta hai.</p>
+    <button class="btn" onclick="genApiKey()">API Key Banao / Nayi Key</button>
+    <div id="apiKeyBox" style="margin-top:12px"></div>
+    <p style="color:var(--muted);font-size:13px;line-height:1.8;margin-top:10px">Endpoint: <b>/api/customer</b> (POST JSON)<br>Balance: {"action":"api","key":"TUMHARI_KEY","do":"balance"}<br>Services: {"action":"api","key":"TUMHARI_KEY","do":"services"}<br>Order status: {"action":"api","key":"TUMHARI_KEY","do":"status","order":"ORDER_ID"}</p>
   </section>
 
   <section id="track" class="pub">
@@ -2030,6 +2091,48 @@ function renderCustomer(user, orders, funds) {
   const fn = document.getElementById('fundName'); if (fn && !fn.value) fn.value = user.username;
   const fp = document.getElementById('fundPhone'); if (fp && !fp.value) fp.value = user.phone || '';
 }
+
+function openDrawer(){document.getElementById('sideDrawer').classList.add('open');document.getElementById('drawerOverlay').classList.add('open');updateDrawerUser();}
+function closeDrawer(){document.getElementById('sideDrawer').classList.remove('open');document.getElementById('drawerOverlay').classList.remove('open');}
+function drawerGo(id){closeDrawer();if(id==='customerSec'&&!window.custToken){openCustAuth();return;}var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function updateDrawerUser(){
+  var u=window.custUser;
+  document.getElementById('drawerUsername').textContent=u?u.username:'Welcome';
+  document.getElementById('drawerBalance').innerHTML='AVAILABLE BALANCE&nbsp; Rs '+(u?Number(u.balance).toLocaleString('en-PK'):'0');
+  document.getElementById('drawerDashBtn').textContent=u?'◎ Dashboard':'Login / Register';
+}
+function requestRefill(){
+  var id=document.getElementById('refillOrderId').value.trim();
+  if(!id){alert('Pehle Order ID likho.');return;}
+  window.open('https://wa.me/923000851638?text='+encodeURIComponent('Assalam o Alaikum, refill request hai. Order ID: '+id),'_blank');
+}
+async function placeMassOrders(){
+  if(!window.custToken){openCustAuth();return;}
+  var lines=document.getElementById('massText').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+  var box=document.getElementById('massResult');
+  if(!lines.length){box.innerHTML='<p class="note">Pehle orders likho.</p>';return;}
+  box.innerHTML='Orders lag rahe hain...';
+  var out=[];
+  for(var i=0;i<lines.length;i++){
+    var parts=lines[i].split('|').map(function(s){return s.trim();});
+    if(parts.length<3){out.push('Line '+(i+1)+': format ghalat — Service ID | Link | Quantity');continue;}
+    var svc=SERVICES.find(function(s){return String(s.fsId)===parts[0]||s.id===parts[0];});
+    if(!svc){out.push('Line '+(i+1)+': service '+parts[0]+' nahi mili');continue;}
+    try{
+      var d=await custApi({action:'placeOrder',serviceId:svc.id,serviceName:svc.name,link:parts[1],qty:Number(parts[2])});
+      out.push('✅ '+svc.name+' — Order ID: '+d.orderId+' — Rs '+Number(d.charge).toLocaleString('en-PK'));
+    }catch(e){out.push('❌ '+svc.name+' — '+e.message);}
+  }
+  box.innerHTML=out.map(function(s){return '<div class="status-box">'+escHtml(s)+'</div>';}).join('');
+  refreshCustomer();
+}
+function genApiKey(){
+  if(!window.custToken){openCustAuth();return;}
+  custApi({action:'genApiKey'}).then(function(d){
+    document.getElementById('apiKeyBox').innerHTML='<div class="status-box"><b>Tumhari API Key (sirf ek dafa dikhegi, copy kar lo):</b><br><span style="word-break:break-all">'+escHtml(d.apiKey)+'</span></div>';
+  }).catch(function(e){alert(e.message);});
+}
+
 function refreshCustomer() {
   if (!window.custToken) { renderCustomer(null, [], []); return; }
   custApi({ action: 'me' }).then(d => renderCustomer(d.user, d.orders || [], d.funds || []))
