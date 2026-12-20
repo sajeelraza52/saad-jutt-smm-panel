@@ -45,6 +45,16 @@ header{border-bottom:1px solid var(--line);padding:12px 0;position:sticky;top:0;
 .trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:30px}
 .trust .t{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600}
 .trust .t svg{width:16px;height:16px;flex:none}
+.dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.dash-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(37,99,235,.06)}
+.dash-card .lbl{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:8px}
+.dash-card .val{font-size:24px;font-weight:900;color:var(--ink);margin-top:8px}
+.dash-card .ico{width:30px;height:30px;border-radius:9px;background:var(--gold-soft);display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.plat-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0 20px}
+.plat-btn{width:56px;height:56px;border-radius:16px;border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;transition:transform .15s,border-color .15s}
+.plat-btn:hover{transform:translateY(-2px)}
+.plat-btn.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.plat-btn.all{background:var(--gold);font-size:12px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:24px 0 20px}
 .chip{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#111}
@@ -210,18 +220,15 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
       <h2 class="sec-h">Services</h2>
       <p class="sec-p"><span id="svcCountTxt">250 services</span> — har service ki price per 1,000 likhi hai. Service chuno, quantity likho, total khud nikal aayegi.</p>
     </div>
-  <div class="filters" id="filters">
-    <button class="chip on" data-p="all">All Services</button>
-    <button class="chip" data-p="ig">Instagram</button>
-    <button class="chip" data-p="tt">TikTok</button>
-    <button class="chip" data-p="yt">YouTube</button>
-    <button class="chip" data-p="fb">Facebook</button>
-    <button class="chip" data-p="wa">WhatsApp</button>
-    <button class="chip" data-p="tg">Telegram</button>
-    <button class="chip" data-p="sc">Snapchat</button>
-    <button class="chip" data-p="ki">Kick</button>
-    <button class="chip" data-p="tw">Twitter / X</button>
-    <button class="chip" data-p="li">LinkedIn</button>
+  <div class="plat-row" id="filters">
+    <button class="plat-btn all on" data-p="all" title="All Services">ALL</button>
+    <button class="plat-btn" data-p="ig" title="Instagram" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">◎</button>
+    <button class="plat-btn" data-p="tt" title="TikTok" style="background:#000">♪</button>
+    <button class="plat-btn" data-p="yt" title="YouTube" style="background:#ff0000">▶</button>
+    <button class="plat-btn" data-p="fb" title="Facebook" style="background:#1877f2">f</button>
+    <button class="plat-btn" data-p="tg" title="Telegram" style="background:#229ed9">✈</button>
+    <button class="plat-btn" data-p="tw" title="X" style="background:#000">𝕏</button>
+    <button class="plat-btn" data-p="wa" title="WhatsApp" style="background:#25d366">☎</button>
   </div>
   <input id="svcSearch" placeholder="Service dhoondo — jaise Followers, Likes, Views..." oninput="renderServices(currentSvcFilter())" style="width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:#ffffff;color:var(--ink)">
   <div class="grid" id="svcGrid"></div>
@@ -342,6 +349,12 @@ footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);f
   <section id="saadAdminSec" class="hidden">
     <h2 class="sec-h">Main Admin — SM Digital (C G Graphic)</h2>
     <p class="sec-p">Tum panel ke main admin ho — orders, prices, margin, provider balance aur payment numbers sab yahan se control karo.</p>
+    <div class="dash-cards">
+      <div class="dash-card"><div class="lbl"><span class="ico">👛</span>My Balance</div><div class="val" id="dashBalance">Rs —</div></div>
+      <div class="dash-card"><div class="lbl"><span class="ico">🪙</span>Amount Spent</div><div class="val" id="dashSpent">Rs 0</div></div>
+      <div class="dash-card"><div class="lbl"><span class="ico">📅</span>Today's Spend</div><div class="val" id="dashToday">Rs 0</div></div>
+      <div class="dash-card"><div class="lbl"><span class="ico">📦</span>Panel Orders</div><div class="val" id="dashOrders">0</div></div>
+    </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
       <b id="saadMyBalanceBox" style="font-size:15px">Mera Balance: Rs 0</b>
       <button class="btn small" onclick="loadFundRequests()">Fund Add Requests</button><button class="btn ghost small" onclick="lockSaadAdmin()">🔒 Lock</button>
@@ -847,7 +860,7 @@ function loadPrices(cb) {
 
 const grid = document.getElementById('svcGrid');
 function currentSvcFilter() {
-  const on = document.querySelector('#filters .chip.on');
+  const on = document.querySelector('#filters .plat-btn.on');
   return on ? on.dataset.p : 'all';
 }
 function renderServices(filter) {
@@ -885,11 +898,11 @@ function syncServices() {
 }
 fillNewOrderServices();
 loadSyncedServices(() => loadPrices(() => { renderServices('all'); fillNewOrderServices(); }));
-loadAvgTimes(() => { const on = document.querySelector('#filters .chip.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
+loadAvgTimes(() => { const on = document.querySelector('#filters .plat-btn.on'); renderServices(on ? on.dataset.p : 'all'); if (sessionToken) refreshAdminLists(); });
 
-document.querySelectorAll('#filters .chip').forEach(chip => {
+document.querySelectorAll('#filters .plat-btn').forEach(chip => {
   chip.addEventListener('click', () => {
-    document.querySelectorAll('#filters .chip').forEach(c => c.classList.remove('on'));
+    document.querySelectorAll('#filters .plat-btn').forEach(c => c.classList.remove('on'));
     chip.classList.add('on');
     renderServices(chip.dataset.p);
   });
@@ -1377,6 +1390,13 @@ async function checkRemains(id) {
 function loadSaadAdmin() {
   getAllOrders(all => {
     const list = Object.values(all).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const todayStr = new Date().toDateString();
+    const spent = list.reduce((s,o)=>s+(Number(o.total)||0),0);
+    const todaySpent = list.filter(o=>o.createdAt && new Date(o.createdAt).toDateString()===todayStr).reduce((s,o)=>s+(Number(o.total)||0),0);
+    const setV=(id,v)=>{const e=document.getElementById(id); if(e) e.textContent=v;};
+    setV('dashSpent','Rs '+Math.round(spent).toLocaleString('en-PK'));
+    setV('dashToday','Rs '+Math.round(todaySpent).toLocaleString('en-PK'));
+    setV('dashOrders',list.length.toLocaleString('en-PK'));
     document.getElementById('saadAdminList').innerHTML = list.length ? list.map(o => {
       const svc = SERVICES.find(s => s.id === o.serviceId);
       const refillable = svc && /refill/i.test(svc.note || '') && !/no refill/i.test(svc.note || '');
@@ -1680,7 +1700,7 @@ async function checkSaadProviderBalance() {
     const bal = parseFloat(data.balance);
     const cur = String(data.currency || '').toUpperCase();
     const pkr = (cur === 'PKR' || cur === 'RS') ? bal : bal * USD_TO_PKR;
-    box.textContent = 'Main Provider Balance: Rs ' + Math.round(pkr).toLocaleString('en-PK');
+    box.textContent = 'Main Provider Balance: Rs ' + Math.round(pkr).toLocaleString('en-PK'); const db=document.getElementById('dashBalance'); if(db) db.textContent='Rs '+Math.round(pkr).toLocaleString('en-PK');
   } catch (e) { box.textContent = 'Balance nahi mila — provider API check karo.'; }
 }
 function applyMargin() {
