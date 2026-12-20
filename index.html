@@ -1149,7 +1149,7 @@ function openOrder(id) {
   const cWrap = document.getElementById('mCommentsWrap');
   if (currentSvc.pack) { q.value = currentSvc.pack; qLabel.style.display = 'none'; q.style.display = 'none'; cWrap.style.display = 'none'; }
   else if (currentSvc.custom) { qLabel.style.display = 'none'; q.style.display = 'none'; cWrap.style.display = ''; document.getElementById('mComments').value = ''; }
-  else { qLabel.style.display = ''; q.style.display = ''; q.min = currentSvc.min; q.max = currentSvc.max; q.value = 1000; cWrap.style.display = 'none'; }
+  else { qLabel.style.display = ''; q.style.display = ''; q.min = currentSvc.min; q.max = currentSvc.max; q.value = Math.min(1000, currentSvc.max) < currentSvc.min ? currentSvc.min : Math.min(1000, currentSvc.max); cWrap.style.display = 'none'; }
   calcTotal();
   document.getElementById('orderModal').classList.add('open');
 }
@@ -1170,6 +1170,7 @@ function calcTotal() {
   let qty = parseInt(document.getElementById('mQty').value) || 0;
   if (qty < currentSvc.min) qty = currentSvc.min;
   if (qty > currentSvc.max) qty = currentSvc.max;
+  document.getElementById('mQty').value = qty;
   const total = Math.round(qty / 1000 * currentSvc.price);
   document.getElementById('mTotal').textContent = fmtCur(total);
   return { qty, total };
